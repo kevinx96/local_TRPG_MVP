@@ -33,7 +33,8 @@ class ChecksETests(unittest.TestCase):
             from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
             again = normal_tuning(again)
             from scripts.scenario.status_content_054 import migrate as status_content
-            again = normal_tuning(status_content(again))
+            from scripts.scenario.combat_text_061 import migrate as combat_text
+            again = combat_text(normal_tuning(status_content(again)))
             # Legacy migrations reappend overrides; compare their full content in the source order.
             order = {(e["entity"], e["id"], e["path"]): i
                      for i, e in enumerate(pack["difficulty_overlays"]["normal"])}

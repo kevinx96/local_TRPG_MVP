@@ -234,7 +234,8 @@ class NpcCombatTests(unittest.TestCase):
             from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
             pack = normal_tuning(pack)
             from scripts.scenario.status_content_054 import migrate as status_content
-            pack = normal_tuning(status_content(pack))
+            from scripts.scenario.combat_text_061 import migrate as combat_text
+            pack = combat_text(normal_tuning(status_content(pack)))
             # Legacy migrations reappend overrides; compare their full content in the source order.
             order = {(e["entity"], e["id"], e["path"]): i
                      for i, e in enumerate(before["difficulty_overlays"]["normal"])}
