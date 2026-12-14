@@ -7,7 +7,7 @@
     "hybrid_mode": "semi",
     "hybrid_source": "host\\prompt\\processed\\dragon_rpg.json",
     "hybrid_updated_at": "2026-06-08T14:00:00.000000+00:00",
-    "content_revision": "2026-10-24-tuning-052d",
+    "content_revision": "2026-12-14-combat-text-061",
     "forest_v3": true,
     "forest_sidequests": true,
     "chapter34_v4": true,
@@ -17032,7 +17032,7 @@
               "start_combat": true
             }
           ],
-          "result_text": "一歩近づくと、氷の番兵が軋む音を立てて槍を構え、扉の前を塞いだ。",
+          "result_text": "一歩近づくと、氷の番兵が軋む音を立てて氷槌を構え、扉の前を塞いだ。",
           "risk_source": "action",
           "guidance": true
         },
@@ -24160,7 +24160,8 @@
           "element": "fire",
           "ai_weight": 1,
           "use_below_hp_ratio": 0.4,
-          "release_text": "【仮】{enemy}は凍てつく古傷の痛みに狂乱し、周囲一帯を紅蓮の炎で薙ぎ払った！"
+          "release_text": "【仮】{enemy}は凍てつく古傷の痛みに狂乱し、周囲一帯を紅蓮の炎で薙ぎ払った！",
+          "description": "深手を負うと使い出す。紅蓮の炎で辺りを薙ぎ払う炎属性攻撃。"
         }
       ],
       "image": "/static/images/enemy_ignis.png"
@@ -24293,7 +24294,8 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.2,
-          "release_text": "【仮】{enemy}は大棍棒を大きく振りかぶり、渾身の力で叩きつけた。"
+          "release_text": "【仮】{enemy}は大棍棒を大きく振りかぶり、渾身の力で叩きつけた。",
+          "description": "大棍棒を脳天へ振り下ろし、最大HPに応じたダメージを与える。気絶することがある。"
         }
       ],
       "image": "/static/images/enemy_hobgoblin.png",
@@ -24352,7 +24354,8 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.18,
-          "release_text": "【仮】{enemy}は荒々しく唸り、顎を大きく開いて飛びかかった！"
+          "release_text": "【仮】{enemy}は荒々しく唸り、顎を大きく開いて飛びかかった！",
+          "description": "荒々しく飛びかかって噛み砕き、最大HPに応じたダメージを与える。"
         },
         {
           "id": "intimidating_howl",
@@ -24373,7 +24376,8 @@
             "duration": 2
           },
           "log_text": "{enemy}は低く唸り、威嚇の遠吠えを響かせた。",
-          "status_on_hit": true
+          "status_on_hit": true,
+          "description": "遠吠えで威圧し、弱体にする。ダメージはない。"
         }
       ],
       "image": "/static/images/enemy_war_hound.png",
@@ -24423,7 +24427,8 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.2,
-          "release_text": "【仮】{enemy}は低く身を沈め、鋭い牙で急所へ飛びかかった！"
+          "release_text": "【仮】{enemy}は低く身を沈め、鋭い牙で急所へ飛びかかった！",
+          "description": "低く身を沈め、喉笛へ喰らいつく。最大HPに応じたダメージを与える。"
         }
       ],
       "image": "/static/images/enemy_forest_wolf.png",
@@ -24486,10 +24491,11 @@
           "release_text": "【仮】{enemy}が全体重を乗せて落下し、地面ごと押し潰した！",
           "telegraph": {
             "charge_rounds": 1,
-            "warning": "【仮】{enemy}の巨体が大きく膨れ上がり、天井すれすれまで跳び上がった……！"
+            "warning": "【仮】{enemy}の巨体が大きく膨れ上がり、弾むように高々と跳び上がった……！"
           },
           "every_n_rounds": 0,
-          "use_below_hp_ratio": 0.99
+          "use_below_hp_ratio": 0.99,
+          "description": "高く跳び上がって力を溜め、巨体で押し潰す。最大HPに応じた大ダメージを与える。"
         },
         {
           "id": "corrosive_slime",
@@ -24510,7 +24516,8 @@
             "duration": 3
           },
           "log_text": "{enemy}は酸の匂いが立ちこめる粘液を吐きかけた。",
-          "damage_multiplier": 0.6
+          "damage_multiplier": 0.6,
+          "description": "酸の粘液を吐きかける物理攻撃。毒を重ねて与える。"
         }
       ],
       "image": "/static/images/enemy_slime_king.png",
@@ -24563,12 +24570,13 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.35,
-          "release_text": "【仮】{enemy}が大剣を両手で振りかぶり、床ごと叩き割った。",
+          "release_text": "【仮】{enemy}が渾身の力で大剣を振り下ろし、床ごと叩き割った。",
           "telegraph": {
             "charge_rounds": 1,
             "warning": "【仮】{enemy}が錆びた大剣を両手で高く振りかぶり、全身に力を込めた……！"
           },
-          "every_n_rounds": 3
+          "every_n_rounds": 3,
+          "description": "大剣を振りかぶって力を溜め、床ごと叩き割る。最大HPに応じた大ダメージを与える。"
         }
       ],
       "image": "/static/images/enemy_goblin_king.png",
@@ -24620,7 +24628,8 @@
           "damage": "1d10",
           "accuracy": 80,
           "element": "dark",
-          "ai_weight": 2
+          "ai_weight": 2,
+          "description": "亡霊を呼び出して襲わせる。闇属性の攻撃。"
         },
         {
           "id": "zebok_conversion",
@@ -24628,7 +24637,8 @@
           "kind": "status",
           "status_effect": "undead_conversion",
           "skip_if_mage_undead": true,
-          "ai_weight": 1
+          "ai_weight": 1,
+          "description": "呪いをかけ、体の一部を永久に亡霊化させる。全身が亡霊になれば支配される。"
         },
         {
           "id": "dark_feast",
@@ -24637,7 +24647,8 @@
           "damage": "1d10",
           "accuracy": 80,
           "element": "dark",
-          "ai_weight": 3
+          "ai_weight": 3,
+          "description": "暗い瘴気の渦で包み込む闇属性攻撃。"
         },
         {
           "id": "nether_curse",
@@ -24654,9 +24665,10 @@
           "release_text": "【仮】{enemy}が呪言を放ち、凝縮された死の奔流が襲いかかった！",
           "telegraph": {
             "charge_rounds": 1,
-            "warning": "【仮】{enemy}が骨の杖を高く掲げると、黒い瘴気が渦を巻いて収束していく……！"
+            "warning": "【仮】{enemy}が両腕を高く掲げると、黒い瘴気が渦を巻いて収束していく……！"
           },
-          "every_n_rounds": 3
+          "every_n_rounds": 3,
+          "description": "瘴気を溜めてから死の呪言を放つ。闇属性で、最大HPに応じた大ダメージを与える。"
         }
       ],
       "image": "/static/images/enemy_zebok.png",
@@ -24756,7 +24768,8 @@
           "element": "fire",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.2,
-          "release_text": "【仮】{enemy}の核が激しく脈打ち、灼熱の炎が渦を巻いて噴き出した！"
+          "release_text": "【仮】{enemy}が燃える腕を突き出し、灼熱の炎が渦を巻いて噴き出した！",
+          "description": "炎の奔流を噴き出し、最大HPに応じたダメージを与える。火傷を負わせることがある。"
         }
       ],
       "image": "/static/images/enemy_fire_elemental.png",
@@ -24811,7 +24824,8 @@
           "element": "ice",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.2,
-          "release_text": "【仮】{enemy}が冷たい息を吐き出し、周囲の空気を凍らせた。"
+          "release_text": "【仮】{enemy}が冷たい息を吐き出し、周囲の空気を凍らせた。",
+          "description": "凍てつく息を吹きつけ、最大HPに応じたダメージを与える。麻痺することがある。"
         }
       ],
       "image": "/static/images/enemy_ice_elemental.png",
@@ -24873,7 +24887,8 @@
             "charge_rounds": 1,
             "warning": "【仮】{enemy}が深く息を吸い込むと、周囲の空気が白く凍りつき始めた……！"
           },
-          "every_n_rounds": 3
+          "every_n_rounds": 3,
+          "description": "冷気を溜めてから吠え、吹雪を呼ぶ。氷属性で、最大HPに応じた大ダメージを与える。"
         }
       ],
       "image": "/static/images/enemy_frost_dire_wolf.png",
@@ -24924,7 +24939,8 @@
           "kind": "field",
           "round_damage": "int/4",
           "element": "fire",
-          "ai_weight": 3
+          "ai_weight": 3,
+          "description": "炎の渦を張る。倒すまで毎ラウンド炎属性のダメージが続く。"
         },
         {
           "id": "summon_meteor",
@@ -24933,7 +24949,8 @@
           "damage": "int",
           "accuracy": 100,
           "element": "fire",
-          "ai_weight": 4
+          "ai_weight": 4,
+          "description": "天から隕石を呼び落とす炎属性攻撃。"
         },
         {
           "id": "rebirth_in_fire",
@@ -24944,7 +24961,8 @@
           "healing_multiplier_below_hp_ratio": 0.5,
           "low_hp_multiplier": 2,
           "auto_trigger_below_hp_ratio": 0.2,
-          "ai_weight": 2
+          "ai_weight": 2,
+          "description": "炎の中で傷を癒す。追い詰めるほど回復量が増え、瀕死の際は自ら発動する。"
         }
       ],
       "image": "/static/images/npc_xanxus.png"
@@ -24979,7 +24997,8 @@
           "damage": "1d8+5",
           "accuracy": 90,
           "element": "physical",
-          "ai_weight": 3
+          "ai_weight": 3,
+          "description": "目にも留まらぬ一閃で斬りつける物理攻撃。"
         },
         {
           "id": "ice_blade",
@@ -24988,7 +25007,8 @@
           "damage": "1d8+4",
           "accuracy": 90,
           "element": "ice",
-          "ai_weight": 2
+          "ai_weight": 2,
+          "description": "冷気をまとった刃で斬りつける氷属性攻撃。"
         },
         {
           "id": "guard_stance",
@@ -24996,7 +25016,8 @@
           "kind": "defend",
           "guard_multiplier": 0.6,
           "duration": 2,
-          "ai_weight": 1
+          "ai_weight": 1,
+          "description": "剣を構えて守りを固め、しばらく受けるダメージを減らす。"
         },
         {
           "id": "silver_secret_blade",
@@ -25010,12 +25031,13 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.35,
-          "release_text": "【仮】{enemy}の剣が白く閃き、凍てつく斬撃が走った！",
+          "release_text": "【仮】{enemy}の剣が白く閃き、冷気を裂いて鋭い斬撃が走った！",
           "telegraph": {
             "charge_rounds": 1,
-            "warning": "【仮】{enemy}が白銀の剣を鞘に納め、足元から凍てつく冷気が立ちのぼる……！"
+            "warning": "【仮】{enemy}が青白い刃を鞘に納め、足元から凍てつく冷気が立ちのぼる……！"
           },
-          "every_n_rounds": 3
+          "every_n_rounds": 3,
+          "description": "剣を鞘に納めて力を溜め、抜き放つ。最大HPに応じた物理の大ダメージを与える。"
         }
       ],
       "next_phase": "draco_dragon",
@@ -25077,7 +25099,8 @@
           "damage": "1d12+10",
           "accuracy": 90,
           "element": "ice",
-          "ai_weight": 3
+          "ai_weight": 3,
+          "description": "万物を凍らせる白い吐息を浴びせる氷属性攻撃。"
         },
         {
           "id": "white_wings",
@@ -25086,14 +25109,16 @@
           "damage": "1d12+10",
           "accuracy": 90,
           "element": "physical",
-          "ai_weight": 2
+          "ai_weight": 2,
+          "description": "白い翼を大きく振るって薙ぎ払う物理攻撃。"
         },
         {
           "id": "snow_roar",
           "name": "雪嵐の咆哮",
           "kind": "status",
           "status_effect": "break_guard",
-          "ai_weight": 1
+          "ai_weight": 1,
+          "description": "咆哮で構えを崩し、次のラウンドの防御を無効にする。"
         }
       ],
       "image": "/static/images/enemy_draco_dragon.png"
@@ -25159,7 +25184,8 @@
           "element": "fire",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.18,
-          "release_text": "【仮】{enemy}が喉を膨らませ、火の玉を吐き出した。"
+          "release_text": "【仮】{enemy}が喉を膨らませ、火の玉を吐き出した。",
+          "description": "喉から火の玉を吐き、最大HPに応じたダメージを与える。火傷を負わせることがある。"
         }
       ],
       "loot": {
@@ -25251,7 +25277,8 @@
           "name": "紅晶の拳",
           "damage": "1d12",
           "accuracy": 75,
-          "element": "physical"
+          "element": "physical",
+          "description": "赤い水晶の拳で殴りつける物理攻撃。"
         },
         {
           "id": "ruby_ray",
@@ -25259,7 +25286,8 @@
           "kind": "damage",
           "damage": "1d12",
           "accuracy": 75,
-          "element": "fire"
+          "element": "fire",
+          "description": "赤い水晶から熱線を放つ炎属性攻撃。"
         }
       ],
       "loot": {
@@ -25409,7 +25437,8 @@
           "name": "根の吸収",
           "kind": "heal",
           "healing": "1d6",
-          "every_n_rounds": 3
+          "every_n_rounds": 3,
+          "description": "根から魔力を吸い上げ、一定の間隔でHPを回復する。"
         },
         {
           "id": "prism_branch",
@@ -25417,7 +25446,8 @@
           "name": "虹の枝打ち",
           "damage": "1d14",
           "accuracy": 78,
-          "element": "physical"
+          "element": "physical",
+          "description": "水晶の枝で打ち据える物理攻撃。"
         },
         {
           "id": "crystal_rain",
@@ -25426,7 +25456,8 @@
           "damage": "1d14",
           "accuracy": 78,
           "element": "current",
-          "target": "all"
+          "target": "all",
+          "description": "結晶の雨を降らせる。属性はその時の輝きの色で変わる。"
         },
         {
           "id": "aurora_torrent",
@@ -25445,7 +25476,8 @@
             "charge_rounds": 1,
             "warning": "【仮】{enemy}の幹の結晶が一斉に脈打ち、まばゆい七色の光が集まっていく……！"
           },
-          "every_n_rounds": 4
+          "every_n_rounds": 4,
+          "description": "虹色の光を溜めてから極光を放つ。最大HPに応じた大ダメージを与える。"
         }
       ],
       "resistance_cycle": {
@@ -25535,7 +25567,8 @@
             "name": "窒息",
             "damage": "1",
             "remaining_rounds": 2
-          }
+          },
+          "description": "煤の体で抱きすくめる炎属性攻撃。窒息させる。"
         },
         {
           "id": "resentment",
@@ -25544,7 +25577,8 @@
           "damage": "1d64",
           "accuracy": 26,
           "element": "dark",
-          "ai_weight": 1
+          "ai_weight": 1,
+          "description": "積もった怨みをぶつける闇属性攻撃。"
         },
         {
           "id": "soot_wave",
@@ -25558,7 +25592,8 @@
           "element": "dark",
           "ai_weight": 3,
           "damage_max_hp_ratio": 0.15,
-          "release_text": "【仮】{enemy}が煤の腕を広げ、視界ごと包み込むように迫った。"
+          "release_text": "【仮】{enemy}が煤の腕を広げ、黒い煤の波で押し包むように迫った。",
+          "description": "黒い煤の波で押し包む。闇属性で、最大HPに応じたダメージを与える。"
         }
       ],
       "rewards": {
@@ -25612,7 +25647,8 @@
           "damage": "1d56",
           "accuracy": 25,
           "element": "fire",
-          "ai_weight": 2
+          "ai_weight": 2,
+          "description": "溶岩混じりの吐息を浴びせる炎属性攻撃。"
         },
         {
           "id": "hook_claw",
@@ -25621,7 +25657,8 @@
           "damage": "1d56",
           "accuracy": 25,
           "element": "physical",
-          "ai_weight": 1
+          "ai_weight": 1,
+          "description": "鉤爪で引き裂く物理攻撃。"
         }
       ],
       "rewards": {
@@ -25672,7 +25709,8 @@
           "kind": "field",
           "round_damage": "3",
           "element": "fire",
-          "ai_weight": 2
+          "ai_weight": 2,
+          "description": "炎の渦を張る。分身を倒すまで毎ラウンド炎属性のダメージが続く。"
         },
         {
           "id": "summon_meteor",
@@ -25681,7 +25719,8 @@
           "damage": "2d24",
           "accuracy": 85,
           "element": "fire",
-          "ai_weight": 3
+          "ai_weight": 3,
+          "description": "隕石を呼び落とす炎属性攻撃。"
         },
         {
           "id": "inferno_focus",
@@ -25700,7 +25739,8 @@
             "charge_rounds": 1,
             "warning": "【仮】{enemy}の炎の輪郭が激しく燃え上がり、掌に巨大な火球が渦巻く……！"
           },
-          "every_n_rounds": 3
+          "every_n_rounds": 3,
+          "description": "火球を溜めてから放つ。最大HPに応じた大ダメージを与え、火傷を負わせる。"
         }
       ],
       "rewards": {
@@ -25755,7 +25795,8 @@
           "accuracy": 20,
           "element": "physical",
           "ai_weight": 3,
-          "damage_multiplier": 1
+          "damage_multiplier": 1,
+          "description": "凍りついた大槌を振り下ろす物理攻撃。"
         },
         {
           "id": "frozen_stance",
@@ -25763,7 +25804,8 @@
           "kind": "defend",
           "guard_multiplier": 0.6,
           "duration": 2,
-          "ai_weight": 1
+          "ai_weight": 1,
+          "description": "氷の鎧を固め、しばらく受けるダメージを減らす。"
         }
       ],
       "rewards": {
@@ -25816,7 +25858,8 @@
           "element": "ice",
           "hits": 2,
           "ai_weight": 3,
-          "damage_multiplier": 1
+          "damage_multiplier": 1,
+          "description": "氷の刃で素早く斬りつける氷属性攻撃。"
         },
         {
           "id": "frozen_poison",
@@ -25832,7 +25875,8 @@
             "damage": "2",
             "remaining_rounds": 2
           },
-          "damage_multiplier": 1
+          "damage_multiplier": 1,
+          "description": "凍てつく毒を刃に乗せて斬りつける氷属性攻撃。"
         }
       ],
       "rewards": {
@@ -25912,7 +25956,8 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.2,
-          "release_text": "【仮】{enemy}が黒ずんだ爪を振り回し、腐臭とともに飛びかかった。"
+          "release_text": "【仮】{enemy}が黒ずんだ爪を振り回し、腐臭とともに飛びかかった。",
+          "description": "腐った爪で掻きむしり、最大HPに応じたダメージを与える。麻痺することがある。"
         }
       ],
       "combat": {
@@ -26005,13 +26050,14 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.35,
-          "release_text": "【仮】{enemy}が両手で大剣を振り上げ、石床ごと断ち割った。",
+          "release_text": "【仮】{enemy}が上段から大剣を振り下ろし、石床ごと断ち割った。",
           "telegraph": {
             "charge_rounds": 1,
             "warning": "【仮】{enemy}の兜に蒼い冥火が灯り、大剣を上段に大きく構え直した……！"
           },
           "every_n_rounds": 0,
-          "use_below_hp_ratio": 0.99
+          "use_below_hp_ratio": 0.99,
+          "description": "大剣を上段に構えて力を溜め、断ち割る。最大HPに応じた大ダメージを与える。"
         },
         {
           "id": "binding_sword",
@@ -26032,7 +26078,8 @@
             "duration": 2
           },
           "log_text": "{enemy}は黒い靄を纏わせた呪縛の剣を振るった。",
-          "damage_multiplier": 0.8
+          "damage_multiplier": 0.8,
+          "description": "黒い靄をまとう剣で斬りつける物理攻撃。弱体にする。"
         }
       ],
       "combat": {
@@ -26164,7 +26211,8 @@
           "element": "physical",
           "ai_weight": 1,
           "damage_max_hp_ratio": 0.25,
-          "release_text": "【仮】{enemy}は岩の剛腕を振り上げ、大地ごと叩き潰した。"
+          "release_text": "【仮】{enemy}は岩の剛腕を振り上げ、大地ごと叩き潰した。",
+          "description": "岩の剛腕で叩き潰し、最大HPに応じたダメージを与える。気絶することがある。"
         }
       ],
       "combat": {
@@ -26223,7 +26271,8 @@
             "warning": "【仮】{enemy}が巨体を大きく反らし、峡谷の岩盤が激しく軋み始めた……！"
           },
           "every_n_rounds": 0,
-          "use_below_hp_ratio": 0.99
+          "use_below_hp_ratio": 0.99,
+          "description": "巨体を反らして力を溜め、叩きつける。最大HPに応じた大ダメージを与える。"
         },
         {
           "id": "gravel_spray",
@@ -26244,7 +26293,8 @@
             "duration": 2
           },
           "log_text": "{enemy}は大口を開き、目潰しの砂礫を噴き上げた。",
-          "damage_multiplier": 0.5
+          "damage_multiplier": 0.5,
+          "description": "砂礫を噴き上げる物理攻撃。目潰しにする。"
         }
       ],
       "combat": {
@@ -26505,14 +26555,16 @@
           "kind": "attack",
           "damage": "1d8+3",
           "accuracy": 90,
-          "element": "holy"
+          "element": "holy",
+          "description": "聖なる力を込めて斬りつける聖属性攻撃。"
         },
         {
           "id": "healing_prayer",
           "name": "癒しの祈り",
           "kind": "heal",
           "healing": "7",
-          "use_below_hp_ratio": 0.5
+          "use_below_hp_ratio": 0.5,
+          "description": "傷が深くなると、祈りを捧げてHPを回復する。"
         }
       ],
       "combat": {
@@ -26632,7 +26684,8 @@
           "kind": "attack",
           "damage": "1d8+4",
           "accuracy": 85,
-          "element": "physical"
+          "element": "physical",
+          "description": "飛竜ごと突っ込み、竜槍で突く物理攻撃。"
         },
         {
           "id": "grey_wind",
@@ -26640,7 +26693,8 @@
           "kind": "attack",
           "damage": "1d8+4",
           "accuracy": 90,
-          "element": "wind"
+          "element": "wind",
+          "description": "飛竜が灰色の風を吐きつける風属性攻撃。"
         },
         {
           "id": "dive",
@@ -26648,7 +26702,8 @@
           "kind": "attack",
           "damage": "1d8+4",
           "accuracy": 70,
-          "element": "physical"
+          "element": "physical",
+          "description": "空から急降下して襲いかかる物理攻撃。"
         }
       ],
       "resistances": {
@@ -26686,7 +26741,8 @@
           "kind": "attack",
           "damage": "1d10+5",
           "accuracy": 90,
-          "element": "physical"
+          "element": "physical",
+          "description": "竜血の槍で鋭く突く物理攻撃。"
         },
         {
           "id": "piercing_spear",
@@ -26695,12 +26751,14 @@
           "damage": "1d10+5",
           "accuracy": 100,
           "element": "physical",
-          "ignores_defense": true
+          "ignores_defense": true,
+          "description": "鎧ごと貫く突き。防御力を無視する物理攻撃。"
         },
         {
           "id": "dragon_stance",
           "name": "竜騎士の構え",
-          "kind": "defend"
+          "kind": "defend",
+          "description": "槍を構えて守りを固め、しばらく受けるダメージを減らす。"
         },
         {
           "id": "guardian_sentence",
@@ -26719,7 +26777,8 @@
             "charge_rounds": 1,
             "warning": "【仮】{enemy}は槍を深く引き絞り、鋭い眼差しでただ一点を見据えた……！"
           },
-          "every_n_rounds": 3
+          "every_n_rounds": 3,
+          "description": "槍を引き絞って力を溜め、突き出す。最大HPに応じた大ダメージを与える。"
         }
       ],
       "resistances": {
@@ -32519,7 +32578,7 @@
         "entity": "enemies",
         "id": "draco_dragon",
         "path": "skills.@id=frozen_breath.release_text",
-        "set": "【仮】{enemy}は白い冷気を吸い込み、すべてを凍らせる吐息を放った！"
+        "set": "【仮】{enemy}は溜め込んだ白銀の冷気を解き放ち、すべてを凍らせる吐息を浴びせた！"
       },
       {
         "entity": "enemies",
@@ -32582,7 +32641,7 @@
         "entity": "enemies",
         "id": "dragon_knight_mounted",
         "path": "skills.@id=dive.release_text",
-        "set": "【仮】{enemy}は空高く舞い上がり、槍先を揃えて急降下した！"
+        "set": "【仮】{enemy}は上空から一直線に急降下し、槍ごと突っ込んできた！"
       },
       {
         "entity": "enemies",
@@ -33040,7 +33099,7 @@
         "entity": "enemies",
         "id": "ignis",
         "path": "skills.@id=fire_breath.release_text",
-        "set": "【仮】{enemy}は深く息を吸い込み、灼熱の炎を吐き出した！"
+        "set": "【仮】{enemy}は喉の奥に溜めた灼熱の炎を、一気に吐き出した！"
       },
       {
         "entity": "enemies",
@@ -33108,7 +33167,7 @@
         "entity": "enemies",
         "id": "lava_drake",
         "path": "skills.@id=lava_breath.release_text",
-        "set": "【仮】{enemy}の牙から赤黒い溶岩が滴り、噛み砕くように迫った。"
+        "set": "【仮】{enemy}が喉を鳴らし、赤黒い溶岩の吐息を浴びせかけた。"
       },
       {
         "entity": "enemies",
