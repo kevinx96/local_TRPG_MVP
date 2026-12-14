@@ -4,10 +4,14 @@ Thresholds and accepted exceptions come from docs/specs/052-normal-numbers.md
 (rulings of 052a / 052b / 052c / 052c2 / 052c3-final); line references are in the
 comments. Soft metrics are printed only.
 
-Exit codes: 0 = every hard entry passed or is covered by an exception;
-1 = uncovered failure; 2 = bad input (unreadable, wrong structure, non-numeric or
-out-of-range value, unknown encounter_class, required keys missing, or nothing
-checked); 3 = --allow-empty only: no failure, but coverage is PARTIAL.
+Exit codes, in priority order:
+  2  bad input: unreadable, wrong structure, non-numeric / out-of-range value, unknown
+     encounter_class, required key missing (without --allow-empty), or nothing checked.
+  3  INCONCLUSIVE: top-level n or probe_n is below the 052 acceptance sample (500 / 500)
+     or unreadable. Always 3, even when entries fail (they are still listed, tagged low-n).
+  1  formal sample size and at least one uncovered failure.
+  3  formal sample, no failure, but --allow-empty left coverage PARTIAL.
+  0  formal sample, every hard entry passed or is covered by an exception.
 """
 from __future__ import annotations
 
@@ -59,6 +63,11 @@ M9_EASY = {"mansion_corridor": 0.0995}
 
 SOFT_CLEAR = {"P1": (0.15, 0.35), "P2": (0.55, 0.75), "P3": (0.80, 1.0)}  # 052 L57–L59
 SOFT_CLASS_SPREAD_PP = 20  # 052 L71; mage excluded (Q16, L378)
+
+# Reference sample of the 052 acceptance runs (eval/reports/052-normal-tuning.md L10, 052c3 final).
+REFERENCE_N, REFERENCE_PROBE_N = 500, 500
+# Route archetypes judged by heuristic_v3 (P0 uses probe policies) x classes: each cell needs >=1 M4 row.
+ROUTE_ARCHETYPES = ("P1", "P2", "P2s", "P3")
 
 PASS, EXC, FAIL, UNV, REP = "pass", "exception", "FAIL", "unverified", "report"
 GATES = ("M1", "M3", "M4", "M9")
@@ -129,7 +138,7 @@ def check_m3(data: dict[str, Any]) -> list[dict[str, Any]]:
         if value is not None:
             value = _num(value, where + ".value", 0)
         ok = value is not None and value < M3_MAX
-        out.append(dict(gate="M3", key=f"{char}/{enc}/{comp}", cov=f"{char}/{enc}", value=value,
+        out.append(dict(gate="M3", key=f"{char}/{enc}/{comp}", cov=f"{char}/{enc}", value=value, n=row.get("n"),
                         threshold=f"<{M3_MAX}", status=PASS if ok else FAIL,
                         note="" if value is not None else "无敌方伤害，S 无定义"))
     return out
@@ -154,7 +163,7 @@ def check_m4(data: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
                 if e == enc and c in (None, char) and a in (None, arch) and median <= cap:
                     status, note = EXC, f"{reason}（上限 {cap}，{source}）"
                     break
-        out.append(dict(gate="M4", key=f"{arch}/{char}/{enc}", cov=f"{arch}/{char}/{enc}", value=median,
+        out.append(dict(gate="M4", key=f"{arch}/{char}/{enc}", cov=f"{arch}/{char}/{enc}", value=median, n=row.get("n"),
                         threshold=f"<={limit}", status=status, note=note))
     return out, probes
 
@@ -174,7 +183,7 @@ def check_m9(data: dict[str, Any]) -> list[dict[str, Any]]:
         complete = len(chars) == 4 if samples or "complete" not in row else bool(row["complete"])
         lo, hi = M9_BANDS[cls]
         thr = f"[{lo},{hi}]"
-        entry = dict(gate="M9", key=enc, cov=enc, value=ratio, threshold=thr)
+        entry = dict(gate="M9", key=enc, cov=enc, value=ratio, threshold=thr, n=len(samples) or None)
         optional = enc.startswith(OPTIONAL_PREFIX) and enc != "goblin_fort_fourth"
         tol = 0 if enc in M9_STRICT else M9_TOLERANCE
         if enc in M9_EXEMPT:
@@ -254,6 +263,12 @@ def run(data: Any, allow_empty: bool = False, coverage: dict[str, list[str]] | N
         present = {e["cov"] for e in groups[gate]}
         missing[gate] = [k for k in coverage[gate] if k not in present]
         new_keys[gate] = len(present - set(coverage[gate]))
+    present_cells = {tuple(e["key"].split("/")[:2]) for e in groups["M4"]}
+    missing["M4"] += [f"route:{a}/{c}" for a in ROUTE_ARCHETYPES for c in CHARACTERS if (a, c) not in present_cells]
+    top_n, top_probe = data.get("n"), data.get("probe_n")
+    informal = not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v >= ref
+                       for v, ref in ((top_n, REFERENCE_N), (top_probe, REFERENCE_PROBE_N)))
+    tag = " (low-n)" if informal else ""
     if not allow_empty:
         gaps = [f"{g}:{k}" for g in GATES for k in missing[g]]
         if gaps:
@@ -267,19 +282,22 @@ def run(data: Any, allow_empty: bool = False, coverage: dict[str, list[str]] | N
             raise GateError(f"{gate}: no entries checked")
         lines.append(f"== {gate}: checked {len(counted)}, pass {sum(e['status'] == PASS for e in counted)}, "
                      f"exception {sum(e['status'] == EXC for e in counted)}, fail {sum(e['status'] == FAIL for e in counted)}"
+                     f", min row n {min([e['n'] for e in entries if isinstance(e.get('n'), (int, float))], default='-')}"
                      f", missing required {len(missing[gate])}, keys not in coverage list {new_keys[gate]}"
                      + (f", probe rows only reported {probes}" if gate == "M4" else ""))
         for e in entries:
             if e["status"] != PASS or gate in {"M1", "M9"}:
                 value = "None" if e["value"] is None else f"{e['value']:.6g}"
                 lines.append(f"  [{e['status']:<10}] {e['key']}  实测 {value}  阈值 {e['threshold']}"
-                             + (f"  {e['note']}" if e.get("note") else ""))
+                             + (f"  {e['note']}" if e.get("note") else "") + tag)
         failed = failed or any(e["status"] == FAIL for e in entries)
     lines += ["== 软指标（只打印）"] + ["  " + s for s in soft_report(data)]
     partial = any(missing[g] for g in GATES)
     total = sum(len(g) for g in groups.values())
-    code = 1 if failed else 3 if partial else 0
+    code = 3 if informal else 1 if failed else 3 if partial else 0
     verdict = "有未覆盖的失败" if failed else "通过（含例外）"
+    if informal:
+        verdict = f"INCONCLUSIVE（样本量 n={top_n!r} probe_n={top_probe!r}，低于参考 {REFERENCE_N}/{REFERENCE_PROBE_N}；{verdict}，不作正式结论）"
     if partial:
         verdict += "；PARTIAL，缺必需键 " + " ".join(f"{g}={len(missing[g])}" for g in GATES)
         lines += [f"  缺 {g}: {', '.join(missing[g][:20])}" for g in GATES if missing[g]]
@@ -310,7 +328,9 @@ def write_coverage(data: Any, path: Path, source: str) -> dict[str, int]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="052 normal hard-gate check on a measurement_v3 JSON")
+    parser = argparse.ArgumentParser(description="052 normal hard-gate check on a measurement_v3 JSON",
+                                     epilog=(__doc__ or "").split("Exit codes", 1)[-1].join(["Exit codes", ""]),
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("measurement", type=Path, nargs="?")
     parser.add_argument("--allow-empty", action="store_true", help="allow missing required keys (PARTIAL, exit 3 if no failure)")
     parser.add_argument("--write-coverage", type=Path, metavar="MEASUREMENT", help="regenerate the coverage list from a measurement")
