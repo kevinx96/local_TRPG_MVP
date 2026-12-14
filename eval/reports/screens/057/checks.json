@@ -2,24 +2,27 @@
   "checks": [
     "A1 charge[0] desktop: charge hint present",
     "A1 charge[0] desktop: hint names 王の大断ち",
-    "A1 charge[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":536,\"y\":338.421875,\"w\":206,\"h\":63.4375,\"right\":742,\"bottom\":401.859375}",
+    "A1 charge[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":510,\"y\":348.171875,\"w\":234,\"h\":44.1875,\"right\":744,\"bottom\":392.359375}",
     "A1 charge[0] desktop: hint carries ability tags",
+    "A1 charge[0] desktop: two lines, timing and tags share the second ({\"lines\":1,\"same\":true})",
     "A1 charge[0] desktop: '次の敵の行動で発動' matches engine release in R4 (shown at R4)",
     "A1 charge[0] mobile: charge hint present",
     "A1 charge[0] mobile: hint names 王の大断ち",
-    "A1 charge[0] mobile: hint inside 375x812 viewport, unclipped and uncovered {\"x\":21,\"y\":406.75,\"w\":152.5,\"h\":63.4375,\"right\":173.5,\"bottom\":470.1875}",
+    "A1 charge[0] mobile: hint inside 375x812 viewport, unclipped and uncovered {\"x\":21,\"y\":406.75,\"w\":152.5,\"h\":62.4375,\"right\":173.5,\"bottom\":469.1875}",
     "A1 charge[0] mobile: hint carries ability tags",
     "A1 charge[0] mobile: '次の敵の行動で発動' matches engine release in R4 (shown at R4)",
     "A1 charge: hint gone after release",
     "A1 charge_long[0] desktop: charge hint present",
     "A1 charge_long[0] desktop: hint names 王の大断ち",
-    "A1 charge_long[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":536,\"y\":338.421875,\"w\":206,\"h\":63.4375,\"right\":742,\"bottom\":401.859375}",
+    "A1 charge_long[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":510,\"y\":348.171875,\"w\":234,\"h\":44.1875,\"right\":744,\"bottom\":392.359375}",
     "A1 charge_long[0] desktop: hint carries ability tags",
+    "A1 charge_long[0] desktop: two lines, timing and tags share the second ({\"lines\":1,\"same\":true})",
     "A1 charge_long[0] desktop: '発動まであと2ターン' matches engine release in R5 (shown at R4)",
     "A1 charge_long[1] desktop: charge hint present",
     "A1 charge_long[1] desktop: hint names 王の大断ち",
-    "A1 charge_long[1] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":536,\"y\":338.421875,\"w\":206,\"h\":63.4375,\"right\":742,\"bottom\":401.859375}",
+    "A1 charge_long[1] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":510,\"y\":348.171875,\"w\":234,\"h\":44.1875,\"right\":744,\"bottom\":392.359375}",
     "A1 charge_long[1] desktop: hint carries ability tags",
+    "A1 charge_long[1] desktop: two lines, timing and tags share the second ({\"lines\":1,\"same\":true})",
     "A1 charge_long[1] desktop: '次の敵の行動で発動' matches engine release in R5 (shown at R5)",
     "A1 charge_long: hint gone after release",
     "A2 desktop: warning log has its own left border {\"warning\":{\"color\":\"rgb(240, 160, 80)\",\"width\":\"3px\",\"style\":\"solid\"},\"normal\":{\"color\":\"rgb(155, 151, 141)\",\"width\":\"0px\",\"style\":\"none\"},\"before\":\"\\\"⚠ \\\"\"}",
@@ -44,34 +47,92 @@
     "A3 mobile: limitTags keeps a CT tag that sits past the limit",
     "A3 mobile: CT still visible among 6 shown tags",
     "A3 mobile: many-tag button tags are one line",
-    "A4 desktop: buff, debuff and dot badges rendered on one enemy",
+    "A4 desktop: buff, debuff and dot badges rendered",
     "A4 desktop: computed styles pairwise different",
     "A4 desktop: border style and prefix mark differ without color",
+    "A4 desktop: icon is a separate stamp with its own background",
     "A4 desktop: dot stacks shown as corner badge (2)",
     "A4 desktop: remaining rounds as 残N",
-    "A4 desktop: badge text contrast >= 4.5 (12.24, 12.18, 12.45)",
-    "A4 mobile: buff, debuff and dot badges rendered on one enemy",
+    "A4 desktop: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
+    "A4 desktop: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":1,\"more\":\"+1\",\"title\":\"神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2\"})",
+    "A10 desktop: buff, debuff and dot badges rendered",
+    "A10 desktop: computed styles pairwise different",
+    "A10 desktop: border style and prefix mark differ without color",
+    "A10 desktop: icon is a separate stamp with its own background",
+    "A10 desktop: dot stacks shown as corner badge (2)",
+    "A10 desktop: remaining rounds as 残N",
+    "A10 desktop: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
+    "A10 desktop: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":2,\"more\":\"+2\",\"title\":\"神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2\"})",
+    "A4 mobile: buff, debuff and dot badges rendered",
     "A4 mobile: computed styles pairwise different",
     "A4 mobile: border style and prefix mark differ without color",
+    "A4 mobile: icon is a separate stamp with its own background",
     "A4 mobile: dot stacks shown as corner badge (2)",
     "A4 mobile: remaining rounds as 残N",
-    "A4 mobile: badge text contrast >= 4.5 (12.24, 12.18, 12.45)",
+    "A4 mobile: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
+    "A4 mobile: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":2,\"more\":\"+2\",\"title\":\"神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2\"})",
+    "A10 mobile: buff, debuff and dot badges rendered",
+    "A10 mobile: computed styles pairwise different",
+    "A10 mobile: border style and prefix mark differ without color",
+    "A10 mobile: icon is a separate stamp with its own background",
+    "A10 mobile: dot stacks shown as corner badge (2)",
+    "A10 mobile: remaining rounds as 残N",
+    "A10 mobile: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
+    "A10 mobile: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":0,\"more\":\"\",\"title\":\"\"})",
     "A5 375x812 cooldown.session: no horizontal overflow",
-    "A5 375x812 cooldown.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[532.015625,800],\"buttons\":[[594,688],[594,688],[696,791],[696,791]]}",
+    "A5 375x812 cooldown.session: 2/2 action rows fully visible (need 2)",
+    "A5 375x812 cooldown.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
     "A5 375x812 charge.steps[0].session: no horizontal overflow",
-    "A5 375x812 charge.steps[0].session: 1/1 action rows fully visible {\"size\":1,\"total\":1,\"deck\":[634.609375,800],\"buttons\":[[696,791],[696,791]]}",
+    "A5 375x812 charge.steps[0].session: 1/1 action rows fully visible (need 2)",
+    "A5 375x812 charge.steps[0].session: player HP/MP/SP bars visible without scrolling [true,true,true]",
     "A5 375x812 statuses.session: no horizontal overflow",
-    "A5 375x812 statuses.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[532.015625,800],\"buttons\":[[594,688],[594,688],[696,791],[696,791]]}",
+    "A5 375x812 statuses.session: 2/2 action rows fully visible (need 2)",
+    "A5 375x812 statuses.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
     "A5 375x812 many_tags: no horizontal overflow",
-    "A5 375x812 many_tags: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[511.765625,800],\"buttons\":[[574,688],[574,688],[696,791],[696,791]]}",
+    "A5 375x812 many_tags: 2/2 action rows fully visible (need 2)",
+    "A5 375x812 many_tags: player HP/MP/SP bars visible without scrolling [true,true,true]",
     "A5 320x640 cooldown.session: no horizontal overflow",
-    "A5 320x640 cooldown.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[360.015625,628],\"buttons\":[[422,516],[422,516],[524,619],[524,619]]}",
+    "A5 320x640 cooldown.session: 1/2 action rows fully visible (need 1)",
+    "A5 320x640 cooldown.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
+    "A5 320x640 cooldown.session: every enemy HP bar visible [true,true]",
+    "A5 320x640 cooldown.session: charge warnings visible (0)",
     "A5 320x640 charge.steps[0].session: no horizontal overflow",
-    "A5 320x640 charge.steps[0].session: 1/1 action rows fully visible {\"size\":1,\"total\":1,\"deck\":[462.609375,628],\"buttons\":[[524,619],[524,619]]}",
+    "A5 320x640 charge.steps[0].session: 1/1 action rows fully visible (need 1)",
+    "A5 320x640 charge.steps[0].session: player HP/MP/SP bars visible without scrolling [true,true,true]",
+    "A5 320x640 charge.steps[0].session: every enemy HP bar visible [true,true]",
+    "A5 320x640 charge.steps[0].session: charge warnings visible (1)",
     "A5 320x640 statuses.session: no horizontal overflow",
-    "A5 320x640 statuses.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[360.015625,628],\"buttons\":[[422,516],[422,516],[524,619],[524,619]]}",
+    "A5 320x640 statuses.session: 1/2 action rows fully visible (need 1)",
+    "A5 320x640 statuses.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
+    "A5 320x640 statuses.session: every enemy HP bar visible [true,true]",
+    "A5 320x640 statuses.session: charge warnings visible (0)",
     "A5 320x640 many_tags: no horizontal overflow",
-    "A5 320x640 many_tags: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[339.765625,628],\"buttons\":[[402,516],[402,516],[524,619],[524,619]]}",
+    "A5 320x640 many_tags: 1/2 action rows fully visible (need 1)",
+    "A5 320x640 many_tags: player HP/MP/SP bars visible without scrolling [true,true,true]",
+    "A5 320x640 many_tags: every enemy HP bar visible [true,true]",
+    "A5 320x640 many_tags: charge warnings visible (0)",
+    "A9 desktop plain: enemy portraits equal (96.0, 96.0)",
+    "A9 desktop plain: HP bar, status row and charge warning inside their cards [true,true]",
+    "A9 desktop plain: enemy portraits >= 96px",
+    "A9 desktop plain: 1 whole log entries visible of 1 (arena bottom 554.859375, deck top 570.859375)",
+    "A9 desktop statuses: enemy portraits equal (96.0, 96.0)",
+    "A9 desktop statuses: HP bar, status row and charge warning inside their cards [true,true]",
+    "A9 desktop statuses: enemy portraits >= 96px",
+    "A9 desktop statuses: 2 whole log entries visible of 9 (arena bottom 554.859375, deck top 570.859375)",
+    "A9 desktop charging: enemy portraits equal (96.0, 96.0)",
+    "A9 desktop charging: HP bar, status row and charge warning inside their cards [true,true]",
+    "A9 desktop charging: enemy portraits >= 96px",
+    "A9 desktop charging: 2 whole log entries visible of 10 (arena bottom 568.859375, deck top 584.859375)",
+    "A9 desktop: goblin_king:1 portrait stable across plain/statuses/charging (96.0, 96.0, 96.0)",
+    "A9 desktop: player portrait stable (176.0, 176.0, 176.0)",
+    "A9 mobile plain: enemy portraits equal (227.4, 227.4)",
+    "A9 mobile plain: HP bar, status row and charge warning inside their cards [true,true]",
+    "A9 mobile statuses: enemy portraits equal (227.4, 227.4)",
+    "A9 mobile statuses: HP bar, status row and charge warning inside their cards [true,true]",
+    "A9 mobile charging: enemy portraits equal (227.4, 227.4)",
+    "A9 mobile charging: HP bar, status row and charge warning inside their cards [true,true]",
+    "A9 mobile: goblin_king:1 portrait stable across plain/statuses/charging (227.4, 227.4, 227.4)",
+    "A9 mobile: player portrait stable (40.0, 40.0, 40.0)",
     "A6 desktop: separate ⚠ hazard line",
     "A6 desktop: warning no longer appended to risk text",
     "A6 mobile: separate ⚠ hazard line",
@@ -176,25 +237,28 @@
       ],
       "ctVisible": true
     },
-    "a4-desktop": {
+    "A4-desktop": {
+      "row": {
+        "oneLine": true,
+        "hidden": 1,
+        "more": "+1",
+        "title": "神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2"
+      },
       "buff": {
         "color": "rgb(211, 239, 213)",
         "bg": "rgb(27, 42, 29)",
         "borderStyle": "solid",
         "borderColor": "rgb(111, 191, 115)",
         "mark": "▲",
+        "stamp": {
+          "bg": "rgb(111, 191, 115)",
+          "text": "神",
+          "separate": true
+        },
         "stacks": "",
         "rounds": "残3",
-        "contrast": 12.237071050355025,
-        "stacksBox": null,
-        "box": {
-          "x": 536,
-          "y": 327.859375,
-          "w": 79.5625,
-          "h": 21.59375,
-          "right": 615.5625,
-          "bottom": 349.453125
-        }
+        "contrast": 7.975646375255647,
+        "summary": "神 神速 残3"
       },
       "debuff": {
         "color": "rgb(255, 214, 214)",
@@ -202,18 +266,15 @@
         "borderStyle": "dashed",
         "borderColor": "rgb(224, 112, 112)",
         "mark": "▼",
+        "stamp": {
+          "bg": "rgb(224, 112, 112)",
+          "text": "弱",
+          "separate": true
+        },
         "stacks": "",
         "rounds": "残2",
-        "contrast": 12.176342761249831,
-        "stacksBox": null,
-        "box": {
-          "x": 621.5625,
-          "y": 327.859375,
-          "w": 79.5625,
-          "h": 21.59375,
-          "right": 701.125,
-          "bottom": 349.453125
-        }
+        "contrast": 6.038171147672781,
+        "summary": "弱 弱体 残2"
       },
       "dot": {
         "color": "rgb(255, 226, 189)",
@@ -221,51 +282,39 @@
         "borderStyle": "double",
         "borderColor": "rgb(240, 160, 80)",
         "mark": "✹",
+        "stamp": {
+          "bg": "rgb(240, 160, 80)",
+          "text": "毒",
+          "separate": true
+        },
         "stacks": "2",
         "rounds": "残3",
-        "contrast": 12.446023398064995,
-        "stacksBox": {
-          "x": 596.5625,
-          "y": 351.453125,
-          "w": 15,
-          "h": 15,
-          "right": 611.5625,
-          "bottom": 366.453125
-        },
-        "box": {
-          "x": 536,
-          "y": 355.453125,
-          "w": 71.5625,
-          "h": 25.59375,
-          "right": 607.5625,
-          "bottom": 381.046875
-        }
-      },
-      "playerCategories": [
-        "",
-        "",
-        ""
-      ]
+        "contrast": 8.36616446923177,
+        "summary": "毒 毒 残3 ×2"
+      }
     },
-    "a4-mobile": {
+    "A10-desktop": {
+      "row": {
+        "oneLine": true,
+        "hidden": 2,
+        "more": "+2",
+        "title": "神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2"
+      },
       "buff": {
         "color": "rgb(211, 239, 213)",
         "bg": "rgb(27, 42, 29)",
         "borderStyle": "solid",
         "borderColor": "rgb(111, 191, 115)",
         "mark": "▲",
+        "stamp": {
+          "bg": "rgb(111, 191, 115)",
+          "text": "神",
+          "separate": true
+        },
         "stacks": "",
         "rounds": "残3",
-        "contrast": 12.237071050355025,
-        "stacksBox": null,
-        "box": {
-          "x": 21,
-          "y": 406.75,
-          "w": 79.5625,
-          "h": 21.59375,
-          "right": 100.5625,
-          "bottom": 428.34375
-        }
+        "contrast": 7.975646375255647,
+        "summary": "神 神速 残3"
       },
       "debuff": {
         "color": "rgb(255, 214, 214)",
@@ -273,18 +322,15 @@
         "borderStyle": "dashed",
         "borderColor": "rgb(224, 112, 112)",
         "mark": "▼",
+        "stamp": {
+          "bg": "rgb(224, 112, 112)",
+          "text": "弱",
+          "separate": true
+        },
         "stacks": "",
         "rounds": "残2",
-        "contrast": 12.176342761249831,
-        "stacksBox": null,
-        "box": {
-          "x": 21,
-          "y": 434.34375,
-          "w": 79.5625,
-          "h": 21.59375,
-          "right": 100.5625,
-          "bottom": 455.9375
-        }
+        "contrast": 6.038171147672781,
+        "summary": "弱 弱体 残2"
       },
       "dot": {
         "color": "rgb(255, 226, 189)",
@@ -292,223 +338,358 @@
         "borderStyle": "double",
         "borderColor": "rgb(240, 160, 80)",
         "mark": "✹",
+        "stamp": {
+          "bg": "rgb(240, 160, 80)",
+          "text": "毒",
+          "separate": true
+        },
         "stacks": "2",
         "rounds": "残3",
-        "contrast": 12.446023398064995,
-        "stacksBox": {
-          "x": 81.5625,
-          "y": 457.9375,
-          "w": 15,
-          "h": 15,
-          "right": 96.5625,
-          "bottom": 472.9375
-        },
-        "box": {
-          "x": 21,
-          "y": 461.9375,
-          "w": 71.5625,
-          "h": 25.59375,
-          "right": 92.5625,
-          "bottom": 487.53125
-        }
+        "contrast": 8.36616446923177,
+        "summary": "毒 毒 残3 ×2"
+      }
+    },
+    "A4-mobile": {
+      "row": {
+        "oneLine": true,
+        "hidden": 2,
+        "more": "+2",
+        "title": "神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2"
       },
-      "playerCategories": [
-        "",
-        "",
-        ""
-      ]
+      "buff": {
+        "color": "rgb(211, 239, 213)",
+        "bg": "rgb(27, 42, 29)",
+        "borderStyle": "solid",
+        "borderColor": "rgb(111, 191, 115)",
+        "mark": "▲",
+        "stamp": {
+          "bg": "rgb(111, 191, 115)",
+          "text": "神",
+          "separate": true
+        },
+        "stacks": "",
+        "rounds": "残3",
+        "contrast": 7.975646375255647,
+        "summary": "神 神速 残3"
+      },
+      "debuff": {
+        "color": "rgb(255, 214, 214)",
+        "bg": "rgb(46, 28, 30)",
+        "borderStyle": "dashed",
+        "borderColor": "rgb(224, 112, 112)",
+        "mark": "▼",
+        "stamp": {
+          "bg": "rgb(224, 112, 112)",
+          "text": "弱",
+          "separate": true
+        },
+        "stacks": "",
+        "rounds": "残2",
+        "contrast": 6.038171147672781,
+        "summary": "弱 弱体 残2"
+      },
+      "dot": {
+        "color": "rgb(255, 226, 189)",
+        "bg": "rgb(46, 34, 20)",
+        "borderStyle": "double",
+        "borderColor": "rgb(240, 160, 80)",
+        "mark": "✹",
+        "stamp": {
+          "bg": "rgb(240, 160, 80)",
+          "text": "毒",
+          "separate": true
+        },
+        "stacks": "2",
+        "rounds": "残3",
+        "contrast": 8.36616446923177,
+        "summary": "毒 毒 残3 ×2"
+      }
+    },
+    "A10-mobile": {
+      "row": {
+        "oneLine": true,
+        "hidden": 0,
+        "more": "",
+        "title": ""
+      },
+      "buff": {
+        "color": "rgb(211, 239, 213)",
+        "bg": "rgb(27, 42, 29)",
+        "borderStyle": "solid",
+        "borderColor": "rgb(111, 191, 115)",
+        "mark": "▲",
+        "stamp": {
+          "bg": "rgb(111, 191, 115)",
+          "text": "神",
+          "separate": true
+        },
+        "stacks": "",
+        "rounds": "残3",
+        "contrast": 7.975646375255647,
+        "summary": "神 神速 残3"
+      },
+      "debuff": {
+        "color": "rgb(255, 214, 214)",
+        "bg": "rgb(46, 28, 30)",
+        "borderStyle": "dashed",
+        "borderColor": "rgb(224, 112, 112)",
+        "mark": "▼",
+        "stamp": {
+          "bg": "rgb(224, 112, 112)",
+          "text": "弱",
+          "separate": true
+        },
+        "stacks": "",
+        "rounds": "残2",
+        "contrast": 6.038171147672781,
+        "summary": "弱 弱体 残2"
+      },
+      "dot": {
+        "color": "rgb(255, 226, 189)",
+        "bg": "rgb(46, 34, 20)",
+        "borderStyle": "double",
+        "borderColor": "rgb(240, 160, 80)",
+        "mark": "✹",
+        "stamp": {
+          "bg": "rgb(240, 160, 80)",
+          "text": "毒",
+          "separate": true
+        },
+        "stacks": "2",
+        "rounds": "残3",
+        "contrast": 8.36616446923177,
+        "summary": "毒 毒 残3 ×2"
+      }
     },
     "a5-375x812-cooldown.session": {
-      "size": 2,
+      "rows": 2,
       "total": 2,
-      "deck": [
-        532.015625,
-        800
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          594,
-          688
-        ],
-        [
-          594,
-          688
-        ],
-        [
-          696,
-          791
-        ],
-        [
-          696,
-          791
-        ]
-      ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": []
     },
     "a5-375x812-charge.steps[0].session": {
-      "size": 1,
+      "rows": 1,
       "total": 1,
-      "deck": [
-        634.609375,
-        800
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          696,
-          791
-        ],
-        [
-          696,
-          791
-        ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": [
+        true
       ]
     },
     "a5-375x812-statuses.session": {
-      "size": 2,
+      "rows": 2,
       "total": 2,
-      "deck": [
-        532.015625,
-        800
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          594,
-          688
-        ],
-        [
-          594,
-          688
-        ],
-        [
-          696,
-          791
-        ],
-        [
-          696,
-          791
-        ]
-      ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": []
     },
     "a5-375x812-many_tags": {
-      "size": 2,
+      "rows": 2,
       "total": 2,
-      "deck": [
-        511.765625,
-        800
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          574,
-          688
-        ],
-        [
-          574,
-          688
-        ],
-        [
-          696,
-          791
-        ],
-        [
-          696,
-          791
-        ]
-      ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": []
     },
     "a5-320x640-cooldown.session": {
-      "size": 2,
+      "rows": 1,
       "total": 2,
-      "deck": [
-        360.015625,
-        628
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          422,
-          516
-        ],
-        [
-          422,
-          516
-        ],
-        [
-          524,
-          619
-        ],
-        [
-          524,
-          619
-        ]
-      ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": []
     },
     "a5-320x640-charge.steps[0].session": {
-      "size": 1,
+      "rows": 1,
       "total": 1,
-      "deck": [
-        462.609375,
-        628
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          524,
-          619
-        ],
-        [
-          524,
-          619
-        ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": [
+        true
       ]
     },
     "a5-320x640-statuses.session": {
-      "size": 2,
+      "rows": 1,
       "total": 2,
-      "deck": [
-        360.015625,
-        628
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          422,
-          516
-        ],
-        [
-          422,
-          516
-        ],
-        [
-          524,
-          619
-        ],
-        [
-          524,
-          619
-        ]
-      ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": []
     },
     "a5-320x640-many_tags": {
-      "size": 2,
+      "rows": 1,
       "total": 2,
-      "deck": [
-        339.765625,
-        628
+      "playerBars": [
+        true,
+        true,
+        true
       ],
-      "buttons": [
-        [
-          402,
-          516
-        ],
-        [
-          402,
-          516
-        ],
-        [
-          524,
-          619
-        ],
-        [
-          524,
-          619
-        ]
-      ]
+      "enemyHp": [
+        true,
+        true
+      ],
+      "charge": []
+    },
+    "a9-desktop-plain": {
+      "heights": [
+        96,
+        96
+      ],
+      "ids": [
+        "goblin_king:1",
+        "goblin_archer:2"
+      ],
+      "player": 176,
+      "entries": 1,
+      "arenaBottom": 554.859375,
+      "deckTop": 570.859375,
+      "inside": [
+        true,
+        true
+      ],
+      "wholeLogEntries": 1
+    },
+    "a9-desktop-statuses": {
+      "heights": [
+        96,
+        96
+      ],
+      "ids": [
+        "goblin_king:1",
+        "goblin_archer:2"
+      ],
+      "player": 176,
+      "entries": 9,
+      "arenaBottom": 554.859375,
+      "deckTop": 570.859375,
+      "inside": [
+        true,
+        true
+      ],
+      "wholeLogEntries": 2
+    },
+    "a9-desktop-charging": {
+      "heights": [
+        96,
+        96
+      ],
+      "ids": [
+        "goblin_king:1",
+        "goblin_archer:2"
+      ],
+      "player": 176,
+      "entries": 10,
+      "arenaBottom": 568.859375,
+      "deckTop": 584.859375,
+      "inside": [
+        true,
+        true
+      ],
+      "wholeLogEntries": 2
+    },
+    "a9-mobile-plain": {
+      "heights": [
+        227.359375,
+        227.359375
+      ],
+      "ids": [
+        "goblin_king:1",
+        "goblin_archer:2"
+      ],
+      "player": 40,
+      "entries": 1,
+      "arenaBottom": 524.015625,
+      "deckTop": 532.015625,
+      "inside": [
+        true,
+        true
+      ],
+      "wholeLogEntries": 0
+    },
+    "a9-mobile-statuses": {
+      "heights": [
+        227.359375,
+        227.359375
+      ],
+      "ids": [
+        "goblin_king:1",
+        "goblin_archer:2"
+      ],
+      "player": 40,
+      "entries": 9,
+      "arenaBottom": 524.015625,
+      "deckTop": 532.015625,
+      "inside": [
+        true,
+        true
+      ],
+      "wholeLogEntries": 0
+    },
+    "a9-mobile-charging": {
+      "heights": [
+        227.359375,
+        227.359375
+      ],
+      "ids": [
+        "goblin_king:1",
+        "goblin_archer:2"
+      ],
+      "player": 40,
+      "entries": 10,
+      "arenaBottom": 626.609375,
+      "deckTop": 634.609375,
+      "inside": [
+        true,
+        true
+      ],
+      "wholeLogEntries": 1
     },
     "a6-desktop": {
       "text": "⚠ 無造作に置かれた木箱だが、留め金のあたりに不自然な細工が見える。",

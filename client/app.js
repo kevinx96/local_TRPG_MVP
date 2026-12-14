@@ -248,6 +248,7 @@ function ensureDiceBannerElement() {
 
 async function init() {
   ensureDiceBannerElement();
+  window.addEventListener("resize", () => fitStatusRows(els.combatScreen));
   restoreGmMode();
   await loadConfig();
   await loadScenarios();
@@ -353,6 +354,8 @@ async function onScenarioChange() {
     const data = await fetchJson(`/api/scenarios/${encodeURIComponent(filename)}`);
     const characters = (data.scenario?.characters || []).filter((char) => char.selectable !== false);
     state.scenarioPath = `host/prompt/processed/${filename}`;
+    // Player statuses arrive without tags/kind; the scenario's status_defs supply them by id.
+    state.statusDefs = Object.fromEntries((data.scenario?.status_defs || []).map((definition) => [definition.id, definition]));
     els.startTitle.textContent = data.scenario?.meta?.title || els.scenarioSelect.selectedOptions[0].textContent;
     document.title = `${els.startTitle.textContent} — AI GM TRPG`;
     renderCharacterCards(characters);
@@ -1812,6 +1815,7 @@ function renderCombat(session) {
 
   els.combatEnemies.classList.toggle("many-enemies", enemies.length >= 3);
   els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id], combat.round)).join("");
+  fitStatusRows(els.combatScreen);
 
   const logs = Array.isArray(combat.log) ? combat.log : [];
   els.combatLog.innerHTML = logs.length
@@ -1875,8 +1879,7 @@ function combatChargeMarkup(enemy, round) {
   const title = displayText(ability.description || "");
   return `<span class="combat-charge" role="status" data-turns-left="${chargeTurnsLeft(charging, round)}"${title ? ` title="${escapeAttr(title)}"` : ""}>
         <strong>⚠ 溜め中：${rubyHtml(name)}</strong>
-        <span class="combat-charge-timing">${escapeHtml(chargeTimingText(charging, round))}</span>
-        ${tags.length ? `<span class="combat-charge-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</span>` : ""}
+        <span class="combat-charge-line"><span class="combat-charge-timing">${escapeHtml(chargeTimingText(charging, round))}</span>${tags.length ? `<span class="combat-charge-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</span>` : ""}</span>
       </span>`;
 }
 
@@ -1916,20 +1919,48 @@ function combatStatusMarkup(statuses) {
     const category = statusCategory(status);
     const description = displayText(status.description || "");
     const mark = { buff: "▲", debuff: "▼", dot: "✹" }[category] || "";
-    return `<span class="combat-status${category ? ` status-${category}` : ""}" tabindex="0" data-status-category="${category}" title="${escapeAttr(description)}" data-description="${escapeAttr(description)}">`
+    const name = displayText(status.name || status.id);
+    const hasRounds = rounds !== undefined && rounds !== null;
+    const summary = `${status.icon || "◇"} ${name}${hasRounds ? ` 残${rounds}` : ""}${stacks > 1 ? ` ×${stacks}` : ""}`;
+    return `<span class="combat-status${category ? ` status-${category}` : ""}" tabindex="0" data-status-category="${category}" data-summary="${escapeAttr(summary)}" title="${escapeAttr(description)}" data-description="${escapeAttr(description)}">`
       + `${mark ? `<span class="status-mark" aria-hidden="true">${mark}</span>` : ""}`
-      + `${escapeHtml(`${status.icon || "◇"} ${displayText(status.name || status.id)}`)}`
-      + `${rounds !== undefined && rounds !== null ? `<small class="status-rounds">残${escapeHtml(String(rounds))}</small>` : ""}`
+      + `<span class="status-icon" aria-hidden="true">${escapeHtml(status.icon || "◇")}</span><span class="status-name">${escapeHtml(name)}</span>`
+      + `${hasRounds ? `<small class="status-rounds">残${escapeHtml(String(rounds))}</small>` : ""}`
       + `${stacks > 1 ? `<sup class="status-stacks" aria-label="${stacks}層">${stacks}</sup>` : ""}</span>`;
   }).join("");
 }
 
-// Classified only from the delivered `tags` / `kind`; statuses without them stay neutral.
+// Classified from the status's own `tags` / `kind`, else the scenario status_defs entry with the same id.
 function statusCategory(status) {
-  const tags = Array.isArray(status?.tags) ? status.tags : [];
+  const definition = state.statusDefs?.[status?.id] || {};
+  const tags = Array.isArray(status?.tags) ? status.tags : Array.isArray(definition.tags) ? definition.tags : [];
+  const kind = status?.kind || definition.kind;
   if (tags.includes("buff")) return "buff";
-  if (tags.includes("debuff")) return status.kind === "dot" ? "dot" : "debuff";
+  if (tags.includes("debuff")) return kind === "dot" ? "dot" : "debuff";
   return "";
+}
+
+// Status rows keep one line: badges that would wrap fold into a "+N" chip whose title lists them all.
+function fitStatusRows(root) {
+  for (const row of root?.querySelectorAll(".combat-statuses") || []) {
+    row.querySelector(".status-more")?.remove();
+    row.removeAttribute("title");
+    const badges = [...row.querySelectorAll(".combat-status")];
+    badges.forEach((badge) => { badge.hidden = false; });
+    if (badges.length < 2 || !row.getClientRects().length) continue;
+    const top = badges[0].getBoundingClientRect().top;
+    const wraps = (nodes) => nodes.some((node) => Math.abs(node.getBoundingClientRect().top - top) > 2);
+    if (!wraps(badges)) continue;
+    const more = document.createElement("span");
+    more.className = "status-more";
+    more.title = row.title = badges.map((badge) => badge.dataset.summary).join(" / ");
+    row.append(more);
+    for (let shown = badges.length - 1; shown >= 1; shown--) {
+      badges[shown].hidden = true;
+      more.textContent = `+${badges.length - shown}`;
+      if (!wraps([...badges.slice(0, shown), more])) break;
+    }
+  }
 }
 
 function renderCombatActions(actions) {

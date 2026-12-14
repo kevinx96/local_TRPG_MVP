@@ -96,11 +96,15 @@ try {
       for (const [label, width, height] of views) {
         await viewport(width, height);
         await evaluate(`show(fx.${key}.steps[${index}].session)`);
-        const hint = await evaluate(`(() => { const n=enemyCard(${JSON.stringify(step.enemy)})?.querySelector('.combat-charge'); return n && {text:n.textContent.replace(/\\s+/g,' ').trim(), timing:n.querySelector('.combat-charge-timing').textContent, visible:inViewport(n) && unobscured(n), box:box(n), tags:n.querySelectorAll('.combat-charge-tags i').length}; })()`);
+        const hint = await evaluate(`(() => { const n=enemyCard(${JSON.stringify(step.enemy)})?.querySelector('.combat-charge'); if (!n) return null;
+          const t=n.querySelector('.combat-charge-timing').getBoundingClientRect(), g=n.querySelector('.combat-charge-tags i')?.getBoundingClientRect(), h=n.querySelector('strong').getBoundingClientRect();
+          return {text:n.textContent.replace(/\\s+/g,' ').trim(), timing:n.querySelector('.combat-charge-timing').textContent, visible:inViewport(n) && unobscured(n), box:box(n), tags:n.querySelectorAll('.combat-charge-tags i').length,
+            sameLine: !!g && Math.abs((t.top+t.bottom)/2-(g.top+g.bottom)/2) < 3, below: t.top >= h.bottom-1, titleLines: Math.round(h.height/parseFloat(getComputedStyle(n.querySelector('strong')).lineHeight))}; })()`);
         check(hint, `A1 ${key}[${index}] ${label}: charge hint present`);
         check(hint.text.includes(`⚠ 溜め中：${step.name}`), `A1 ${key}[${index}] ${label}: hint names ${step.name}`);
         check(hint.visible, `A1 ${key}[${index}] ${label}: hint inside ${width}x${height} viewport, unclipped and uncovered ${JSON.stringify(hint.box)}`);
         check(hint.tags > 0, `A1 ${key}[${index}] ${label}: hint carries ability tags`);
+        if (label === "desktop") check(hint.titleLines === 1 && hint.below && hint.sameLine, `A1 ${key}[${index}] ${label}: two lines, timing and tags share the second (${JSON.stringify({lines:hint.titleLines, same:hint.sameLine})})`);
         const turns = step.released - step.round + 1;
         check(hint.timing === expected(turns), `A1 ${key}[${index}] ${label}: '${hint.timing}' matches engine release in R${step.released} (shown at R${step.round})`);
         if (index === 0) await screenshot(`a1-${key}-${label}`);
@@ -159,45 +163,94 @@ try {
     await screenshot(`a3-many-tags-${label}`);
   }
 
-  // A4: status categories on one enemy, non-color distinction, contrast.
+  // A4 (enemy) / A10 (player): status categories, non-color distinction, stamp, one-line row with +N, contrast.
+  async function statusChecks(tag, label, rowSelector) {
+    const badges = await evaluate(`(() => { const row=document.querySelector(${JSON.stringify(rowSelector)}); const out={};
+      const hidden=[...row.querySelectorAll('.combat-status[hidden]')].length; const more=row.querySelector('.status-more');
+      const visible=[...row.children].filter(n=>n.getClientRects().length); const top=visible[0]?.getBoundingClientRect().top;
+      out.row={oneLine: visible.every(n=>Math.abs(n.getBoundingClientRect().top-top)<=2), hidden, more:more?.textContent || '', title:row.title};
+      // Styles are measured with every badge shown, then the row is folded again.
+      row.querySelectorAll('.combat-status').forEach(b=>{b.hidden=false;}); row.querySelector('.status-more')?.remove();
+      for (const cat of ['buff','debuff','dot']) { const b=row.querySelector('.combat-status.status-'+cat); if (!b) { fitStatusRows(els.combatScreen); return null; } const cs=getComputedStyle(b);
+        const stamp=b.querySelector('.status-icon'); const parts=[b.querySelector('.status-name'), stamp, ...b.querySelectorAll('.status-mark,.status-rounds,.status-stacks')];
+        out[cat]={color:cs.color, bg:cs.backgroundColor, borderStyle:cs.borderTopStyle, borderColor:cs.borderTopColor, mark:b.querySelector('.status-mark')?.textContent,
+          stamp: stamp && {bg:getComputedStyle(stamp).backgroundColor, text:stamp.textContent, separate: stamp.getBoundingClientRect().right <= b.querySelector('.status-name').getBoundingClientRect().left},
+          stacks:b.querySelector('.status-stacks')?.textContent || '', rounds:b.querySelector('.status-rounds')?.textContent || '',
+          contrast:Math.min(...parts.map(contrast)), summary:b.dataset.summary}; }
+      fitStatusRows(els.combatScreen); return out; })()`);
+    measurements[`${tag}-${label}`] = badges;
+    check(badges, `${tag} ${label}: buff, debuff and dot badges rendered`);
+    const cats = ["buff", "debuff", "dot"];
+    const key = c => JSON.stringify([badges[c].color, badges[c].bg, badges[c].borderStyle, badges[c].borderColor]);
+    check(new Set(cats.map(key)).size === 3, `${tag} ${label}: computed styles pairwise different`);
+    check(new Set(cats.map(c => badges[c].borderStyle)).size === 3 && new Set(cats.map(c => badges[c].mark)).size === 3, `${tag} ${label}: border style and prefix mark differ without color`);
+    check(cats.every(c => badges[c].stamp && badges[c].stamp.separate && badges[c].stamp.bg !== badges[c].bg), `${tag} ${label}: icon is a separate stamp with its own background`);
+    check(Number(badges.dot.stacks) >= 2, `${tag} ${label}: dot stacks shown as corner badge (${badges.dot.stacks})`);
+    check(cats.every(c => /^残\d+$/.test(badges[c].rounds)), `${tag} ${label}: remaining rounds as 残N`);
+    check(cats.every(c => badges[c].contrast >= 4.5), `${tag} ${label}: badge text contrast >= 4.5 (${cats.map(c => badges[c].contrast.toFixed(2)).join(", ")})`);
+    check(badges.row.oneLine && (badges.row.hidden === 0 ? !badges.row.more : badges.row.more === `+${badges.row.hidden}` && cats.every(c => badges.row.title.includes(badges[c].summary))),
+      `${tag} ${label}: one status line, overflow as +N with full title (${JSON.stringify(badges.row)})`);
+  }
   for (const [label, width, height] of VIEWS) {
     await viewport(width, height);
     await evaluate("show(fx.statuses.session)");
-    const badges = await evaluate(`(() => { const card=els.combatEnemies.children[0]; const out={};
-      for (const cat of ['buff','debuff','dot']) { const b=card.querySelector('.combat-status.status-'+cat); if (!b) return null; const cs=getComputedStyle(b);
-        const parts=[b, ...b.querySelectorAll('.status-mark,.status-rounds,.status-stacks')];
-        out[cat]={color:cs.color, bg:cs.backgroundColor, borderStyle:cs.borderTopStyle, borderColor:cs.borderTopColor, mark:b.querySelector('.status-mark')?.textContent,
-          stacks:b.querySelector('.status-stacks')?.textContent || '', rounds:b.querySelector('.status-rounds')?.textContent || '',
-          contrast:Math.min(...parts.map(contrast)), stacksBox:b.querySelector('.status-stacks') ? box(b.querySelector('.status-stacks')) : null, box:box(b)}; }
-      out.playerCategories=[...els.combatPlayerStatuses.children].map(n=>n.dataset.statusCategory); return out; })()`);
-    measurements[`a4-${label}`] = badges;
-    check(badges, `A4 ${label}: buff, debuff and dot badges rendered on one enemy`);
-    const cats = ["buff", "debuff", "dot"];
-    const key = c => JSON.stringify([badges[c].color, badges[c].bg, badges[c].borderStyle, badges[c].borderColor]);
-    check(new Set(cats.map(key)).size === 3, `A4 ${label}: computed styles pairwise different`);
-    check(new Set(cats.map(c => badges[c].borderStyle)).size === 3 && new Set(cats.map(c => badges[c].mark)).size === 3, `A4 ${label}: border style and prefix mark differ without color`);
-    check(Number(badges.dot.stacks) >= 2 && badges.dot.stacksBox.w > 0, `A4 ${label}: dot stacks shown as corner badge (${badges.dot.stacks})`);
-    check(cats.every(c => /^残\d+$/.test(badges[c].rounds)), `A4 ${label}: remaining rounds as 残N`);
-    check(cats.every(c => badges[c].contrast >= 4.5), `A4 ${label}: badge text contrast >= 4.5 (${cats.map(c => badges[c].contrast.toFixed(2)).join(", ")})`);
+    await statusChecks("A4", label, "#combatEnemies .combat-enemy:first-child .combat-statuses");
+    await statusChecks("A10", label, "#combatPlayerStatuses");
     await screenshot(`a4-statuses-${label}`);
   }
 
-  // A5: narrow layouts, no horizontal overflow, two visible rows of action buttons.
-  for (const [width, height] of [[375, 812], [320, 640]]) {
+  // A5: narrow layouts without scrolling. 375x812: two action rows; 320x640: one row plus every bar and charge warning.
+  for (const [width, height, minRows] of [[375, 812, 2], [320, 640, 1]]) {
     await viewport(width, height);
     for (const name of ["cooldown.session", "charge.steps[0].session", "statuses.session", "many_tags"]) {
       await evaluate(`show(fx.${name}, 'skill')`);
       check(await evaluate("noOverflow()"), `A5 ${width}x${height} ${name}: no horizontal overflow`);
-      const rows = await evaluate(`(() => { const deck=document.querySelector('.combat-command-deck').getBoundingClientRect();
+      const seen = await evaluate(`(() => { const deck=document.querySelector('.combat-command-deck').getBoundingClientRect();
         const tops=new Set([...els.combatActions.children].map(b=>b.getBoundingClientRect()).filter(r=>r.height>0 && r.top>=deck.top-.5 && r.bottom<=Math.min(deck.bottom, innerHeight)+.5).map(r=>Math.round(r.top)));
         const all=new Set([...els.combatActions.children].map(b=>Math.round(b.getBoundingClientRect().top)));
-        return {size: tops.size, total: all.size, deck: [deck.top, deck.bottom], buttons: [...els.combatActions.children].map(b=>{const r=b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)];})}; })()`);
-      measurements[`a5-${width}x${height}-${name}`] = rows;
-      // Fixtures with a single row of actions must show that whole row; the rest need two full rows.
-      check(rows.size >= Math.min(2, rows.total), `A5 ${width}x${height} ${name}: ${rows.size}/${rows.total} action rows fully visible ${JSON.stringify(rows)}`);
+        const ok=n=>inViewport(n) && unobscured(n);
+        return {rows:tops.size, total:all.size, playerBars:[...document.querySelectorAll('.player-combatant .combat-resource')].map(ok),
+          enemyHp:[...els.combatEnemies.querySelectorAll('.combat-enemy:not(.defeated) .combat-resource.hp')].map(ok),
+          charge:[...els.combatEnemies.querySelectorAll('.combat-charge')].map(ok)}; })()`);
+      measurements[`a5-${width}x${height}-${name}`] = seen;
+      check(seen.rows >= Math.min(minRows, seen.total), `A5 ${width}x${height} ${name}: ${seen.rows}/${seen.total} action rows fully visible (need ${minRows})`);
+      check(seen.playerBars.length === 3 && seen.playerBars.every(Boolean), `A5 ${width}x${height} ${name}: player HP/MP/SP bars visible without scrolling ${JSON.stringify(seen.playerBars)}`);
+      if (width === 320) {
+        check(seen.enemyHp.length > 0 && seen.enemyHp.every(Boolean), `A5 320x640 ${name}: every enemy HP bar visible ${JSON.stringify(seen.enemyHp)}`);
+        check(seen.charge.every(Boolean), `A5 320x640 ${name}: charge warnings visible (${seen.charge.length})`);
+      }
     }
     await evaluate("show(fx.charge.steps[0].session, 'skill')");
     await screenshot(`a5-charge-${width}x${height}`);
+  }
+
+  // A9: stable portrait heights, nothing clipped, log keeps two whole entries on desktop.
+  for (const [label, width, height] of VIEWS) {
+    await viewport(width, height);
+    const portraits = {};
+    for (const [state, source] of [["plain", "fx.plain"], ["statuses", "fx.statuses.session"], ["charging", "fx.charge.steps[0].session"]]) {
+      await evaluate(`show(${source})`);
+      const m = await evaluate(`(() => { const cards=[...els.combatEnemies.children];
+        const inside=(n,c)=>{ if(!n || !n.getClientRects().length) return true; const r=n.getBoundingClientRect(), b=c.getBoundingClientRect(); return r.left>=b.left-.5 && r.right<=b.right+.5 && r.top>=b.top-.5 && r.bottom<=b.bottom+.5 && c.scrollHeight<=c.clientHeight+1; };
+        const log=els.combatLog.getBoundingClientRect(); const whole=[...els.combatLog.children].filter(e=>{const r=e.getBoundingClientRect(); return r.height>0 && r.top>=Math.max(log.top,0)-.5 && r.bottom<=Math.min(log.bottom,innerHeight)+.5 && unobscured(e);}).length;
+        return {heights:cards.map(c=>c.querySelector('.combat-enemy-image').getBoundingClientRect().height), ids:cards.map(c=>c.dataset.combatTarget),
+          player:document.querySelector('#combatPlayerImage').getBoundingClientRect().height,
+          entries:els.combatLog.children.length, arenaBottom:document.querySelector('.combat-arena').getBoundingClientRect().bottom, deckTop:document.querySelector('.combat-command-deck').getBoundingClientRect().top,
+          inside:cards.map(c=>[c.querySelector('.combat-resource.hp'), c.querySelector('.combat-statuses'), c.querySelector('.combat-charge')].every(n=>inside(n,c))), wholeLogEntries:whole}; })()`);
+      measurements[`a9-${label}-${state}`] = m;
+      portraits[state] = m;
+      check(Math.max(...m.heights) - Math.min(...m.heights) <= 1, `A9 ${label} ${state}: enemy portraits equal (${m.heights.map(h => h.toFixed(1)).join(", ")})`);
+      check(m.inside.every(Boolean), `A9 ${label} ${state}: HP bar, status row and charge warning inside their cards ${JSON.stringify(m.inside)}`);
+      if (label === "desktop") {
+        check(Math.min(...m.heights) >= 96, `A9 desktop ${state}: enemy portraits >= 96px`);
+        check(m.wholeLogEntries >= Math.min(2, m.entries), `A9 desktop ${state}: ${m.wholeLogEntries} whole log entries visible of ${m.entries} (arena bottom ${m.arenaBottom}, deck top ${m.deckTop})`);
+      }
+    }
+    const first = portraits.plain.ids[0];
+    const same = Object.values(portraits).map(m => m.heights[m.ids.indexOf(first)]);
+    check(Math.max(...same) - Math.min(...same) <= 1, `A9 ${label}: ${first} portrait stable across plain/statuses/charging (${same.map(h => h.toFixed(1)).join(", ")})`);
+    const players = Object.values(portraits).map(m => m.player);
+    check(Math.max(...players) - Math.min(...players) <= 1, `A9 ${label}: player portrait stable (${players.map(h => h.toFixed(1)).join(", ")})`);
   }
 
   // A6: hazard warning line (hazard field copied from location data; see Python fixture).

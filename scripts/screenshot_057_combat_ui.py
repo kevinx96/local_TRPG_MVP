@@ -144,7 +144,7 @@ def passive_session() -> dict[str, Any]:
 
 def fixtures() -> dict[str, Any]:
     cooldown = cooldown_session()
-    return {"charge": charge_sequence(), "charge_long": charge_sequence(2), "cooldown": cooldown,
+    return {"plain": state.public_session(_battle(CHARGE_LOCATION, level=5)), "charge": charge_sequence(), "charge_long": charge_sequence(2), "cooldown": cooldown,
             "many_tags": many_tags(cooldown), "statuses": status_session(), "hazard": hazard_session(),
             "passive": passive_session()}
 

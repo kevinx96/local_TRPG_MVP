@@ -113,6 +113,7 @@ async function playCombatEvents(previous, next) {
     template.innerHTML = combatEnemyMarkup(data.replacement, entry.state?.[data.replacement.id]);
     const replacement = template.content.firstElementChild;
     old.replaceWith(replacement);
+    fitStatusRows(replacement);
     animate(ghost, [{ opacity: 1 }, { opacity: 0 }], 500);
     animate(replacement, [{ opacity: 0 }, { opacity: 1 }], 500);
     if (!reduced) {

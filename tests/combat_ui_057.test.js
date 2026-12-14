@@ -9,7 +9,9 @@ function slice(startMarker, endMarker) {
   assert(start >= 0 && end > start, `missing ${startMarker}`);
   return source.slice(start, end);
 }
-const context = {};
+const context = {
+  state: { statusDefs: { poison: { id: "poison", kind: "dot", tags: ["poison", "debuff"] }, haste: { id: "haste", kind: "modifier", tags: ["buff"] } } },
+};
 vm.createContext(context);
 vm.runInContext([
   slice("const PLACEHOLDER_MARK", "function combatChargeMarkup("),
@@ -33,7 +35,9 @@ assert.equal(api.displayText(null), "");
 assert.equal(api.statusCategory({ tags: ["buff"], kind: "modifier" }), "buff");
 assert.equal(api.statusCategory({ tags: ["poison", "debuff"], kind: "dot" }), "dot");
 assert.equal(api.statusCategory({ tags: ["debuff"], kind: "skip_turn" }), "debuff");
-assert.equal(api.statusCategory({ id: "poison", stacks: 2 }), "", "missing tags stay neutral");
+assert.equal(api.statusCategory({ id: "poison", stacks: 2 }), "dot", "player statuses fall back to status_defs by id");
+assert.equal(api.statusCategory({ id: "haste" }), "buff");
+assert.equal(api.statusCategory({ id: "unknown_status" }), "", "unknown ids stay neutral");
 
 const many = ["a", "b", "c", "d", "e", "f", "g", "CT 残り2", "h"];
 assert.deepEqual([...api.limitTags(many, 6)], ["a", "b", "c", "d", "e", "CT 残り2"]);
