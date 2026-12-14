@@ -27,7 +27,7 @@
 | `icon_blinding_powder` | 01 | `icon_spellbook_lightning` | 01 |
 | `icon_oil_flask` | 02 | `icon_spellbook_arcane_lance` | 02 |
 
-`npc_oaksdawn_priest`：**（待填，返工后由设计负责人填写；派发时以派发说明里写的为准）**
+`npc_oaksdawn_priest`：**05**（返工后的候选 04–06 里选的；01–03 不采用）。
 
 ## 要做的
 
