@@ -17,7 +17,7 @@ function extract(name) {
   throw new Error(`unbalanced function ${name}`);
 }
 const names = ["PLACEHOLDER_MARK", "displayText", "chargeTurnsLeft", "chargeTimingText", "statusCategory", "limitTags",
-  "abilityTagTexts", "enemySkillTitle", "ENEMY_SKILL_LIMIT", "enemySkillList", "renderEnemySkillTags"];
+  "powerTag", "abilityTagTexts", "enemySkillTitle", "ENEMY_SKILL_LIMIT", "enemySkillList", "renderEnemySkillTags"];
 const context = {
   state: { statusDefs: { poison: { id: "poison", kind: "dot", tags: ["poison", "debuff"] }, haste: { id: "haste", kind: "modifier", tags: ["buff"] } } },
   escapeHtml: (text) => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
@@ -67,4 +67,12 @@ assert(six[4].cls === "skill-more" && six[4].key === "rest" && six[4].title.incl
 assert.deepEqual(tagsOf(api.renderEnemySkillTags([skill(1), skill(2)])).map((t) => t.text), ["技1", "技2"]);
 assert.equal(api.renderEnemySkillTags([]), "");
 assert.deepEqual(tagsOf(api.renderEnemySkillTags([skill(1, { name: `${mark}仮の技` })])).map((t) => t.text)[0], "仮の技");
+// 057d: ratio damage shows as a share of max HP; zero damage shows no power; fixed damage wins over a ratio.
+assert.equal(api.powerTag({ damage_max_hp_ratio: 0.2 }), "威力 最大HPの20%");
+assert.equal(api.powerTag({ damage_max_hp_ratio: 0.175 }), "威力 最大HPの18%");
+assert.equal(api.powerTag({ damage: "0", accuracy: 75 }), "");
+assert.equal(api.powerTag({ damage: "1d6", damage_max_hp_ratio: 0.3 }), "威力 1d6");
+assert.equal(api.powerTag({ damage_max_hp_ratio: 0 }), "");
+assert.deepEqual([...api.abilityTagTexts([{ damage_max_hp_ratio: 0.35, accuracy: 100, element: "physical" }])], ["威力 最大HPの35%", "命中 100%", "物理"]);
+assert.deepEqual(tagsOf(api.renderEnemySkillTags([{ id: "h", name: "遠吠え", damage: "0", accuracy: 75, element: "physical" }])).map((t) => t.text), ["遠吠え", "命中 75%", "物理"]);
 console.log(`combat ui 057: ${steps.length} engine charge steps and helper cases passed`);

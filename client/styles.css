@@ -2127,7 +2127,17 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
   .combat-enemy p { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .combat-enemy .combat-statuses { margin-top: 4px; }
   .combat-enemy .combat-charge { margin-top: 4px; }
+  /* 057d: charge warnings now carry a power tag (one more line); the card gives back the room. */
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding-top: 8px; padding-bottom: 8px; }
+  .combat-enemy .combat-resource, .combat-enemies.many-enemies .combat-resource { margin-top: 6px; }
+  .combat-enemy .enemy-skill-tags { margin-top: 4px; }
+  /* 057d rework: while an enemy charges, its flavour line yields, and a lone skill already shown in the
+     charge warning is not repeated below it. */
+  .combat-enemy:has(.combat-charge) > p { display: none; }
+  .combat-enemy .enemy-skill-tags.repeats-charge { display: none; }
 }
+/* 057d: charge tags flow tag by tag after the timing, so the first ones stay on its line when the set wraps. */
+.combat-charge-tags { display: contents; }
 @media (width < 768px) and (height >= 700px) {
   .combat-command-deck { max-height: max(34vh, 300px); }
 }

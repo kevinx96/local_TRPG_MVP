@@ -1906,8 +1906,8 @@ function combatEnemyMarkup(enemy, resources, round = state.session?.combat?.roun
       <div class="combat-resource hp"><span>HP</span><i><b style="width:${percent}%"></b></i><strong>${hp}/${maxHp}</strong></div>
       <span class="combat-statuses">${combatStatusMarkup(enemy.statuses || [])}</span>
       ${defeated ? "" : combatChargeMarkup(enemy, round)}
-      ${enemy.description ? `<p>${rubyHtml(enemy.description)}</p>` : ""}
-      ${renderEnemySkillTags(enemy.skills || [])}
+      ${enemy.description ? `<p title="${escapeAttr(displayText(enemy.description))}">${rubyHtml(enemy.description)}</p>` : ""}
+      ${renderEnemySkillTags(enemy.skills || [], defeated ? null : enemy.charging)}
     </button>`;
 }
 
@@ -2085,12 +2085,20 @@ function renderCombatIntro(combat) {
   els.combatScreen.classList.toggle("intro-active", visible);
 }
 
+// Fixed damage wins; otherwise a share of the player's max HP (damage_max_hp_ratio). Zero damage shows no power tag.
+function powerTag(ability) {
+  if (ability?.damage && String(ability.damage).trim() !== "0") return `威力 ${ability.damage}`;
+  const ratio = Number(ability?.damage_max_hp_ratio);
+  return !ability?.damage && ratio > 0 ? `威力 最大HPの${Math.round(ratio * 100)}%` : "";
+}
+
 function abilityTagTexts(abilities) {
   const all = [];
   for (const ability of abilities || []) {
     if (!ability || typeof ability !== "object") continue;
     const tags = [];
-    if (ability.damage) tags.push(`威力 ${ability.damage}`);
+    const power = powerTag(ability);
+    if (power) tags.push(power);
     if (ability.healing) tags.push(`回復 ${ability.healing}`);
     if (ability.accuracy !== undefined) tags.push(`命中 ${ability.accuracy}%`);
     if (ability.element) tags.push(elementLabel(ability.element));
@@ -2133,15 +2141,17 @@ function enemySkillList(skills) {
   return (skills || []).filter((skill) => skill && typeof skill === "object" && (skill.name || skill.id));
 }
 
-function renderEnemySkillTags(skills) {
+function renderEnemySkillTags(skills, charging = null) {
   const named = enemySkillList(skills);
   if (!named.length) return "";
+  // The charge warning already names a lone skill with all its tags; compact desktop cards drop this repeat.
+  const repeat = named.length === 1 && charging?.ability?.id && charging.ability.id === named[0].id;
   const trigger = (key, label, className, title) => `<span class="skill-tag ${className}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="combatSkillDetail" data-skill-detail="${key}" title="${escapeAttr(title)}">${escapeHtml(label)}</span>`;
   const nameTag = (skill, index) => trigger(index, displayText(skill.name || skill.id), "skill-name", enemySkillTitle(skill));
   let tags;
   if (named.length === 1) {
     const skill = named[0];
-    const own = [skill.damage ? `威力 ${skill.damage}` : "", skill.accuracy !== undefined ? `命中 ${skill.accuracy}%` : "", skill.element ? elementLabel(skill.element) : ""].filter(Boolean);
+    const own = [powerTag(skill), skill.accuracy !== undefined ? `命中 ${skill.accuracy}%` : "", skill.element ? elementLabel(skill.element) : ""].filter(Boolean);
     tags = [nameTag(skill, 0), ...own.map((tag) => `<span class="skill-tag">${escapeHtml(displayText(tag))}</span>`)];
   } else {
     const rest = named.slice(ENEMY_SKILL_LIMIT);
@@ -2151,7 +2161,7 @@ function renderEnemySkillTags(skills) {
       tags.push(trigger("rest", `+${rest.length}`, "skill-more", title));
     }
   }
-  return `<div class="combat-effect-tags enemy-skill-tags">${tags.join("")}</div>`;
+  return `<div class="combat-effect-tags enemy-skill-tags${repeat ? " repeats-charge" : ""}">${tags.join("")}</div>`;
 }
 
 // Read-only detail for one enemy skill: name, description, power / hit / element, and charge or cooldown when active.

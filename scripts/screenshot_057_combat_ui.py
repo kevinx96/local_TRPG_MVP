@@ -196,7 +196,14 @@ def fixtures() -> dict[str, Any]:
     return {"plain": state.public_session(_battle(CHARGE_LOCATION, level=5)), "charge": charge_sequence(), "charge_long": charge_sequence(2), "cooldown": cooldown,
             "many_tags": many_tags(cooldown), "statuses": status_session(), "hazard": hazard_session(),
             "passive": passive_session(), "crowd3": crowd_sessions(3), "crowd4": crowd_sessions(4), "skill_row": skill_row_session(),
-            "lone_skill": lone_skill()}
+            "lone_skill": lone_skill(), "real_enemies": real_enemies()}
+
+
+def real_enemies() -> dict[str, Any]:
+    """057d: enemy records straight from the scenario pack (skills keep damage / damage_max_hp_ratio / description)."""
+    pack = state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO)
+    return {enemy["id"]: deepcopy({key: enemy.get(key) for key in ("id", "name", "description", "skills")})
+            for enemy in pack["enemies"] if enemy["id"] in ("ghoul", "war_hound", "ruby_golem")}
 
 
 def lone_skill() -> dict[str, Any]:
