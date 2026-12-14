@@ -214,7 +214,8 @@ class OaksdawnTests(unittest.TestCase):
             from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
             upgraded = normal_tuning(upgraded)
             from scripts.scenario.status_content_054 import migrate as status_content
-            upgraded = normal_tuning(status_content(upgraded))
+            from scripts.scenario.story_polish_058 import migrate as story_polish
+            upgraded = story_polish(normal_tuning(status_content(upgraded)))
             # Legacy migrations reappend overrides; compare their full content in the source order.
             order = {(e["entity"], e["id"], e["path"]): i
                      for i, e in enumerate(pack["difficulty_overlays"]["normal"])}

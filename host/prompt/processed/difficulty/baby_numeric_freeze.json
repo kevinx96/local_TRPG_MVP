@@ -25,7 +25,9 @@
         "objects.@id=general_breath.observe_reveals.roll.dice_type": "1d20+wis",
         "objects.@id=general_breath.observe_reveals.roll.dc": 12,
         "opening_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": 100,
-        "opening_effects.@shape=1d73160805b09a7073b06b1bbd44a5f28ad8de47a1b6e5c06ac3eb4854eb99f0.add_item.quantity": 1
+        "opening_effects.@shape=1d73160805b09a7073b06b1bbd44a5f28ad8de47a1b6e5c06ac3eb4854eb99f0.add_item.quantity": 1,
+        "objects.@id=royal_guards.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=royal_guards.observe_reveals.roll.dc": 10
       },
       "castle_town": {
         "actions.@id=ask_gald_extra.roll.dice_type": "1d20+wis",
@@ -33,7 +35,9 @@
         "actions.@id=ask_gald_extra.success_effects.@shape=6032891563c4bdcbf70fdefc52d201ac61a0ac97f886d13be3e2547eebaf801f.add_item.quantity": 1,
         "objects.@id=town_well.observe_reveals.roll.dice_type": "1d20+wis",
         "objects.@id=town_well.observe_reveals.roll.dc": 10,
-        "objects.@id=town_well.observe_reveals.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": 5
+        "objects.@id=town_well.observe_reveals.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": 5,
+        "objects.@id=mansion_hill.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=mansion_hill.observe_reveals.roll.dc": 12
       },
       "forge": {
         "actions.@id=accept_sword_fusion.effects.@shape=6aac5ed9c40b4f32a8f3300e64308116a4c0050897874d8b5e25379b88e99561.remove_item.quantity": 1,
@@ -313,7 +317,8 @@
         "combat.defeat_effects.hp": 1
       },
       "xanxus_ultimatum": {
-        "actions.@id=accept_xanxus_fire_seed.effects.@shape=72739beb388424ead49fdc912c7bbdc65ed2a57d3d56993c893c88a1fe24d44d.add_item.quantity": 1
+        "actions.@id=accept_xanxus_fire_seed.effects.@shape=72739beb388424ead49fdc912c7bbdc65ed2a57d3d56993c893c88a1fe24d44d.add_item.quantity": 1,
+        "actions.@id=refuse_xanxus_with_gald.effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": -30
       },
       "village_frozen_clue": {
         "actions.@id=inspect_frost_core.roll.dice_type": "1d20+int",
@@ -450,7 +455,9 @@
         "actions.@id=cross_lava_bridge.roll.dc": 12,
         "actions.@id=cross_lava_bridge.failure_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": -6,
         "objects.@id=bridge_ropes.observe_reveals.roll.dice_type": "1d20+wis",
-        "objects.@id=bridge_ropes.observe_reveals.roll.dc": 8
+        "objects.@id=bridge_ropes.observe_reveals.roll.dc": 8,
+        "objects.@id=charred_shields.observe_reveals.roll.dice_type": "1d20+int",
+        "objects.@id=charred_shields.observe_reveals.roll.dc": 12
       },
       "valley_ledge": {
         "combat.one_time_reward.items.@id=fruit_life.quantity": 1,
@@ -460,7 +467,9 @@
       "valley_nest_gate": {
         "actions.@id=steel_resolve.roll.dice_type": "1d20+wis",
         "actions.@id=steel_resolve.roll.dc": 10,
-        "actions.@id=steel_resolve.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5
+        "actions.@id=steel_resolve.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5,
+        "objects.@id=nest_frost_streak.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=nest_frost_streak.observe_reveals.roll.dc": 12
       },
       "xanxus_at_nest": {
         "actions.@id=cleanse_fire_seed.effects.@shape=f2a12c484b5ee4916115f6db0331c7b8b1cf296ddda84949c9a5ccf4b9de5bb6.branch.then.@shape=87fb33667bd6a98557f346ce3dc3dd3f23cb03bb3247ae9fc9a4147881a748d6.remove_item.quantity": 1,
@@ -476,7 +485,10 @@
       "royal_gate": {
         "actions.@id=bless_before_report.roll.dice_type": "1d20+wis",
         "actions.@id=bless_before_report.roll.dc": 10,
-        "actions.@id=bless_before_report.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5
+        "actions.@id=bless_before_report.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5,
+        "objects.@id=triumph_petals.observe_reveals.roll.dc": 0,
+        "objects.@id=waving_general.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=waving_general.observe_reveals.roll.dc": 12
       },
       "festival_town": {
         "actions.@id=read_crowd_rumor.roll.dice_type": "1d20+wis",
@@ -559,7 +571,9 @@
       "oaksdawn_square": {
         "actions.@id=chat_guardsmen.roll.dice_type": "1d20+wis",
         "actions.@id=chat_guardsmen.roll.dc": 10,
-        "actions.@id=chat_guardsmen.success_effects.@shape=cef8eac3631a66b87be77dc5af00e5677a57decb570b9715e6057440966fa893.add_item.quantity": 1
+        "actions.@id=chat_guardsmen.success_effects.@shape=cef8eac3631a66b87be77dc5af00e5677a57decb570b9715e6057440966fa893.add_item.quantity": 1,
+        "objects.@id=watch_log_board.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=watch_log_board.observe_reveals.roll.dc": 10
       },
       "oaksdawn_hq": {
         "actions.@id=request_guardian_letter.effects.@shape=6d3eb11273d0669182869bf09b61274efa9961977310de6ebbf8a2671ae4aa4b.add_item.quantity": 1,
@@ -640,6 +654,13 @@
         "combat.victory_effects.gold_change": 30,
         "combat.victory_effects.inventory_add.@id=grey_dragon_scale.quantity": 1,
         "combat.defeat_effects.hp": 0
+      },
+      "cave_waterway": {
+        "objects.@id=oak_sun_crest.observe_reveals.roll.dice_type": "1d20+int",
+        "objects.@id=oak_sun_crest.observe_reveals.roll.dc": 10,
+        "objects.@id=drifted_pack.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=drifted_pack.observe_reveals.roll.dc": 8,
+        "objects.@id=drifted_pack.observe_reveals.success_effects.@shape=6032891563c4bdcbf70fdefc52d201ac61a0ac97f886d13be3e2547eebaf801f.add_item.quantity": 1
       }
     },
     "npcs": {
@@ -2186,7 +2207,9 @@
         "objects.@id=general_breath.observe_reveals.roll.dice_type": "1d20+wis",
         "objects.@id=general_breath.observe_reveals.roll.dc": 12,
         "opening_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": 100,
-        "opening_effects.@shape=1d73160805b09a7073b06b1bbd44a5f28ad8de47a1b6e5c06ac3eb4854eb99f0.add_item.quantity": 1
+        "opening_effects.@shape=1d73160805b09a7073b06b1bbd44a5f28ad8de47a1b6e5c06ac3eb4854eb99f0.add_item.quantity": 1,
+        "objects.@id=royal_guards.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=royal_guards.observe_reveals.roll.dc": 10
       },
       "castle_town": {
         "actions.@id=ask_gald_extra.roll.dice_type": "1d20+wis",
@@ -2194,7 +2217,9 @@
         "actions.@id=ask_gald_extra.success_effects.@shape=6032891563c4bdcbf70fdefc52d201ac61a0ac97f886d13be3e2547eebaf801f.add_item.quantity": 1,
         "objects.@id=town_well.observe_reveals.roll.dice_type": "1d20+wis",
         "objects.@id=town_well.observe_reveals.roll.dc": 10,
-        "objects.@id=town_well.observe_reveals.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": 5
+        "objects.@id=town_well.observe_reveals.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": 5,
+        "objects.@id=mansion_hill.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=mansion_hill.observe_reveals.roll.dc": 12
       },
       "forge": {
         "hybrid.prepared_turns.@id=forge_opening.draft.dice_dc": 0,
@@ -2565,7 +2590,8 @@
         "combat.defeat_effects.hp": 1
       },
       "xanxus_ultimatum": {
-        "actions.@id=accept_xanxus_fire_seed.effects.@shape=72739beb388424ead49fdc912c7bbdc65ed2a57d3d56993c893c88a1fe24d44d.add_item.quantity": 1
+        "actions.@id=accept_xanxus_fire_seed.effects.@shape=72739beb388424ead49fdc912c7bbdc65ed2a57d3d56993c893c88a1fe24d44d.add_item.quantity": 1,
+        "actions.@id=refuse_xanxus_with_gald.effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": -30
       },
       "village_frozen_clue": {
         "actions.@id=inspect_frost_core.roll.dice_type": "1d20+int",
@@ -2702,7 +2728,9 @@
         "actions.@id=cross_lava_bridge.roll.dc": 12,
         "actions.@id=cross_lava_bridge.failure_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": -6,
         "objects.@id=bridge_ropes.observe_reveals.roll.dice_type": "1d20+wis",
-        "objects.@id=bridge_ropes.observe_reveals.roll.dc": 8
+        "objects.@id=bridge_ropes.observe_reveals.roll.dc": 8,
+        "objects.@id=charred_shields.observe_reveals.roll.dice_type": "1d20+int",
+        "objects.@id=charred_shields.observe_reveals.roll.dc": 12
       },
       "valley_ledge": {
         "combat.one_time_reward.items.@id=fruit_life.quantity": 1,
@@ -2712,7 +2740,9 @@
       "valley_nest_gate": {
         "actions.@id=steel_resolve.roll.dice_type": "1d20+wis",
         "actions.@id=steel_resolve.roll.dc": 10,
-        "actions.@id=steel_resolve.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5
+        "actions.@id=steel_resolve.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5,
+        "objects.@id=nest_frost_streak.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=nest_frost_streak.observe_reveals.roll.dc": 12
       },
       "xanxus_at_nest": {
         "actions.@id=cleanse_fire_seed.effects.@shape=f2a12c484b5ee4916115f6db0331c7b8b1cf296ddda84949c9a5ccf4b9de5bb6.branch.then.@shape=87fb33667bd6a98557f346ce3dc3dd3f23cb03bb3247ae9fc9a4147881a748d6.remove_item.quantity": 1,
@@ -2728,7 +2758,10 @@
       "royal_gate": {
         "actions.@id=bless_before_report.roll.dice_type": "1d20+wis",
         "actions.@id=bless_before_report.roll.dc": 10,
-        "actions.@id=bless_before_report.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5
+        "actions.@id=bless_before_report.success_effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.hp_change": 5,
+        "objects.@id=triumph_petals.observe_reveals.roll.dc": 0,
+        "objects.@id=waving_general.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=waving_general.observe_reveals.roll.dc": 12
       },
       "festival_town": {
         "actions.@id=read_crowd_rumor.roll.dice_type": "1d20+wis",
@@ -2811,7 +2844,9 @@
       "oaksdawn_square": {
         "actions.@id=chat_guardsmen.roll.dice_type": "1d20+wis",
         "actions.@id=chat_guardsmen.roll.dc": 10,
-        "actions.@id=chat_guardsmen.success_effects.@shape=cef8eac3631a66b87be77dc5af00e5677a57decb570b9715e6057440966fa893.add_item.quantity": 1
+        "actions.@id=chat_guardsmen.success_effects.@shape=cef8eac3631a66b87be77dc5af00e5677a57decb570b9715e6057440966fa893.add_item.quantity": 1,
+        "objects.@id=watch_log_board.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=watch_log_board.observe_reveals.roll.dc": 10
       },
       "oaksdawn_hq": {
         "actions.@id=request_guardian_letter.effects.@shape=6d3eb11273d0669182869bf09b61274efa9961977310de6ebbf8a2671ae4aa4b.add_item.quantity": 1,
@@ -2892,6 +2927,13 @@
         "combat.victory_effects.gold_change": 30,
         "combat.victory_effects.inventory_add.@id=grey_dragon_scale.quantity": 1,
         "combat.defeat_effects.hp": 0
+      },
+      "cave_waterway": {
+        "objects.@id=oak_sun_crest.observe_reveals.roll.dice_type": "1d20+int",
+        "objects.@id=oak_sun_crest.observe_reveals.roll.dc": 10,
+        "objects.@id=drifted_pack.observe_reveals.roll.dice_type": "1d20+wis",
+        "objects.@id=drifted_pack.observe_reveals.roll.dc": 8,
+        "objects.@id=drifted_pack.observe_reveals.success_effects.@shape=6032891563c4bdcbf70fdefc52d201ac61a0ac97f886d13be3e2547eebaf801f.add_item.quantity": 1
       }
     },
     "npcs": {
