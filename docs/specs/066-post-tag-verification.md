@@ -7,7 +7,7 @@
 ## 前置条件和共同约束
 
 - 顺序：先打 tag `paper-v1`，再落地本规格，然后才能做改 `host/*.py` 的规格（067、069、070）；068 不改 `host/*.py`，不受这个顺序限制。
-- 本规格自己不改 `host/*.py`，所以 tag 还没打时也可以先实施：凡是下文写 `paper-v1` 的地方，先用候选提交代替，即本地分支 `paper-v1-prep` 的最新提交（写本规格时是 `59246f2`；它不是当前 HEAD 的祖先，和 HEAD 在 `host/*.py`、`scripts/eval/` 上没有差异）。tag 打好后把 `--paper` 模式再跑一次。
+- 本规格自己不改 `host/*.py`，所以 tag 还没打时也可以先实施：凡是下文写 `paper-v1` 的地方，先用候选提交代替，即本地分支 `paper-v1-prep` 的最新提交（写本规格时是 `7fe27c5`；它不是当前 HEAD 的祖先，和 HEAD 在 `host/*.py`、`scripts/eval/` 上没有差异）。tag 打好后把 `--paper` 模式再跑一次。
 - 本规格不改任何 `host/*.py`，不改 `scripts/eval/` 里已有的模块（包括不给缓存路径加环境变量），不改剧本和客户端。
 - 不改任何数值。`host/prompt/processed/difficulty/baby_numeric_freeze.json`、`tests/fixtures/baby_combat_golden.json` 不许变。不改提示词措辞（`host/gm_contract.py`、`host/free_actions.py` 里的 prompt 字符串）。不动 `eval/benchmark/heldout_v3/`、`eval/snapshots/`、`eval/benchmark/intent_v2.jsonl`、冻结剧本副本 `eval/benchmark/scenario_frozen/`。
 - 不删 `.tmp-test/gate.sh`（未入库的本地文件，留着）。
