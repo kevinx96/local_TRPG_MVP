@@ -418,13 +418,14 @@ class StatusContent054Tests(unittest.TestCase):
 
     def test_full_chain_from_head_and_second_application(self):
         from scripts.scenario import spring_postgame, combat_mechanics_v2, levels_skills_v2
-        from scripts.scenario import holy_sword_049, mina_reborrow_055
+        from scripts.scenario import holy_sword_049, mina_reborrow_055, combat_text_061
 
         def chain(pack):
             result = deepcopy(pack)
             spring_postgame.apply(result)
             for module in (combat_mechanics_v2, levels_skills_v2, holy_sword_049,
-                           mina_reborrow_055, normal_tuning_052, content, normal_tuning_052):
+                           mina_reborrow_055, normal_tuning_052, content, normal_tuning_052,
+                           combat_text_061):
                 result = module.migrate(result)
             return result
 

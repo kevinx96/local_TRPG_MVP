@@ -8,7 +8,7 @@ from pathlib import Path
 from host import state
 from host.difficulty import apply_difficulty, validate_difficulty
 from scripts.balance import metrics_v3
-from scripts.scenario import normal_tuning_052, status_content_054
+from scripts.scenario import combat_text_061, normal_tuning_052, status_content_054
 import valley_ledge_case as case
 
 
@@ -87,7 +87,7 @@ class ThirdRound052cTests(unittest.TestCase):
         intermediate = normal_tuning_052.migrate(previous)
         self.assertFalse(any(e['id'] == 'earth_worm' and e['path'] == 'skills.@id=gravel_spray.damage'
                              for e in intermediate['difficulty_overlays']['normal']))
-        self.assertEqual(normal_tuning_052.migrate(status_content_054.migrate(intermediate)), base)
+        self.assertEqual(combat_text_061.migrate(normal_tuning_052.migrate(status_content_054.migrate(intermediate))), base)
 
 
 if __name__ == '__main__':
