@@ -249,7 +249,7 @@ EPILOGUE_SPECS: tuple[tuple[str, Any, list[str], Optional[list[str]]], ...] = (
     ("nameless_soldiers", {"all": [{"flag": "completed_nameless_soldiers"}, {"not_flag": "laid_battlefield_to_rest"}]},
      ["oaksdawn_priest"], None),
     ("workshop_hearth", {"flag": "rewarded_workshop_hearth"}, ["brigitte"], None),
-    ("zebok_paid", {"flag": "curse_price_paid"}, [], None),
+    ("zebok_paid", {"all": [{"flag": "curse_price_paid"}, {"not_flag": "zebok_escaped"}]}, [], None),
     ("zebok_escaped", {"flag": "zebok_escaped"}, [], None),
     ("ian_avenged", {"flag": "accepted_ian_request"}, ["ian"], ["draco_defeated", "draco_defeated_with_ignis"]),
     ("ian_unresolved", {"flag": "accepted_ian_request"}, ["ian"], ["ignis_defeated", "ignis_purified"]),
