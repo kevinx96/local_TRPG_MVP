@@ -2197,3 +2197,9 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
 @media (width < 768px) and (height < 700px) {
   .combat-enemies { --enemy-portrait: 12vh; }
 }
+/* 057e narrow screens: room for charge warnings (fitChargeRoom sets these only while an enemy charges). */
+@media (width < 768px) {
+  .combat-enemies.portrait-fit .combat-enemy-image { height: var(--enemy-portrait); min-height: var(--enemy-portrait); }
+  .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .combat-statuses { order: 1; }
+  .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .enemy-skill-tags { order: 2; }
+}

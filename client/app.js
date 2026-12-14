@@ -1956,7 +1956,32 @@ function statusCategory(status) {
 // Everything that folds against the final layout; run after any render, tab, log or viewport change.
 function refitCombat() {
   fitStatusRows(els.combatScreen);
+  fitChargeRoom();
   fitCombatLog();
+}
+
+// Narrow screens: a charge warning must be seen without scrolling the enemy area. Two-card layouts first give up
+// portrait height (never below 64px, the same for every card); if a warning is still cut off, it moves up to sit
+// right under its enemy's name and HP so the status row and skill tags are what falls out of view instead.
+const CHARGE_PORTRAIT_MIN = 64;
+function fitChargeRoom() {
+  const box = els.combatEnemies;
+  if (!box) return;
+  box.classList.remove("portrait-fit", "charge-first");
+  box.style.removeProperty("--enemy-portrait");
+  const hints = [...box.querySelectorAll(".combat-charge")];
+  if (!hints.length || !matchMedia("(width < 768px)").matches || !box.getClientRects().length) return;
+  const cut = () => Math.max(0, ...hints.map((hint) => hint.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom));
+  if (!box.classList.contains("many-enemies")) {
+    const overflow = Math.max(cut(), box.scrollHeight - box.clientHeight);
+    const portrait = box.querySelector(".combat-enemy-image");
+    if (overflow > 0.5 && portrait) {
+      const height = portrait.getBoundingClientRect().height;
+      box.style.setProperty("--enemy-portrait", `${Math.max(CHARGE_PORTRAIT_MIN, Math.floor(height - overflow - 1))}px`);
+      box.classList.add("portrait-fit");
+    }
+  }
+  if (cut() > 0.5) box.classList.add("charge-first");
 }
 
 // Narrow screens: a collapsed log squeezed below one whole entry is hidden instead of showing a sliver.
