@@ -17,7 +17,7 @@ function extract(name) {
   throw new Error(`unbalanced function ${name}`);
 }
 const names = ["PLACEHOLDER_MARK", "displayText", "chargeTurnsLeft", "chargeTimingText", "statusCategory", "limitTags",
-  "abilityTagTexts", "enemySkillTitle", "ENEMY_SKILL_LIMIT", "renderEnemySkillTags"];
+  "abilityTagTexts", "enemySkillTitle", "ENEMY_SKILL_LIMIT", "enemySkillList", "renderEnemySkillTags"];
 const context = {
   state: { statusDefs: { poison: { id: "poison", kind: "dot", tags: ["poison", "debuff"] }, haste: { id: "haste", kind: "modifier", tags: ["buff"] } } },
   escapeHtml: (text) => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
@@ -51,18 +51,19 @@ const many = ["a", "b", "c", "d", "e", "f", "g", "CT 残り2", "h"];
 assert.deepEqual([...api.limitTags(many, 6)], ["a", "b", "c", "d", "e", "CT 残り2"]);
 assert.deepEqual([...api.limitTags(["a", "CT3", "b"], 6)], ["a", "CT3", "b"]);
 
-// 057b F4: one name tag per enemy skill; a lone skill keeps its hit chance and element; placeholders never show.
-const tagsOf = (html) => [...html.matchAll(/<i( class="([^"]*)")?( title="([^"]*)")?>([^<]*)<\/i>/g)]
-  .map((m) => ({ cls: m[2] || "", title: m[4] || "", text: m[5] }));
+// 057b F4 / 057c C2: one name tag per enemy skill; a lone skill keeps power, hit chance and element; placeholders never show.
+const tagsOf = (html) => [...html.matchAll(/<span class="skill-tag ?([^"]*)"([^>]*)>([^<]*)<\/span>/g)]
+  .map((m) => ({ cls: m[1], title: (m[2].match(/title="([^"]*)"/) || [])[1] || "", key: (m[2].match(/data-skill-detail="([^"]*)"/) || [])[1], text: m[3] }));
 const skill = (n, extra = {}) => ({ id: `s${n}`, name: `技${n}`, accuracy: 70 + n, element: "fire", damage: "1d6", description: `${mark}説明${n}`, ...extra });
 const lone = tagsOf(api.renderEnemySkillTags([skill(1)]));
-assert.deepEqual(lone.map((t) => t.text), ["技1", "命中 71%", "炎"]);
+assert.deepEqual(lone.map((t) => t.text), ["技1", "威力 1d6", "命中 71%", "炎"]);
+assert.equal(lone[0].key, "0", "the name tag opens the skill detail");
 assert.match(lone[0].title, /説明1.*命中 71%.*炎/);
 assert(!lone[0].title.includes(mark));
 const six = tagsOf(api.renderEnemySkillTags([1, 2, 3, 4, 5, 6].map((n) => skill(n))));
 assert.deepEqual(six.map((t) => t.text), ["技1", "技2", "技3", "技4", "+2"]);
 assert(six.slice(0, 4).every((t, i) => t.cls === "skill-name" && t.title.includes(`説明${i + 1}`) && t.title.includes(`命中 ${71 + i}%`) && t.title.includes("炎")));
-assert(six[4].cls === "skill-more" && six[4].title.includes("技5") && six[4].title.includes("技6"));
+assert(six[4].cls === "skill-more" && six[4].key === "rest" && six[4].title.includes("技5") && six[4].title.includes("技6"));
 assert.deepEqual(tagsOf(api.renderEnemySkillTags([skill(1), skill(2)])).map((t) => t.text), ["技1", "技2"]);
 assert.equal(api.renderEnemySkillTags([]), "");
 assert.deepEqual(tagsOf(api.renderEnemySkillTags([skill(1, { name: `${mark}仮の技` })])).map((t) => t.text)[0], "仮の技");

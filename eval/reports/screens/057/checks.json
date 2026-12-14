@@ -2,7 +2,7 @@
   "checks": [
     "A1 charge[0] desktop: charge hint present",
     "A1 charge[0] desktop: hint names 王の大断ち",
-    "A1 charge[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":510,\"y\":348.171875,\"w\":234,\"h\":44.1875,\"right\":744,\"bottom\":392.359375}",
+    "A1 charge[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":508,\"y\":335.359375,\"w\":238,\"h\":44.1875,\"right\":746,\"bottom\":379.546875}",
     "A1 charge[0] desktop: hint carries ability tags",
     "A1 charge[0] desktop: two lines, timing and tags share the second ({\"lines\":1,\"same\":true})",
     "A1 charge[0] desktop: '次の敵の行動で発動' matches engine release in R4 (shown at R4)",
@@ -14,13 +14,13 @@
     "A1 charge: hint gone after release",
     "A1 charge_long[0] desktop: charge hint present",
     "A1 charge_long[0] desktop: hint names 王の大断ち",
-    "A1 charge_long[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":510,\"y\":348.171875,\"w\":234,\"h\":44.1875,\"right\":744,\"bottom\":392.359375}",
+    "A1 charge_long[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":508,\"y\":335.359375,\"w\":238,\"h\":44.1875,\"right\":746,\"bottom\":379.546875}",
     "A1 charge_long[0] desktop: hint carries ability tags",
     "A1 charge_long[0] desktop: two lines, timing and tags share the second ({\"lines\":1,\"same\":true})",
     "A1 charge_long[0] desktop: '発動まであと2ターン' matches engine release in R5 (shown at R4)",
     "A1 charge_long[1] desktop: charge hint present",
     "A1 charge_long[1] desktop: hint names 王の大断ち",
-    "A1 charge_long[1] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":510,\"y\":348.171875,\"w\":234,\"h\":44.1875,\"right\":744,\"bottom\":392.359375}",
+    "A1 charge_long[1] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":508,\"y\":335.359375,\"w\":238,\"h\":44.1875,\"right\":746,\"bottom\":379.546875}",
     "A1 charge_long[1] desktop: hint carries ability tags",
     "A1 charge_long[1] desktop: two lines, timing and tags share the second ({\"lines\":1,\"same\":true})",
     "A1 charge_long[1] desktop: '次の敵の行動で発動' matches engine release in R5 (shown at R5)",
@@ -129,7 +129,7 @@
     "A9 desktop statuses: enemy portraits equal (96.0, 96.0)",
     "A9 desktop statuses: HP bar, status row and charge warning inside their cards [true,true]",
     "A9 desktop statuses: enemy portraits >= 96px",
-    "A9 desktop statuses: 2 whole log entries visible of 9 (arena bottom 554.859375, deck top 570.859375)",
+    "A9 desktop statuses: 3 whole log entries visible of 9 (arena bottom 554.859375, deck top 570.859375)",
     "A9 desktop charging: enemy portraits equal (96.0, 96.0)",
     "A9 desktop charging: HP bar, status row and charge warning inside their cards [true,true]",
     "A9 desktop charging: enemy portraits >= 96px",
@@ -144,12 +144,12 @@
     "A9 mobile charging: HP bar, status row and charge warning inside their cards [true,true]",
     "A9 mobile: goblin_king:1 portrait stable across plain/statuses/charging (227.4, 227.4, 227.4)",
     "A9 mobile: player portrait stable (40.0, 40.0, 40.0)",
-    "A11 1280x800 plain: log [413.921875,554.859375] ends above command deck 570.859375",
+    "A11 1280x800 plain: log [397.109375,554.859375] ends above command deck 570.859375",
     "A11 1280x800 plain: bottom visible log entry is whole",
-    "A11 1280x800 statuses: log [445.921875,554.859375] ends above command deck 570.859375",
+    "A11 1280x800 statuses: log [427.109375,554.859375] ends above command deck 570.859375",
     "A11 1280x800 statuses: bottom visible log entry is whole",
-    "A11 1280x800 statuses: 2 whole log entries",
-    "A11 1280x800 charging: log [464.109375,568.859375] ends above command deck 584.859375",
+    "A11 1280x800 statuses: 3 whole log entries",
+    "A11 1280x800 charging: log [445.296875,568.859375] ends above command deck 584.859375",
     "A11 1280x800 charging: bottom visible log entry is whole",
     "A11 1280x800 charging: 2 whole log entries",
     "A11 1920x1080 plain: log [447.515625,834.859375] ends above command deck 850.859375",
@@ -225,7 +225,7 @@
     "B2 1280x800 2-statuses skill: 2 enemy cards in one row",
     "B2 1280x800 2-statuses skill: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-statuses skill: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-statuses skill: 2 whole log entries (need 2)",
+    "B2 1280x800 2-statuses skill: 3 whole log entries (need 2)",
     "B2 1280x800 2-statuses skill: at least one whole log entry",
     "B2 1280x800 2-statuses skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
     "B2 1280x800 2-statuses item: battle area, enemy cards, player card and log clear of the command deck",
@@ -241,7 +241,7 @@
     "B2 1280x800 2-statuses tactics: 2 enemy cards in one row",
     "B2 1280x800 2-statuses tactics: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-statuses tactics: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-statuses tactics: 3 whole log entries (need 2)",
+    "B2 1280x800 2-statuses tactics: 4 whole log entries (need 2)",
     "B2 1280x800 2-statuses tactics: at least one whole log entry",
     "B2 1280x800 2-statuses tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
     "B2 1280x800 2-charging attack: battle area, enemy cards, player card and log clear of the command deck",
@@ -249,7 +249,7 @@
     "B2 1280x800 2-charging attack: 2 enemy cards in one row",
     "B2 1280x800 2-charging attack: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-charging attack: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-charging attack: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging attack: 3 whole log entries (need 2)",
     "B2 1280x800 2-charging attack: at least one whole log entry",
     "B2 1280x800 2-charging attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
     "B2 1280x800 2-charging skill: battle area, enemy cards, player card and log clear of the command deck",
@@ -265,7 +265,7 @@
     "B2 1280x800 2-charging item: 2 enemy cards in one row",
     "B2 1280x800 2-charging item: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-charging item: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-charging item: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging item: 3 whole log entries (need 2)",
     "B2 1280x800 2-charging item: at least one whole log entry",
     "B2 1280x800 2-charging item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
     "B2 1280x800 2-charging tactics: battle area, enemy cards, player card and log clear of the command deck",
@@ -329,7 +329,7 @@
     "B2 1280x800 3-busy item: 3 enemy cards in one row",
     "B2 1280x800 3-busy item: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
     "B2 1280x800 3-busy item: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 3-busy item: 2 whole log entries (need 1)",
+    "B2 1280x800 3-busy item: 3 whole log entries (need 1)",
     "B2 1280x800 3-busy item: at least one whole log entry",
     "B2 1280x800 3-busy item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
     "B2 1280x800 3-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
@@ -771,7 +771,7 @@
     "B4 fx.skill_row goblin_king:1 (1 skills): 1 names + 0 folded = skill count",
     "B4 fx.skill_row goblin_king:1 (1 skills): names in skill order",
     "B4 fx.skill_row goblin_king:1 (1 skills): every name tag's title has description, hit chance and element",
-    "B4 fx.skill_row goblin_king:1 (1 skills): lone skill shows name, hit and element [\"命中 98%\",\"物理\"]",
+    "B4 fx.skill_row goblin_king:1 (1 skills): lone skill shows name, power, hit and element [\"命中 98%\",\"物理\"]",
     "B4 fx.skill_row goblin_archer:2 (3 skills): 3 names + 0 folded = skill count",
     "B4 fx.skill_row goblin_archer:2 (3 skills): names in skill order",
     "B4 fx.skill_row goblin_archer:2 (3 skills): every name tag's title has description, hit chance and element",
@@ -799,6 +799,124 @@
     "minor 1280x800: long charged move name wraps inside its card",
     "minor 375x812: long charged move name wraps inside its card",
     "minor 320x640: long charged move name wraps inside its card",
+    "D1 1280x800 skill 0 (紅晶の拳): detail opens for the tapped tag",
+    "D1 1280x800 skill 0 (紅晶の拳): name, description and power/hit/element match the data {\"name\":\"紅晶の拳\",\"description\":\"赤熱した拳で殴りつける。\",\"tags\":[\"威力 1d2+5\",\"命中 98%\",\"物理\"]}",
+    "D1 1280x800 skill 0 (紅晶の拳): no placeholder prefix",
+    "D1 1280x800 skill 0 (紅晶の拳): detail inside the viewport and clear of the command deck",
+    "D1 1280x800 skill 0 (紅晶の拳): target ruby_golem:1 and round 4 unchanged",
+    "D1 1280x800 skill 1 (熱線): detail opens for the tapped tag",
+    "D1 1280x800 skill 1 (熱線): name, description and power/hit/element match the data {\"name\":\"熱線\",\"description\":\"結晶から熱線を放つ。\",\"tags\":[\"威力 1d12\",\"命中 98%\",\"炎\"]}",
+    "D1 1280x800 skill 1 (熱線): no placeholder prefix",
+    "D1 1280x800 skill 1 (熱線): detail inside the viewport and clear of the command deck",
+    "D1 1280x800 skill 1 (熱線): target ruby_golem:1 and round 4 unchanged",
+    "D1 1280x800: one detail at a time",
+    "D1 1280x800: tapping the same tag closes it",
+    "D1 1280x800: tapping elsewhere closes it",
+    "D1 1280x800: Escape closes it",
+    "D1 1280x800: \"+2\" lists the folded skills",
+    "D1 1280x800: \"+N\" detail inside the viewport and clear of the command deck",
+    "D1 1280x800: Tab reaches the first skill tag",
+    "D1 1280x800: Enter on the focused tag opens the detail",
+    "D1 1280x800: no combat action submitted",
+    "D1 375x812 skill 0 (紅晶の拳): detail opens for the tapped tag",
+    "D1 375x812 skill 0 (紅晶の拳): name, description and power/hit/element match the data {\"name\":\"紅晶の拳\",\"description\":\"赤熱した拳で殴りつける。\",\"tags\":[\"威力 1d2+5\",\"命中 98%\",\"物理\"]}",
+    "D1 375x812 skill 0 (紅晶の拳): no placeholder prefix",
+    "D1 375x812 skill 0 (紅晶の拳): detail inside the viewport and clear of the command deck",
+    "D1 375x812 skill 0 (紅晶の拳): target ruby_golem:1 and round 4 unchanged",
+    "D1 375x812 skill 1 (熱線): detail opens for the tapped tag",
+    "D1 375x812 skill 1 (熱線): name, description and power/hit/element match the data {\"name\":\"熱線\",\"description\":\"結晶から熱線を放つ。\",\"tags\":[\"威力 1d12\",\"命中 98%\",\"炎\"]}",
+    "D1 375x812 skill 1 (熱線): no placeholder prefix",
+    "D1 375x812 skill 1 (熱線): detail inside the viewport and clear of the command deck",
+    "D1 375x812 skill 1 (熱線): target ruby_golem:1 and round 4 unchanged",
+    "D1 375x812: one detail at a time",
+    "D1 375x812: tapping the same tag closes it",
+    "D1 375x812: tapping elsewhere closes it",
+    "D1 375x812: Escape closes it",
+    "D1 375x812: \"+2\" lists the folded skills",
+    "D1 375x812: \"+N\" detail inside the viewport and clear of the command deck",
+    "D1 375x812: Tab reaches the first skill tag",
+    "D1 375x812: Enter on the focused tag opens the detail",
+    "D1 375x812: no combat action submitted",
+    "D1 320x640 skill 0 (紅晶の拳): detail opens for the tapped tag",
+    "D1 320x640 skill 0 (紅晶の拳): name, description and power/hit/element match the data {\"name\":\"紅晶の拳\",\"description\":\"赤熱した拳で殴りつける。\",\"tags\":[\"威力 1d2+5\",\"命中 98%\",\"物理\"]}",
+    "D1 320x640 skill 0 (紅晶の拳): no placeholder prefix",
+    "D1 320x640 skill 0 (紅晶の拳): detail inside the viewport and clear of the command deck",
+    "D1 320x640 skill 0 (紅晶の拳): target ruby_golem:1 and round 4 unchanged",
+    "D1 320x640 skill 1 (熱線): detail opens for the tapped tag",
+    "D1 320x640 skill 1 (熱線): name, description and power/hit/element match the data {\"name\":\"熱線\",\"description\":\"結晶から熱線を放つ。\",\"tags\":[\"威力 1d12\",\"命中 98%\",\"炎\"]}",
+    "D1 320x640 skill 1 (熱線): no placeholder prefix",
+    "D1 320x640 skill 1 (熱線): detail inside the viewport and clear of the command deck",
+    "D1 320x640 skill 1 (熱線): target ruby_golem:1 and round 4 unchanged",
+    "D1 320x640: one detail at a time",
+    "D1 320x640: tapping the same tag closes it",
+    "D1 320x640: tapping elsewhere closes it",
+    "D1 320x640: Escape closes it",
+    "D1 320x640: \"+2\" lists the folded skills",
+    "D1 320x640: \"+N\" detail inside the viewport and clear of the command deck",
+    "D1 320x640: Tab reaches the first skill tag",
+    "D1 320x640: Enter on the focused tag opens the detail",
+    "D1 320x640: no combat action submitted",
+    "D1: re-render closes the detail",
+    "D2 1280x800: lone skill tags [\"溶解液\",\"威力 8\",\"命中 100%\",\"物理\"]",
+    "D2 1280x800: tags wrap inside the card, nothing truncated or overflowing",
+    "D2 375x812: lone skill tags [\"溶解液\",\"威力 8\",\"命中 100%\",\"物理\"]",
+    "D2 375x812: tags wrap inside the card, nothing truncated or overflowing",
+    "D2 320x640: lone skill tags [\"溶解液\",\"威力 8\",\"命中 100%\",\"物理\"]",
+    "D2 320x640: tags wrap inside the card, nothing truncated or overflowing",
+    "D3 1280x800 e2-chg-st3 attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "D3 1280x800 e2-chg-st3 attack: player card whole inside the arena",
+    "D3 1280x800 e2-chg-st3 attack: player statuses all visible [3,3,\"\"]",
+    "D3 1280x800 e2-chg-st3 attack: 2 whole log entries",
+    "D3 1280x800 e2-chg-st3 skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "D3 1280x800 e2-chg-st3 skill: player card whole inside the arena",
+    "D3 1280x800 e2-chg-st3 skill: player statuses all visible [3,3,\"\"]",
+    "D3 1280x800 e2-chg-st3 skill: 1 whole log entries",
+    "D3 1280x800 e2-st10-chg attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "D3 1280x800 e2-st10-chg attack: player card whole inside the arena",
+    "D3 1280x800 e2-st10-chg attack: player statuses folded as +N [5,10,\"+5\"]",
+    "D3 1280x800 e2-st10-chg attack: 2 whole log entries",
+    "D3 1280x800 e2-st10-chg skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "D3 1280x800 e2-st10-chg skill: player card whole inside the arena",
+    "D3 1280x800 e2-st10-chg skill: player statuses folded as +N [5,10,\"+5\"]",
+    "D3 1280x800 e2-st10-chg skill: 1 whole log entries",
+    "D3 1280x800 e2-long attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "D3 1280x800 e2-long attack: player card whole inside the arena",
+    "D3 1280x800 e2-long attack: 1 whole log entries",
+    "D3 1280x800 e2-long skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "D3 1280x800 e2-long skill: player card whole inside the arena",
+    "D3 1280x800 e2-long skill: 1 whole log entries",
+    "D4 375x812 2-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 375x812 2-plain skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 375x812 2-statuses attack: collapsed log visible 92.1px (0 or >= 34.7)",
+    "D4 375x812 2-statuses skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 375x812 2-charging attack: collapsed log visible 63.7px (0 or >= 34.7)",
+    "D4 375x812 2-charging skill: collapsed log visible 63.7px (0 or >= 34.7)",
+    "D4 375x812 3-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 375x812 3-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 375x812 3-busy attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 375x812 3-busy skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 375x812 4-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 375x812 4-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 375x812 4-busy attack: collapsed log visible 92.1px (0 or >= 34.7)",
+    "D4 375x812 4-busy skill: collapsed log visible 92.1px (0 or >= 34.7)",
+    "D4 375x812 2-busy attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 375x812 2-busy skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 2-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 320x640 2-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 320x640 2-statuses attack: collapsed log visible 72.4px (0 or >= 34.7)",
+    "D4 320x640 2-statuses skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 2-charging attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 2-charging skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 3-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 320x640 3-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 320x640 3-busy attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 3-busy skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 4-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 320x640 4-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
+    "D4 320x640 4-busy attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 4-busy skill: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 2-busy attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 320x640 2-busy skill: collapsed log visible 0.0px (0 or >= 0.0)",
     "no browser exceptions"
   ],
   "measurements": {
@@ -1323,7 +1441,7 @@
         true,
         true
       ],
-      "wholeLogEntries": 2
+      "wholeLogEntries": 3
     },
     "a9-desktop-charging": {
       "heights": [
@@ -1403,7 +1521,7 @@
     },
     "a11-1280x800-plain": {
       "log": [
-        413.921875,
+        397.109375,
         554.859375
       ],
       "deckTop": 570.859375,
@@ -1414,18 +1532,18 @@
     },
     "a11-1280x800-statuses": {
       "log": [
-        445.921875,
+        427.109375,
         554.859375
       ],
       "deckTop": 570.859375,
       "disjoint": true,
       "lastWhole": true,
-      "whole": 2,
+      "whole": 3,
       "entries": 9
     },
     "a11-1280x800-charging": {
       "log": [
-        464.109375,
+        445.296875,
         568.859375
       ],
       "deckTop": 584.859375,
@@ -2133,12 +2251,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -2147,7 +2265,7 @@
         586
       ],
       "log": [
-        414,
+        397,
         586,
         1
       ],
@@ -2163,12 +2281,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -2177,7 +2295,7 @@
         555
       ],
       "log": [
-        414,
+        397,
         555,
         1
       ],
@@ -2193,12 +2311,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -2207,7 +2325,7 @@
         576
       ],
       "log": [
-        414,
+        397,
         576,
         1
       ],
@@ -2223,12 +2341,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -2237,7 +2355,7 @@
         607
       ],
       "log": [
-        414,
+        397,
         607,
         1
       ],
@@ -2253,12 +2371,12 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
@@ -2267,7 +2385,7 @@
         586
       ],
       "log": [
-        446,
+        427,
         586,
         3
       ],
@@ -2283,12 +2401,12 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
@@ -2297,9 +2415,9 @@
         555
       ],
       "log": [
-        446,
+        427,
         555,
-        2
+        3
       ],
       "deckTop": 571,
       "actionRows": 1,
@@ -2313,12 +2431,12 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
@@ -2327,7 +2445,7 @@
         576
       ],
       "log": [
-        446,
+        427,
         576,
         3
       ],
@@ -2343,12 +2461,12 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
@@ -2357,9 +2475,9 @@
         607
       ],
       "log": [
-        446,
+        427,
         607,
-        3
+        4
       ],
       "deckTop": 623,
       "actionRows": 1,
@@ -2373,12 +2491,12 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
@@ -2387,9 +2505,9 @@
         586
       ],
       "log": [
-        464,
+        445,
         586,
-        2
+        3
       ],
       "deckTop": 602,
       "actionRows": 1,
@@ -2403,12 +2521,12 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
@@ -2417,7 +2535,7 @@
         569
       ],
       "log": [
-        464,
+        445,
         569,
         2
       ],
@@ -2433,12 +2551,12 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
@@ -2447,9 +2565,9 @@
         576
       ],
       "log": [
-        464,
+        445,
         576,
-        2
+        3
       ],
       "deckTop": 592,
       "actionRows": 1,
@@ -2463,12 +2581,12 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
@@ -2477,7 +2595,7 @@
         607
       ],
       "log": [
-        464,
+        445,
         607,
         3
       ],
@@ -2493,17 +2611,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -2512,7 +2630,7 @@
         586
       ],
       "log": [
-        350,
+        346,
         586,
         1
       ],
@@ -2528,17 +2646,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -2547,7 +2665,7 @@
         555
       ],
       "log": [
-        350,
+        346,
         555,
         1
       ],
@@ -2563,17 +2681,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -2582,7 +2700,7 @@
         576
       ],
       "log": [
-        350,
+        346,
         576,
         1
       ],
@@ -2598,17 +2716,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -2617,7 +2735,7 @@
         607
       ],
       "log": [
-        350,
+        346,
         607,
         1
       ],
@@ -2633,17 +2751,17 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
@@ -2652,7 +2770,7 @@
         586
       ],
       "log": [
-        457,
+        449,
         586,
         3
       ],
@@ -2668,17 +2786,17 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
@@ -2687,7 +2805,7 @@
         555
       ],
       "log": [
-        457,
+        449,
         555,
         2
       ],
@@ -2703,17 +2821,17 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
@@ -2722,9 +2840,9 @@
         576
       ],
       "log": [
-        457,
+        449,
         576,
-        2
+        3
       ],
       "deckTop": 592,
       "actionRows": 1,
@@ -2738,17 +2856,17 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
@@ -2757,7 +2875,7 @@
         607
       ],
       "log": [
-        457,
+        449,
         607,
         3
       ],
@@ -2773,22 +2891,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -2797,7 +2915,7 @@
         586
       ],
       "log": [
-        375,
+        371,
         586,
         1
       ],
@@ -2813,22 +2931,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -2837,7 +2955,7 @@
         555
       ],
       "log": [
-        375,
+        371,
         555,
         1
       ],
@@ -2853,22 +2971,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -2877,7 +2995,7 @@
         576
       ],
       "log": [
-        375,
+        371,
         576,
         1
       ],
@@ -2893,22 +3011,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -2917,7 +3035,7 @@
         607
       ],
       "log": [
-        375,
+        371,
         607,
         1
       ],
@@ -2933,22 +3051,22 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
@@ -2957,7 +3075,7 @@
         586
       ],
       "log": [
-        475,
+        467,
         586,
         2
       ],
@@ -2973,22 +3091,22 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
@@ -2997,7 +3115,7 @@
         555
       ],
       "log": [
-        475,
+        467,
         555,
         1
       ],
@@ -3013,22 +3131,22 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
@@ -3037,7 +3155,7 @@
         576
       ],
       "log": [
-        475,
+        467,
         576,
         2
       ],
@@ -3053,22 +3171,22 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
@@ -3077,7 +3195,7 @@
         607
       ],
       "log": [
-        475,
+        467,
         607,
         3
       ],
@@ -4053,12 +4171,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -4067,7 +4185,7 @@
         554
       ],
       "log": [
-        414,
+        397,
         554,
         1
       ],
@@ -4083,12 +4201,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -4097,7 +4215,7 @@
         523
       ],
       "log": [
-        414,
+        397,
         523,
         1
       ],
@@ -4113,12 +4231,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -4127,7 +4245,7 @@
         544
       ],
       "log": [
-        414,
+        397,
         544,
         1
       ],
@@ -4143,12 +4261,12 @@
       "enemies": [
         [
           162,
-          402,
+          387,
           96
         ],
         [
           162,
-          402,
+          387,
           96
         ]
       ],
@@ -4157,7 +4275,7 @@
         564
       ],
       "log": [
-        414,
+        397,
         564,
         1
       ],
@@ -4173,12 +4291,12 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
@@ -4187,9 +4305,9 @@
         554
       ],
       "log": [
-        446,
+        427,
         554,
-        2
+        3
       ],
       "deckTop": 570,
       "actionRows": 1,
@@ -4203,28 +4321,28 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
       "player": [
         162,
-        546
+        523
       ],
       "log": [
-        446,
-        546,
+        427,
+        523,
         2
       ],
       "deckTop": 539,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 383,
+        "scroll": 360,
         "client": 360,
         "overflowY": "auto"
       }
@@ -4233,28 +4351,28 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
       "player": [
         162,
-        546
+        544
       ],
       "log": [
-        446,
-        546,
+        427,
+        544,
         2
       ],
       "deckTop": 560,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 383,
+        "scroll": 381,
         "client": 381,
         "overflowY": "auto"
       }
@@ -4263,12 +4381,12 @@
       "enemies": [
         [
           162,
-          434,
+          417,
           96
         ],
         [
           162,
-          434,
+          417,
           96
         ]
       ],
@@ -4277,9 +4395,9 @@
         564
       ],
       "log": [
-        446,
+        427,
         564,
-        2
+        3
       ],
       "deckTop": 580,
       "actionRows": 1,
@@ -4293,28 +4411,28 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
       "player": [
         162,
-        564
+        554
       ],
       "log": [
-        464,
-        564,
+        445,
+        554,
         2
       ],
       "deckTop": 570,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 402,
+        "scroll": 391,
         "client": 391,
         "overflowY": "auto"
       }
@@ -4323,28 +4441,28 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
       "player": [
         162,
-        564
+        537
       ],
       "log": [
-        464,
-        564,
+        445,
+        537,
         2
       ],
       "deckTop": 553,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 402,
+        "scroll": 374,
         "client": 374,
         "overflowY": "auto"
       }
@@ -4353,28 +4471,28 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
       "player": [
         162,
-        564
+        544
       ],
       "log": [
-        464,
-        564,
+        445,
+        544,
         2
       ],
       "deckTop": 560,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 402,
+        "scroll": 381,
         "client": 381,
         "overflowY": "auto"
       }
@@ -4383,12 +4501,12 @@
       "enemies": [
         [
           162,
-          452,
+          435,
           96
         ],
         [
           162,
-          452,
+          435,
           96
         ]
       ],
@@ -4397,7 +4515,7 @@
         564
       ],
       "log": [
-        464,
+        445,
         564,
         2
       ],
@@ -4413,17 +4531,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -4432,7 +4550,7 @@
         554
       ],
       "log": [
-        350,
+        346,
         554,
         1
       ],
@@ -4448,17 +4566,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -4467,7 +4585,7 @@
         523
       ],
       "log": [
-        350,
+        346,
         523,
         1
       ],
@@ -4483,17 +4601,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -4502,7 +4620,7 @@
         544
       ],
       "log": [
-        350,
+        346,
         544,
         1
       ],
@@ -4518,17 +4636,17 @@
       "enemies": [
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ],
         [
           162,
-          338,
+          336,
           96
         ]
       ],
@@ -4537,7 +4655,7 @@
         564
       ],
       "log": [
-        350,
+        346,
         564,
         1
       ],
@@ -4553,17 +4671,17 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
@@ -4572,7 +4690,7 @@
         554
       ],
       "log": [
-        457,
+        449,
         554,
         2
       ],
@@ -4588,33 +4706,33 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
       "player": [
         162,
-        529
+        523
       ],
       "log": [
-        457,
-        529,
+        449,
+        523,
         1
       ],
       "deckTop": 539,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 366,
+        "scroll": 360,
         "client": 360,
         "overflowY": "auto"
       }
@@ -4623,17 +4741,17 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
@@ -4642,9 +4760,9 @@
         544
       ],
       "log": [
-        457,
+        449,
         544,
-        1
+        2
       ],
       "deckTop": 560,
       "actionRows": 1,
@@ -4658,17 +4776,17 @@
       "enemies": [
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ],
         [
           162,
-          445,
+          439,
           96
         ]
       ],
@@ -4677,7 +4795,7 @@
         564
       ],
       "log": [
-        457,
+        449,
         564,
         2
       ],
@@ -4693,22 +4811,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -4717,7 +4835,7 @@
         554
       ],
       "log": [
-        375,
+        371,
         554,
         1
       ],
@@ -4733,22 +4851,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -4757,7 +4875,7 @@
         523
       ],
       "log": [
-        375,
+        371,
         523,
         1
       ],
@@ -4773,22 +4891,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -4797,7 +4915,7 @@
         544
       ],
       "log": [
-        375,
+        371,
         544,
         1
       ],
@@ -4813,22 +4931,22 @@
       "enemies": [
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ],
         [
           162,
-          363,
+          361,
           96
         ]
       ],
@@ -4837,7 +4955,7 @@
         564
       ],
       "log": [
-        375,
+        371,
         564,
         1
       ],
@@ -4853,22 +4971,22 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
@@ -4877,7 +4995,7 @@
         554
       ],
       "log": [
-        475,
+        467,
         554,
         1
       ],
@@ -4893,38 +5011,38 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
       "player": [
         162,
-        547
+        539
       ],
       "log": [
-        475,
-        547,
+        467,
+        539,
         1
       ],
       "deckTop": 539,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 385,
+        "scroll": 377,
         "client": 360,
         "overflowY": "auto"
       }
@@ -4933,38 +5051,38 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
       "player": [
         162,
-        547
+        544
       ],
       "log": [
-        475,
-        547,
+        467,
+        544,
         1
       ],
       "deckTop": 560,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 385,
+        "scroll": 381,
         "client": 381,
         "overflowY": "auto"
       }
@@ -4973,22 +5091,22 @@
       "enemies": [
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ],
         [
           162,
-          463,
+          457,
           96
         ]
       ],
@@ -4997,7 +5115,7 @@
         564
       ],
       "log": [
-        475,
+        467,
         564,
         2
       ],
@@ -5057,8 +5175,8 @@
         466
       ],
       "log": [
-        500,
-        530,
+        0,
+        0,
         0
       ],
       "deckTop": 536,
@@ -5117,8 +5235,8 @@
         498
       ],
       "log": [
-        533,
-        543,
+        0,
+        0,
         0
       ],
       "deckTop": 536,
@@ -5263,28 +5381,28 @@
       "enemies": [
         [
           129,
-          284,
+          305,
           48
         ],
         [
           129,
-          284,
+          305,
           48
         ],
         [
-          294,
-          448,
+          315,
+          491,
           48
         ]
       ],
       "player": [
-        454,
-        521
+        497,
+        563
       ],
       "log": [
-        555,
-        633,
-        2
+        0,
+        0,
+        0
       ],
       "deckTop": 639,
       "actionRows": 1,
@@ -5298,28 +5416,28 @@
       "enemies": [
         [
           129,
-          284,
+          305,
           48
         ],
         [
           129,
-          284,
+          305,
           48
         ],
         [
-          294,
-          448,
+          315,
+          491,
           48
         ]
       ],
       "player": [
-        454,
-        521
+        497,
+        563
       ],
       "log": [
-        555,
-        624,
-        2
+        0,
+        0,
+        0
       ],
       "deckTop": 630,
       "actionRows": 1,
@@ -5333,32 +5451,32 @@
       "enemies": [
         [
           129,
-          193,
+          215,
           48
         ],
         [
           129,
-          193,
+          215,
           48
         ],
         [
-          203,
-          267,
+          225,
+          289,
           48
         ],
         [
-          203,
-          267,
+          225,
+          289,
           48
         ]
       ],
       "player": [
-        273,
-        327
+        295,
+        349
       ],
       "log": [
-        362,
-        399,
+        383,
+        420,
         1
       ],
       "deckTop": 639,
@@ -5373,32 +5491,32 @@
       "enemies": [
         [
           129,
-          193,
+          215,
           48
         ],
         [
           129,
-          193,
+          215,
           48
         ],
         [
-          203,
-          267,
+          225,
+          289,
           48
         ],
         [
-          203,
-          267,
+          225,
+          289,
           48
         ]
       ],
       "player": [
-        273,
-        327
+        295,
+        349
       ],
       "log": [
-        362,
-        399,
+        383,
+        420,
         1
       ],
       "deckTop": 630,
@@ -5413,32 +5531,32 @@
       "enemies": [
         [
           129,
-          284,
+          305,
           48
         ],
         [
           129,
-          284,
+          305,
           48
         ],
         [
-          294,
-          384,
+          315,
+          405,
           48
         ],
         [
-          294,
-          384,
+          315,
+          405,
           48
         ]
       ],
       "player": [
-        390,
-        456
+        411,
+        477
       ],
       "log": [
-        491,
-        583,
+        512,
+        604,
         3
       ],
       "deckTop": 639,
@@ -5453,32 +5571,32 @@
       "enemies": [
         [
           129,
-          284,
+          305,
           48
         ],
         [
           129,
-          284,
+          305,
           48
         ],
         [
-          294,
-          384,
+          315,
+          405,
           48
         ],
         [
-          294,
-          384,
+          315,
+          405,
           48
         ]
       ],
       "player": [
-        390,
-        456
+        411,
+        477
       ],
       "log": [
-        491,
-        583,
+        512,
+        604,
         3
       ],
       "deckTop": 630,
@@ -5597,8 +5715,8 @@
         353
       ],
       "log": [
-        388,
-        404,
+        0,
+        0,
         0
       ],
       "deckTop": 410,
@@ -5627,8 +5745,8 @@
         400
       ],
       "log": [
-        435,
-        461,
+        0,
+        0,
         0
       ],
       "deckTop": 467,
@@ -5657,8 +5775,8 @@
         400
       ],
       "log": [
-        435,
-        461,
+        0,
+        0,
         0
       ],
       "deckTop": 467,
@@ -5743,17 +5861,17 @@
       "enemies": [
         [
           129,
-          314,
+          355,
           48
         ],
         [
           129,
-          314,
+          355,
           48
         ],
         [
-          324,
-          508,
+          365,
+          591,
           48
         ]
       ],
@@ -5762,8 +5880,8 @@
         429
       ],
       "log": [
-        463,
-        473,
+        0,
+        0,
         0
       ],
       "deckTop": 467,
@@ -5778,17 +5896,17 @@
       "enemies": [
         [
           129,
-          314,
+          355,
           48
         ],
         [
           129,
-          314,
+          355,
           48
         ],
         [
-          324,
-          508,
+          365,
+          591,
           48
         ]
       ],
@@ -5797,8 +5915,8 @@
         420
       ],
       "log": [
-        455,
-        465,
+        0,
+        0,
         0
       ],
       "deckTop": 458,
@@ -5813,32 +5931,32 @@
       "enemies": [
         [
           129,
-          207,
+          228,
           48
         ],
         [
           129,
-          207,
+          228,
           48
         ],
         [
-          217,
-          281,
+          238,
+          302,
           48
         ],
         [
-          217,
-          281,
+          238,
+          302,
           48
         ]
       ],
       "player": [
-        287,
-        341
+        308,
+        362
       ],
       "log": [
-        375,
-        412,
+        397,
+        433,
         1
       ],
       "deckTop": 467,
@@ -5853,32 +5971,32 @@
       "enemies": [
         [
           129,
-          207,
+          228,
           48
         ],
         [
           129,
-          207,
+          228,
           48
         ],
         [
-          217,
-          281,
+          238,
+          302,
           48
         ],
         [
-          217,
-          281,
+          238,
+          302,
           48
         ]
       ],
       "player": [
-        287,
-        341
+        308,
+        362
       ],
       "log": [
-        375,
-        412,
+        397,
+        433,
         1
       ],
       "deckTop": 458,
@@ -5893,22 +6011,22 @@
       "enemies": [
         [
           129,
-          314,
+          355,
           48
         ],
         [
           129,
-          314,
+          355,
           48
         ],
         [
-          324,
-          414,
+          365,
+          455,
           48
         ],
         [
-          324,
-          414,
+          365,
+          455,
           48
         ]
       ],
@@ -5917,8 +6035,8 @@
         429
       ],
       "log": [
-        463,
-        473,
+        0,
+        0,
         0
       ],
       "deckTop": 467,
@@ -5933,22 +6051,22 @@
       "enemies": [
         [
           129,
-          314,
+          355,
           48
         ],
         [
           129,
-          314,
+          355,
           48
         ],
         [
-          324,
-          414,
+          365,
+          455,
           48
         ],
         [
-          324,
-          414,
+          365,
+          455,
           48
         ]
       ],
@@ -5957,8 +6075,8 @@
         420
       ],
       "log": [
-        455,
-        465,
+        0,
+        0,
         0
       ],
       "deckTop": 458,
@@ -5997,18 +6115,21 @@
         "skills": [
           {
             "name": "炎の息",
+            "damage": "2d4+17",
             "accuracy": 55,
             "element": "炎",
             "description": "灼熱の炎を広範囲に吐き出す。"
           },
           {
             "name": "尻尾攻撃",
+            "damage": "2d4+8",
             "accuracy": 55,
             "element": "物理",
             "description": "巨大な尾で薙ぎ払う。"
           },
           {
             "name": "狂乱の劫火",
+            "damage": "2d4+10",
             "accuracy": 100,
             "element": "炎",
             "description": ""
@@ -6044,6 +6165,7 @@
           },
           {
             "name": "威嚇の遠吠え",
+            "damage": "0",
             "accuracy": 75,
             "element": "物理",
             "description": ""
@@ -6062,6 +6184,7 @@
           },
           {
             "name": "腐食の粘液",
+            "damage": "2d4+5",
             "accuracy": 100,
             "element": "物理",
             "description": ""
@@ -6089,12 +6212,14 @@
         "skills": [
           {
             "name": "紅晶の拳",
+            "damage": "1d2+5",
             "accuracy": 98,
             "element": "物理",
             "description": ""
           },
           {
             "name": "熱線",
+            "damage": "1d12",
             "accuracy": 98,
             "element": "炎",
             "description": ""
@@ -6143,7 +6268,530 @@
         "more": 0,
         "others": []
       }
-    ]
+    ],
+    "D1 1280x800 skill 0 (紅晶の拳)": {
+      "open": true,
+      "text": "紅晶の拳\n\n赤熱した拳で殴りつける。\n\n威力 1d2+5\n命中 98%\n物理",
+      "items": 1,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 1280x800 skill 1 (熱線)": {
+      "open": true,
+      "text": "熱線\n\n結晶から熱線を放つ。\n\n威力 1d12\n命中 98%\n炎",
+      "items": 1,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 1280x800 rest": {
+      "open": true,
+      "text": "猛り噛み砕き\n命中 100%\n物理\n威嚇の遠吠え\n威力 0\n命中 75%\n物理",
+      "items": 2,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 375x812 skill 0 (紅晶の拳)": {
+      "open": true,
+      "text": "紅晶の拳\n\n赤熱した拳で殴りつける。\n\n威力 1d2+5\n命中 98%\n物理",
+      "items": 1,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 375x812 skill 1 (熱線)": {
+      "open": true,
+      "text": "熱線\n\n結晶から熱線を放つ。\n\n威力 1d12\n命中 98%\n炎",
+      "items": 1,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 375x812 rest": {
+      "open": true,
+      "text": "猛り噛み砕き\n命中 100%\n物理\n威嚇の遠吠え\n威力 0\n命中 75%\n物理",
+      "items": 2,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 320x640 skill 0 (紅晶の拳)": {
+      "open": true,
+      "text": "紅晶の拳\n\n赤熱した拳で殴りつける。\n\n威力 1d2+5\n命中 98%\n物理",
+      "items": 1,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 320x640 skill 1 (熱線)": {
+      "open": true,
+      "text": "熱線\n\n結晶から熱線を放つ。\n\n威力 1d12\n命中 98%\n炎",
+      "items": 1,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D1 320x640 rest": {
+      "open": true,
+      "text": "猛り噛み砕き\n命中 100%\n物理\n威嚇の遠吠え\n威力 0\n命中 75%\n物理",
+      "items": 2,
+      "inView": true,
+      "clearOfDeck": true,
+      "expanded": 1,
+      "panels": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "round": "4",
+      "busy": false
+    },
+    "D2 1280x800": {
+      "texts": [
+        "溶解液",
+        "威力 8",
+        "命中 100%",
+        "物理"
+      ],
+      "expected": [
+        "溶解液",
+        "威力 8",
+        "命中 100%",
+        "物理"
+      ],
+      "whole": true,
+      "overflow": true
+    },
+    "D2 375x812": {
+      "texts": [
+        "溶解液",
+        "威力 8",
+        "命中 100%",
+        "物理"
+      ],
+      "expected": [
+        "溶解液",
+        "威力 8",
+        "命中 100%",
+        "物理"
+      ],
+      "whole": true,
+      "overflow": true
+    },
+    "D2 320x640": {
+      "texts": [
+        "溶解液",
+        "威力 8",
+        "命中 100%",
+        "物理"
+      ],
+      "expected": [
+        "溶解液",
+        "威力 8",
+        "命中 100%",
+        "物理"
+      ],
+      "whole": true,
+      "overflow": true
+    },
+    "D3 1280x800 e2-chg-st3 attack": {
+      "enemies": [
+        [
+          162,
+          465,
+          96
+        ],
+        [
+          162,
+          465,
+          96
+        ]
+      ],
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      },
+      "log": [
+        475,
+        586,
+        2
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "D3 1280x800 e2-chg-st3 skill": {
+      "enemies": [
+        [
+          162,
+          465,
+          96
+        ],
+        [
+          162,
+          465,
+          96
+        ]
+      ],
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      },
+      "log": [
+        475,
+        555,
+        1
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "D3 1280x800 e2-st10-chg attack": {
+      "enemies": [
+        [
+          162,
+          465,
+          96
+        ],
+        [
+          162,
+          465,
+          96
+        ]
+      ],
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "火 火傷 残2",
+            "窒 窒息 残2",
+            "弱 弱体 残2",
+            "麻 麻痺 残2"
+          ],
+          "more": "+5",
+          "total": 10,
+          "lines": 3
+        }
+      },
+      "log": [
+        475,
+        586,
+        2
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "D3 1280x800 e2-st10-chg skill": {
+      "enemies": [
+        [
+          162,
+          465,
+          96
+        ],
+        [
+          162,
+          465,
+          96
+        ]
+      ],
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "火 火傷 残2",
+            "窒 窒息 残2",
+            "弱 弱体 残2",
+            "麻 麻痺 残2"
+          ],
+          "more": "+5",
+          "total": 10,
+          "lines": 3
+        }
+      },
+      "log": [
+        475,
+        555,
+        1
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "D3 1280x800 e2-long attack": {
+      "enemies": [
+        [
+          162,
+          430,
+          96
+        ],
+        [
+          162,
+          430,
+          96
+        ]
+      ],
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [],
+          "more": "",
+          "total": 0,
+          "lines": 0
+        }
+      },
+      "log": [
+        440,
+        586,
+        1
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "D3 1280x800 e2-long skill": {
+      "enemies": [
+        [
+          162,
+          430,
+          96
+        ],
+        [
+          162,
+          430,
+          96
+        ]
+      ],
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [],
+          "more": "",
+          "total": 0,
+          "lines": 0
+        }
+      },
+      "log": [
+        440,
+        555,
+        1
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "D4 375x812 2-plain attack": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 375x812 2-plain skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 375x812 2-statuses attack": {
+      "visible": 92.0625,
+      "one": 34.6875
+    },
+    "D4 375x812 2-statuses skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 375x812 2-charging attack": {
+      "visible": 63.734375,
+      "one": 34.6875
+    },
+    "D4 375x812 2-charging skill": {
+      "visible": 63.734375,
+      "one": 34.6875
+    },
+    "D4 375x812 3-plain attack": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 375x812 3-plain skill": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 375x812 3-busy attack": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 375x812 3-busy skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 375x812 4-plain attack": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 375x812 4-plain skill": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 375x812 4-busy attack": {
+      "visible": 92.0625,
+      "one": 34.6875
+    },
+    "D4 375x812 4-busy skill": {
+      "visible": 92.0625,
+      "one": 34.6875
+    },
+    "D4 375x812 2-busy attack": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 375x812 2-busy skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 2-plain attack": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 320x640 2-plain skill": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 320x640 2-statuses attack": {
+      "visible": 72.4375,
+      "one": 34.6875
+    },
+    "D4 320x640 2-statuses skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 2-charging attack": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 2-charging skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 3-plain attack": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 320x640 3-plain skill": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 320x640 3-busy attack": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 3-busy skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 4-plain attack": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 320x640 4-plain skill": {
+      "visible": 36.6875,
+      "one": 34.6875
+    },
+    "D4 320x640 4-busy attack": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 4-busy skill": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 2-busy attack": {
+      "visible": 0,
+      "one": 0
+    },
+    "D4 320x640 2-busy skill": {
+      "visible": 0,
+      "one": 0
+    }
   },
   "errors": []
 }

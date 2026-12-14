@@ -2072,8 +2072,22 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
 .status-buff .status-icon { background: #6fbf73; color: #0f1a10; }
 .status-debuff .status-icon { background: #e07070; color: #1e0c0c; }
 .status-dot .status-icon { background: var(--amber); color: #241405; }
-.combat-effect-tags i.skill-name { border-color: rgba(237, 233, 224, .35); background: rgba(237, 233, 224, .08); color: var(--text); }
-.combat-effect-tags i.skill-more { border-color: #a99b82; background: #242832; color: #f4e5bf; cursor: help; }
+/* Enemy skill tags: same look as effect tags, but they wrap rather than truncate and open the skill detail. */
+.enemy-skill-tags .skill-tag { max-width: 100%; padding: 2px 5px; border: 1px solid rgba(76, 138, 201, .32); border-radius: 3px; background: rgba(76, 138, 201, .12); color: #8ec8ff; font-size: 9px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.enemy-skill-tags .skill-name { border-color: rgba(237, 233, 224, .35); background: rgba(237, 233, 224, .08); color: var(--text); cursor: pointer; }
+.enemy-skill-tags .skill-more { border-color: #a99b82; background: #242832; color: #f4e5bf; cursor: pointer; }
+.enemy-skill-tags [role="button"]:hover, .enemy-skill-tags [aria-expanded="true"] { border-color: var(--gold); color: var(--gold); }
+.enemy-skill-tags [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.combat-skill-detail { position: absolute; z-index: 45; width: min(280px, calc(100vw - 16px)); overflow-y: auto; padding: 10px 12px; border: 1px solid rgba(212, 169, 75, .42); border-radius: 6px; background: rgba(20, 22, 24, .97); box-shadow: 0 12px 30px rgba(0, 0, 0, .55); color: var(--text); font-size: 12px; line-height: 1.5; text-align: left; animation: fadeIn .12s ease-out; }
+.combat-skill-detail[hidden] { display: none; }
+.skill-detail-item + .skill-detail-item { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.skill-detail-item h4 { margin: 0 0 4px; color: var(--gold); font-size: 13px; }
+.skill-detail-item p { margin: 0 0 6px; color: var(--text-dim); font-size: 11px; }
+.skill-detail-item p.skill-detail-alert { margin: 6px 0 0; color: var(--amber-text); font-weight: 800; }
+.skill-detail-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.skill-detail-tags i { padding: 2px 5px; border: 1px solid rgba(76, 138, 201, .32); border-radius: 3px; background: rgba(76, 138, 201, .12); color: #8ec8ff; font-size: 10px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.combat-skill-detail.compact .skill-detail-item h4 { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .combat-skill-detail { animation: none; } }
 .status-more { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid #a99b82; border-radius: 4px; background: #242832; color: #f4e5bf; font-size: 11px; font-weight: 800; line-height: 1.4; cursor: help; }
 .status-rounds { margin-left: 4px; font-size: 10px; font-weight: 800; }
 .status-stacks { position: absolute; top: -7px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #f4e5bf; color: #141618; font-size: 9px; font-weight: 900; line-height: 15px; text-align: center; }
@@ -2103,9 +2117,16 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
   .player-combatant h3 { margin: 2px 0 8px; }
   .player-combatant .combat-player-image { margin-bottom: 6px; }
 }
-/* Below 900px of height the player portrait is shorter so three status lines fit; it depends on the viewport only. */
+/* Below 900px of height the player portrait is shorter so three status lines fit; it depends on the viewport only.
+   057c: enemy cards tighten too, so a charging enemy with statuses still fits beside the log. */
 @media (width >= 768px) and (height < 900px) {
   .player-combatant .combat-player-image { height: min(15vh, 130px); }
+  .combat-arena { grid-template-rows: max-content minmax(72px, 1fr); row-gap: 10px; }
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding: 10px 12px; }
+  .combat-enemy h3, .combat-enemies.many-enemies .combat-enemy h3 { margin: 2px 0 4px; font-size: 16px; }
+  .combat-enemy p { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combat-enemy .combat-statuses { margin-top: 4px; }
+  .combat-enemy .combat-charge { margin-top: 4px; }
 }
 @media (width < 768px) and (height >= 700px) {
   .combat-command-deck { max-height: max(34vh, 300px); }
@@ -2152,4 +2173,17 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
   /* Player statuses sit beside the avatar instead of under it, keeping the bar short. */
   .player-combatant:has(.combat-status) .combat-player-image { grid-row: 1 / span 2; }
   .player-combatant .combat-statuses { grid-column: 2 / -1; grid-row: 2; margin-top: 0; }
+}
+/* 057c narrow screens: enemy skill tags are shown (they open the detail). Beside two enemies they sit over
+   the lower edge of the portrait so the card keeps its height; compact cards give them their own row. */
+@media (width < 768px) {
+  .combat-enemies { --enemy-portrait: 28vh; }
+  .combat-enemy .combat-effect-tags.enemy-skill-tags { display: flex; gap: 3px; margin-top: 4px; }
+  .combat-enemies:not(.many-enemies) .combat-enemy { position: relative; }
+  .combat-enemies:not(.many-enemies) .enemy-skill-tags { position: absolute; left: 8px; right: 8px; top: calc(8px + var(--enemy-portrait)); margin: 0; transform: translateY(-100%); justify-content: center; }
+  .combat-enemies:not(.many-enemies) .enemy-skill-tags .skill-tag { background: rgba(20, 22, 24, .88); }
+  .log-squeezed { display: none; }
+}
+@media (width < 768px) and (height < 700px) {
+  .combat-enemies { --enemy-portrait: 12vh; }
 }

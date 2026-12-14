@@ -176,7 +176,7 @@ async function run057b() {
     await evaluate(`show(${source})`);
     const rows = await evaluate(`${source}.combat.enemies.map(e => { const c=enemyCard(e.id); const row=c.querySelector('.enemy-skill-tags');
       const tags=row ? [...row.children] : []; const names=tags.filter(t=>t.classList.contains('skill-name')); const more=tags.find(t=>t.classList.contains('skill-more'));
-      return {id:e.id, skills:(e.skills||[]).map(s=>({name:s.name, accuracy:s.accuracy, element:s.element ? elementLabel(s.element) : '', description:displayText(s.description||'')})),
+      return {id:e.id, skills:(e.skills||[]).map(s=>({name:s.name, damage:s.damage, accuracy:s.accuracy, element:s.element ? elementLabel(s.element) : '', description:displayText(s.description||'')})),
         names:names.map(n=>n.textContent), titles:names.map(n=>n.title), more:more ? Number(more.textContent.slice(1)) : 0, others:tags.filter(t=>!t.classList.contains('skill-name') && t!==more).map(t=>t.textContent)}; })`);
     measurements[`B4 ${source}`] = rows;
     for (const row of rows) {
@@ -187,7 +187,8 @@ async function run057b() {
         `${label}: every name tag's title has description, hit chance and element`);
       if (row.skills.length === 1) {
         const s = row.skills[0];
-        check(JSON.stringify(row.others) === JSON.stringify([`命中 ${s.accuracy}%`, s.element].filter(t => t && !t.includes("undefined"))), `${label}: lone skill shows name, hit and element ${JSON.stringify(row.others)}`);
+        const expect = [s.damage ? `威力 ${s.damage}` : "", s.accuracy !== undefined ? `命中 ${s.accuracy}%` : "", s.element].filter(Boolean);
+        check(JSON.stringify(row.others) === JSON.stringify(expect), `${label}: lone skill shows name, power, hit and element ${JSON.stringify(row.others)}`);
       } else check(row.others.length === 0, `${label}: several skills show names only`);
     }
     if (source === "fx.skill_row") await screenshot("b4-skill-tags-1280x800");
@@ -200,6 +201,161 @@ async function run057b() {
     const ok = await evaluate(`(() => { const n=document.querySelector('.combat-charge'); const c=n.closest('.combat-enemy').getBoundingClientRect(); const b=n.getBoundingClientRect();
       return b.left>=c.left-.5 && b.right<=c.right+.5 && n.scrollWidth<=n.clientWidth+1 && noOverflow(); })()`);
     check(ok, `minor ${width}x${height}: long charged move name wraps inside its card`);
+  }
+}
+
+// 057c helpers: real pointer and key input through CDP.
+async function pointerClick(expression) {
+  // Like a player, scroll the target into view first (the enemy area may scroll at 320x640).
+  const p = await evaluate(`(() => { const n=(${expression}); n.scrollIntoView({block:'nearest'}); const r=n.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; })()`);
+  await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", ...p });
+  await cdp("Input.dispatchMouseEvent", { type: "mousePressed", ...p, button: "left", clickCount: 1 });
+  await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", ...p, button: "left", clickCount: 1 });
+  await frame();
+}
+const KEYS = { Tab: 9, Enter: 13, Escape: 27 };
+async function press(key) {
+  const code = KEYS[key];
+  await cdp("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
+  if (key === "Enter") await cdp("Input.dispatchKeyEvent", { type: "char", key, text: "\r" });
+  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
+  await frame();
+}
+
+const PLACEHOLDER = String.fromCharCode(0x3010, 0x4EEE, 0x3011);
+async function run057c() {
+  // Fixtures built in the page from engine snapshots; descriptions and extra skills are in-memory additions.
+  await evaluate(`(() => {
+    const mark = placeholder;
+    const busy = structuredClone(fx.crowd4.busy);
+    const golem = busy.combat.enemies[0];
+    const pool = fx.skill_row.combat.enemies[2].skills;
+    golem.skills = [...golem.skills, ...structuredClone(pool.slice(0, 3))];
+    golem.skills[0].description = mark + '赤熱した拳で殴りつける。';
+    golem.skills[1].description = '結晶から熱線を放つ。';
+    window.fxDetail = busy;
+    const lone = structuredClone(fx.crowd4.busy); lone.combat.enemies[1].skills = [structuredClone(fx.lone_skill)];
+    window.fxLone = lone;
+    const duo = source => { const s = structuredClone(source); s.combat.enemies = s.combat.enemies.slice(0, 2); return s; };
+    window.fxDuoBusy = duo(fx.crowd4.busy);
+    window.fxDuoHeavy = duo(fx.crowd4.heavy);
+    const long = duo(fx.crowd4.plain);
+    long.combat.enemies[0].skills = ['とても長い名前の技能その壱の大断ち撃','超長い名前の技能弐 ― 地獄の業火連撃乱舞','ABCDEFGHIJKLMNOP','四つ目の技','五つ目の技']
+      .map((name, i) => ({id:'long'+i, name, kind:'attack', damage:'1d8', accuracy:90, element:'physical', description:'説明'+i}));
+    window.fxDuoLong = long;
+    window.detailState = () => { const p=document.querySelector('#combatSkillDetail'); const open=p && !p.hidden;
+      const deck=document.querySelector('.combat-command-deck').getBoundingClientRect(); const r=open ? p.getBoundingClientRect() : null;
+      return {open, text: open ? p.innerText : '', items: open ? p.querySelectorAll('.skill-detail-item').length : 0,
+        inView: !!r && r.left>=-.5 && r.top>=-.5 && r.right<=innerWidth+.5 && r.bottom<=innerHeight+.5, clearOfDeck: !!r && !hits(r, deck),
+        expanded: [...document.querySelectorAll('[data-skill-detail][aria-expanded=true]')].length, panels: document.querySelectorAll('.combat-skill-detail:not([hidden])').length,
+        target: state.combatTargetId, selected: document.querySelector('.combat-enemy.selected')?.dataset.combatTarget || '', round: els.combatRound.textContent, busy: state.combatBusy}; };
+  })()`);
+
+  // D1 (C1): skill detail opens from a name tag or "+N", shows the skill's data, closes three ways, never acts.
+  for (const [width, height] of [[1280, 800], [375, 812], [320, 640]]) {
+    await viewport(width, height);
+    await evaluate("show(fxDetail, 'skill')");
+    const golemTag = i => `enemyCard(fxDetail.combat.enemies[0].id).querySelector('[data-skill-detail="${i}"]')`;
+    const before = await evaluate("detailState()");
+    await evaluate("window.actions=0; window.realSubmit=submitCombatAction; submitCombatAction=(...a)=>{window.actions++;}");
+    for (const index of [0, 1]) {
+      await evaluate("closeSkillDetail()");
+      await pointerClick(golemTag(index));
+      const d = await evaluate("detailState()");
+      const skill = await evaluate(`(() => { const s=fxDetail.combat.enemies[0].skills[${index}]; return {name:displayText(s.name), description:displayText(s.description||''),
+        tags:[s.damage ? '威力 '+s.damage : '', s.accuracy!==undefined ? '命中 '+s.accuracy+'%' : '', s.element ? elementLabel(s.element) : ''].filter(Boolean)}; })()`);
+      const label = `D1 ${width}x${height} skill ${index} (${skill.name})`;
+      measurements[label] = d;
+      check(d.open && d.items === 1 && d.expanded === 1, `${label}: detail opens for the tapped tag`);
+      check(d.text.includes(skill.name) && (!skill.description || d.text.includes(skill.description)) && skill.tags.every(t => d.text.includes(t)), `${label}: name, description and power/hit/element match the data ${JSON.stringify(skill)}`);
+      check(!d.text.includes(PLACEHOLDER), `${label}: no placeholder prefix`);
+      check(d.inView && d.clearOfDeck, `${label}: detail inside the viewport and clear of the command deck`);
+      check(d.target === before.target && d.selected === before.selected && d.round === before.round && !d.busy, `${label}: target ${d.target} and round ${d.round} unchanged`);
+      if (index === 0) await screenshot(`d1-skill-${width}x${height}`);
+    }
+    // Opening another tag replaces the first; then the three ways to close.
+    check((await evaluate("detailState()")).panels === 1, `D1 ${width}x${height}: one detail at a time`);
+    await pointerClick(golemTag(1));
+    check(!(await evaluate("detailState()")).open, `D1 ${width}x${height}: tapping the same tag closes it`);
+    await pointerClick(golemTag(0));
+    await pointerClick("els.combatTitle");
+    check(!(await evaluate("detailState()")).open, `D1 ${width}x${height}: tapping elsewhere closes it`);
+    await pointerClick(golemTag(0));
+    await press("Escape");
+    check(!(await evaluate("detailState()")).open, `D1 ${width}x${height}: Escape closes it`);
+    await pointerClick(golemTag("rest"));
+    const more = await evaluate("detailState()");
+    const rest = await evaluate("fxDetail.combat.enemies[0].skills.slice(4).map(s=>displayText(s.name))");
+    measurements[`D1 ${width}x${height} rest`] = more;
+    check(more.open && more.items === rest.length && rest.every(n => more.text.includes(n)), `D1 ${width}x${height}: "+${rest.length}" lists the folded skills`);
+    check(more.inView && more.clearOfDeck, `D1 ${width}x${height}: "+N" detail inside the viewport and clear of the command deck`);
+    await screenshot(`d1-more-${width}x${height}`);
+    await evaluate("closeSkillDetail()");
+    // Keyboard: Tab from the card to the first skill tag, Enter opens.
+    await evaluate("enemyCard(fxDetail.combat.enemies[0].id).focus()");
+    let reached = false;
+    for (let i = 0; i < 12 && !reached; i++) { await press("Tab"); reached = await evaluate("document.activeElement?.dataset?.skillDetail === '0'"); }
+    check(reached, `D1 ${width}x${height}: Tab reaches the first skill tag`);
+    await press("Enter");
+    const keyed = await evaluate("detailState()");
+    check(keyed.open && keyed.items === 1, `D1 ${width}x${height}: Enter on the focused tag opens the detail`);
+    check(await evaluate("window.actions === 0"), `D1 ${width}x${height}: no combat action submitted`);
+    await evaluate("submitCombatAction=window.realSubmit; closeSkillDetail()");
+  }
+  await viewport(1280, 800);
+  await evaluate("show(fxDetail, 'skill')");
+  await evaluate("enemyCard(fxDetail.combat.enemies[0].id).querySelector('[data-skill-detail=\"0\"]').click()");
+  await evaluate("show(fxDetail, 'skill')");
+  check(!(await evaluate("detailState()")).open, "D1: re-render closes the detail");
+
+  // D2 (C2): a lone skill shows name, power, hit and element; nothing truncated in four narrow cards.
+  for (const [width, height] of [[1280, 800], [375, 812], [320, 640]]) {
+    await viewport(width, height);
+    await evaluate("show(fxLone, 'skill')");
+    const lone = await evaluate(`(() => { const e=fxLone.combat.enemies[1]; const c=enemyCard(e.id); const s=e.skills[0]; const row=c.querySelector('.enemy-skill-tags');
+      const tags=[...row.children]; const card=c.getBoundingClientRect();
+      return {texts:tags.map(t=>t.textContent), expected:[displayText(s.name), '威力 '+s.damage, '命中 '+s.accuracy+'%', elementLabel(s.element)],
+        whole:tags.every(t=>t.scrollWidth<=t.clientWidth+1 && t.getBoundingClientRect().right<=card.right+.5 && t.getBoundingClientRect().left>=card.left-.5), overflow:noOverflow()}; })()`);
+    measurements[`D2 ${width}x${height}`] = lone;
+    check(JSON.stringify(lone.texts) === JSON.stringify(lone.expected), `D2 ${width}x${height}: lone skill tags ${JSON.stringify(lone.texts)}`);
+    check(lone.whole && lone.overflow, `D2 ${width}x${height}: tags wrap inside the card, nothing truncated or overflowing`);
+    if (width === 375) await screenshot("d2-lone-skill-375x812");
+  }
+
+  // D3 (C3): two enemies, one charging, statuses everywhere: no arena scroll at 1280x800 on both tabs.
+  await viewport(1280, 800);
+  for (const [name, source, all] of [["e2-chg-st3", "fxDuoBusy", true], ["e2-st10-chg", "fxDuoHeavy", false], ["e2-long", "fxDuoLong", true]]) {
+    for (const tab of ["attack", "skill"]) {
+      await evaluate(`show(${source}, '${tab}')`);
+      await frame();
+      const m = await evaluate("layout()");
+      const p = await evaluate(`(() => { const a=document.querySelector('.combat-arena').getBoundingClientRect(), r=document.querySelector('.player-combatant').getBoundingClientRect();
+        return {inside:r.top>=a.top-.5 && r.bottom<=a.bottom+.5, badges:${visibleBadges("#combatPlayerStatuses")}}; })()`);
+      const label = `D3 1280x800 ${name} ${tab}`;
+      measurements[label] = { ...brief(m), player: p };
+      check(m.arenaScroll.scroll <= m.arenaScroll.client, `${label}: no arena scroll ${JSON.stringify(m.arenaScroll)}`);
+      check(p.inside && m.player.bars.every(Boolean), `${label}: player card whole inside the arena`);
+      if (p.badges.total) check(all ? p.badges.shown.length === p.badges.total && !p.badges.more : p.badges.more !== "" || p.badges.shown.length === p.badges.total, `${label}: player statuses ${all ? "all visible" : "folded as +N"} ${JSON.stringify([p.badges.shown.length, p.badges.total, p.badges.more])}`);
+      check(m.log.whole >= 1, `${label}: ${m.log.whole} whole log entries`);
+      if (tab === "skill") await screenshot(`d3-${name}-1280x800`);
+    }
+  }
+
+  // D4 (C4): a collapsed narrow log is either hidden or at least one whole entry tall.
+  for (const [width, height] of [[375, 812], [320, 640]]) {
+    await viewport(width, height);
+    for (const [name, source] of [...DUO, ...CROWDS, ["2-busy", "fxDuoBusy"]]) {
+      for (const tab of ["attack", "skill"]) {
+        await evaluate(`show(${source}, '${tab}')`);
+        await frame();
+        const log = await evaluate(`(() => { const l=els.combatLog; if (!l.getClientRects().length) return {visible:0, one:0};
+          const cs=getComputedStyle(l); const last=l.lastElementChild; const a=document.querySelector('.combat-arena').getBoundingClientRect(), r=l.getBoundingClientRect();
+          return {visible:Math.max(0, Math.min(r.bottom, a.bottom) - Math.max(r.top, a.top)), one:(last ? last.getBoundingClientRect().height : 0) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)}; })()`);
+        const label = `D4 ${width}x${height} ${name} ${tab}`;
+        measurements[label] = log;
+        check(log.visible === 0 || log.visible + .5 >= log.one, `${label}: collapsed log visible ${log.visible.toFixed(1)}px (0 or >= ${log.one.toFixed(1)})`);
+      }
+    }
   }
 }
 
@@ -491,8 +647,8 @@ try {
   })()`);
 
   if (mode === "baseline") await baselineRun();
-  else if (mode === "057b") await run057b();
-  else { await fullRun(); await run057b(); }
+  else if (mode === "057b") { await run057b(); await run057c(); }
+  else { await fullRun(); await run057b(); await run057c(); }
   if (failures.length) throw new Error(`${failures.length} checks failed`);
   check(errors.length === 0, "no browser exceptions");
   console.log(`${checks.length} browser checks passed`);

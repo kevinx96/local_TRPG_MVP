@@ -147,6 +147,7 @@ CROWD_LOCATIONS = {3: "cave_lava_room", 4: "cave_crystal_corridor"}
 # In-memory only: these fights have no telegraphed move, so the goblin king's charged cleave is lent to one enemy type.
 CROWD_CHARGER = {3: "fire_wisp", 4: "ruby_golem"}
 CROWD_STATUSES = ("poison", "weaken", "haste")
+CROWD_EXTRA_STATUSES = ("burn", "suffocation", "paralysis", "blind", "gospel", "arcane_shield", "magic_focus")
 
 
 def crowd_sessions(count: int) -> dict[str, Any]:
@@ -166,7 +167,12 @@ def crowd_sessions(count: int) -> dict[str, Any]:
     for actor in (session["character"], *session["combat"]["enemies"]):
         for status_id in CROWD_STATUSES:
             assert status_effects.apply(session, actor, status_id, session["character"], rng)
-    return {"plain": plain, "busy": state.public_session(session),
+    busy = state.public_session(session)
+    # 057c extreme: ten statuses on every combatant.
+    for actor in (session["character"], *session["combat"]["enemies"]):
+        for status_id in CROWD_EXTRA_STATUSES:
+            assert status_effects.apply(session, actor, status_id, session["character"], rng)
+    return {"plain": plain, "busy": busy, "heavy": state.public_session(session),
             "variant": f"{CROWD_CHARGER[count]} lent goblin_king's telegraphed skill (in-memory)"}
 
 
@@ -189,7 +195,14 @@ def fixtures() -> dict[str, Any]:
     cooldown = cooldown_session()
     return {"plain": state.public_session(_battle(CHARGE_LOCATION, level=5)), "charge": charge_sequence(), "charge_long": charge_sequence(2), "cooldown": cooldown,
             "many_tags": many_tags(cooldown), "statuses": status_session(), "hazard": hazard_session(),
-            "passive": passive_session(), "crowd3": crowd_sessions(3), "crowd4": crowd_sessions(4), "skill_row": skill_row_session()}
+            "passive": passive_session(), "crowd3": crowd_sessions(3), "crowd4": crowd_sessions(4), "skill_row": skill_row_session(),
+            "lone_skill": lone_skill()}
+
+
+def lone_skill() -> dict[str, Any]:
+    """057c: the tutorial slime's single skill (real data with a description), lent in memory for detail and C2 checks."""
+    pack = state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO)
+    return deepcopy(next(enemy for enemy in pack["enemies"] if enemy["id"] == "tutorial_slime")["skills"][0])
 
 
 class Handler(StaticHandler):
