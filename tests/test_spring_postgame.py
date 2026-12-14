@@ -180,7 +180,8 @@ class SpringPostgameTests(unittest.TestCase):
             from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
             actual = normal_tuning(actual)
             from scripts.scenario.status_content_054 import migrate as status_content
-            actual = normal_tuning(status_content(actual))
+            from scripts.scenario.chain_tail import replay_after_052
+            actual = replay_after_052(normal_tuning(status_content(actual)))
             # Legacy migrations reappend overrides; compare their full content in the source order.
             order = {(e["entity"], e["id"], e["path"]): i
                      for i, e in enumerate(pack["difficulty_overlays"]["normal"])}
@@ -195,7 +196,8 @@ class SpringPostgameTests(unittest.TestCase):
             from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
             actual = normal_tuning(actual)
             from scripts.scenario.status_content_054 import migrate as status_content
-            actual = normal_tuning(status_content(actual))
+            from scripts.scenario.chain_tail import replay_after_052
+            actual = replay_after_052(normal_tuning(status_content(actual)))
             # Legacy migrations reappend overrides; compare their full content in the source order.
             order = {(e["entity"], e["id"], e["path"]): i
                      for i, e in enumerate(pack["difficulty_overlays"]["normal"])}
@@ -254,6 +256,9 @@ class SpringPostgameTests(unittest.TestCase):
         allowed_052 = {move["release_text"] for move in MOVES_052B}
         allowed_052.update(move["warning"] for move in MOVES_052B if "warning" in move)
         allowed_052.add("【仮】{enemy}は凍てつく古傷の痛みに狂乱し、周囲一帯を紅蓮の炎で薙ぎ払った！")
+        from scripts.scenario.combat_text_061 import PROVISIONAL_TEXTS
+        reviewed_061 = {original: final for original, final in PROVISIONAL_TEXTS.values() if final}
+        allowed_052 = {reviewed_061.get(text, text) for text in allowed_052}
         self.assertEqual({text for _, _, text in placeholders_050 if text in allowed_052}, allowed_052)
         placeholders_050 = [row for row in placeholders_050 if row[2] not in allowed_052]
         self.assertEqual(len(placeholders_050), 0)

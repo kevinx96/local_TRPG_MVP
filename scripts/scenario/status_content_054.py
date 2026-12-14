@@ -175,6 +175,7 @@ def _items() -> list[dict[str, Any]]:
             record.update(category="equipment", slot="accessory", combat=deepcopy(specs[identifier]))
         else:
             record.update(category="consumable", combat={**deepcopy(specs[identifier]), "consumable": True})
+        record["icon"] = f"/static/images/icon_{identifier}.png"  # 060 art
         records.append(record)
     return records
 
@@ -232,6 +233,9 @@ def migrate(pack: dict[str, Any]) -> dict[str, Any]:
             skill["status_on_hit"] = True
         else:
             skill["damage_multiplier"] = multiplier
+        old = next((entry for entry in enemy["skills"] if entry["id"] == identifier), None)
+        if old is not None and "description" in old:
+            skill["description"] = old["description"]  # Owned by combat_text_061.
         _upsert(enemy["skills"], skill)
     new_items = _items()
     existing_items = {item["id"]: item for item in result["items"]}

@@ -626,6 +626,9 @@ class ProgressionTests(unittest.TestCase):
             allowed_052 = {move["release_text"] for move in MOVES_052B}
             allowed_052.update(move["warning"] for move in MOVES_052B if "warning" in move)
             allowed_052.add("【仮】{enemy}は凍てつく古傷の痛みに狂乱し、周囲一帯を紅蓮の炎で薙ぎ払った！")
+            from scripts.scenario.combat_text_061 import PROVISIONAL_TEXTS
+            reviewed_061 = {original: final for original, final in PROVISIONAL_TEXTS.values() if final}
+            allowed_052 = {reviewed_061.get(text, text) for text in allowed_052}
             for text in allowed_052:
                 self.assertIn(text, serialized)
                 serialized = serialized.replace(text, "")

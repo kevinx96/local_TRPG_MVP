@@ -126,7 +126,8 @@ def apply(pack: dict[str, Any]) -> None:
         action("oaksdawn_east_pass", "東の峠へ向かう", enabled=False, disabled_reason="峠は崩れた大岩で塞がれていて、今は通れない。", requirements={})]
     upsert(locations["old_battlefield"]["actions"], travel("battlefield_to_oaksdawn", "城塞の街道を北へ向かう", "oaksdawn_square"))
     # The chapel shop is kept by an old priest, so it still makes sense after Liese joins the party.
-    upsert(pack["npcs"], dict(id="oaksdawn_priest", name="礼拝堂の老司祭", description="暁の礼拝堂を守る老司祭。"))
+    upsert(pack["npcs"], dict(id="oaksdawn_priest", name="礼拝堂の老司祭", description="暁の礼拝堂を守る老司祭。",
+                              image="/static/images/npc_oaksdawn_priest.png"))
     shop_lines = {
         "chapel": ("oaksdawn_priest", "holy_water", 12, "死者の弔いに、聖水をお持ちなさい。", "光のご加護がありますように。",
                    "……お代が少し足りないようですな。"),
