@@ -2131,6 +2131,10 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
   .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding-top: 8px; padding-bottom: 8px; }
   .combat-enemy .combat-resource, .combat-enemies.many-enemies .combat-resource { margin-top: 6px; }
   .combat-enemy .enemy-skill-tags { margin-top: 4px; }
+  /* 057d rework: while an enemy charges, its flavour line yields, and a lone skill already shown in the
+     charge warning is not repeated below it. */
+  .combat-enemy:has(.combat-charge) > p { display: none; }
+  .combat-enemy .enemy-skill-tags.repeats-charge { display: none; }
 }
 /* 057d: charge tags flow tag by tag after the timing, so the first ones stay on its line when the set wraps. */
 .combat-charge-tags { display: contents; }

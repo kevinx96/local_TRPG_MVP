@@ -1907,7 +1907,7 @@ function combatEnemyMarkup(enemy, resources, round = state.session?.combat?.roun
       <span class="combat-statuses">${combatStatusMarkup(enemy.statuses || [])}</span>
       ${defeated ? "" : combatChargeMarkup(enemy, round)}
       ${enemy.description ? `<p title="${escapeAttr(displayText(enemy.description))}">${rubyHtml(enemy.description)}</p>` : ""}
-      ${renderEnemySkillTags(enemy.skills || [])}
+      ${renderEnemySkillTags(enemy.skills || [], defeated ? null : enemy.charging)}
     </button>`;
 }
 
@@ -2141,9 +2141,11 @@ function enemySkillList(skills) {
   return (skills || []).filter((skill) => skill && typeof skill === "object" && (skill.name || skill.id));
 }
 
-function renderEnemySkillTags(skills) {
+function renderEnemySkillTags(skills, charging = null) {
   const named = enemySkillList(skills);
   if (!named.length) return "";
+  // The charge warning already names a lone skill with all its tags; compact desktop cards drop this repeat.
+  const repeat = named.length === 1 && charging?.ability?.id && charging.ability.id === named[0].id;
   const trigger = (key, label, className, title) => `<span class="skill-tag ${className}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="combatSkillDetail" data-skill-detail="${key}" title="${escapeAttr(title)}">${escapeHtml(label)}</span>`;
   const nameTag = (skill, index) => trigger(index, displayText(skill.name || skill.id), "skill-name", enemySkillTitle(skill));
   let tags;
@@ -2159,7 +2161,7 @@ function renderEnemySkillTags(skills) {
       tags.push(trigger("rest", `+${rest.length}`, "skill-more", title));
     }
   }
-  return `<div class="combat-effect-tags enemy-skill-tags">${tags.join("")}</div>`;
+  return `<div class="combat-effect-tags enemy-skill-tags${repeat ? " repeats-charge" : ""}">${tags.join("")}</div>`;
 }
 
 // Read-only detail for one enemy skill: name, description, power / hit / element, and charge or cooldown when active.

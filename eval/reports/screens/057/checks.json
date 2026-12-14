@@ -133,7 +133,7 @@
     "A9 desktop charging: enemy portraits equal (96.0, 96.0)",
     "A9 desktop charging: HP bar, status row and charge warning inside their cards [true,true]",
     "A9 desktop charging: enemy portraits >= 96px",
-    "A9 desktop charging: 2 whole log entries visible of 10 (arena bottom 568.859375, deck top 584.859375)",
+    "A9 desktop charging: 3 whole log entries visible of 10 (arena bottom 568.859375, deck top 584.859375)",
     "A9 desktop: goblin_king:1 portrait stable across plain/statuses/charging (96.0, 96.0, 96.0)",
     "A9 desktop: player portrait stable (120.0, 120.0, 120.0)",
     "A9 mobile plain: enemy portraits equal (227.4, 227.4)",
@@ -149,9 +149,9 @@
     "A11 1280x800 statuses: log [437.359375,554.859375] ends above command deck 570.859375",
     "A11 1280x800 statuses: bottom visible log entry is whole",
     "A11 1280x800 statuses: 2 whole log entries",
-    "A11 1280x800 charging: log [473.796875,568.859375] ends above command deck 584.859375",
+    "A11 1280x800 charging: log [410.796875,568.859375] ends above command deck 584.859375",
     "A11 1280x800 charging: bottom visible log entry is whole",
-    "A11 1280x800 charging: 2 whole log entries",
+    "A11 1280x800 charging: 3 whole log entries",
     "A11 1920x1080 plain: log [468.765625,834.859375] ends above command deck 850.859375",
     "A11 1920x1080 plain: bottom visible log entry is whole",
     "A11 1920x1080 statuses: log [500.765625,834.859375] ends above command deck 850.859375",
@@ -249,7 +249,7 @@
     "B2 1280x800 2-charging attack: 2 enemy cards in one row",
     "B2 1280x800 2-charging attack: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-charging attack: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-charging attack: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging attack: 4 whole log entries (need 2)",
     "B2 1280x800 2-charging attack: at least one whole log entry",
     "B2 1280x800 2-charging attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
     "B2 1280x800 2-charging skill: battle area, enemy cards, player card and log clear of the command deck",
@@ -257,7 +257,7 @@
     "B2 1280x800 2-charging skill: 2 enemy cards in one row",
     "B2 1280x800 2-charging skill: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-charging skill: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-charging skill: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging skill: 3 whole log entries (need 2)",
     "B2 1280x800 2-charging skill: at least one whole log entry",
     "B2 1280x800 2-charging skill: battle area has no vertical scroll {\"scroll\":406,\"client\":406,\"overflowY\":\"auto\"}",
     "B2 1280x800 2-charging item: battle area, enemy cards, player card and log clear of the command deck",
@@ -265,7 +265,7 @@
     "B2 1280x800 2-charging item: 2 enemy cards in one row",
     "B2 1280x800 2-charging item: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-charging item: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-charging item: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging item: 4 whole log entries (need 2)",
     "B2 1280x800 2-charging item: at least one whole log entry",
     "B2 1280x800 2-charging item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
     "B2 1280x800 2-charging tactics: battle area, enemy cards, player card and log clear of the command deck",
@@ -273,7 +273,7 @@
     "B2 1280x800 2-charging tactics: 2 enemy cards in one row",
     "B2 1280x800 2-charging tactics: enemy portraits equal and >= 96px (96.0,96.0)",
     "B2 1280x800 2-charging tactics: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 2-charging tactics: 3 whole log entries (need 2)",
+    "B2 1280x800 2-charging tactics: 4 whole log entries (need 2)",
     "B2 1280x800 2-charging tactics: at least one whole log entry",
     "B2 1280x800 2-charging tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
     "B2 1280x800 3-plain attack: battle area, enemy cards, player card and log clear of the command deck",
@@ -313,7 +313,7 @@
     "B2 1280x800 3-busy attack: 3 enemy cards in one row",
     "B2 1280x800 3-busy attack: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
     "B2 1280x800 3-busy attack: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 3-busy attack: 2 whole log entries (need 1)",
+    "B2 1280x800 3-busy attack: 3 whole log entries (need 1)",
     "B2 1280x800 3-busy attack: at least one whole log entry",
     "B2 1280x800 3-busy attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
     "B2 1280x800 3-busy skill: battle area, enemy cards, player card and log clear of the command deck",
@@ -321,15 +321,15 @@
     "B2 1280x800 3-busy skill: 3 enemy cards in one row",
     "B2 1280x800 3-busy skill: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
     "B2 1280x800 3-busy skill: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 3-busy skill: 1 whole log entries (need 1)",
+    "B2 1280x800 3-busy skill: 2 whole log entries (need 1)",
     "B2 1280x800 3-busy skill: at least one whole log entry",
-    "B2 1280x800 3-busy skill: battle area has no vertical scroll {\"scroll\":393,\"client\":392,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-busy skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
     "B2 1280x800 3-busy item: battle area, enemy cards, player card and log clear of the command deck",
     "B2 1280x800 3-busy item: every enemy card and the player card inside the viewport",
     "B2 1280x800 3-busy item: 3 enemy cards in one row",
     "B2 1280x800 3-busy item: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
     "B2 1280x800 3-busy item: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 3-busy item: 2 whole log entries (need 1)",
+    "B2 1280x800 3-busy item: 3 whole log entries (need 1)",
     "B2 1280x800 3-busy item: at least one whole log entry",
     "B2 1280x800 3-busy item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
     "B2 1280x800 3-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
@@ -337,7 +337,7 @@
     "B2 1280x800 3-busy tactics: 3 enemy cards in one row",
     "B2 1280x800 3-busy tactics: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
     "B2 1280x800 3-busy tactics: HP bar, status row and charge warning inside every card",
-    "B2 1280x800 3-busy tactics: 2 whole log entries (need 1)",
+    "B2 1280x800 3-busy tactics: 4 whole log entries (need 1)",
     "B2 1280x800 3-busy tactics: at least one whole log entry",
     "B2 1280x800 3-busy tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
     "B2 1280x800 4-plain attack: battle area, enemy cards, player card and log clear of the command deck",
@@ -870,7 +870,7 @@
     "D3 1280x800 e2-chg-st3 skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
     "D3 1280x800 e2-chg-st3 skill: player card whole inside the arena",
     "D3 1280x800 e2-chg-st3 skill: player statuses all visible [3,3,\"\"]",
-    "D3 1280x800 e2-chg-st3 skill: 1 whole log entries",
+    "D3 1280x800 e2-chg-st3 skill: 2 whole log entries",
     "D3 1280x800 e2-st10-chg attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
     "D3 1280x800 e2-st10-chg attack: player card whole inside the arena",
     "D3 1280x800 e2-st10-chg attack: player statuses folded as +N [5,10,\"+5\"]",
@@ -878,7 +878,7 @@
     "D3 1280x800 e2-st10-chg skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
     "D3 1280x800 e2-st10-chg skill: player card whole inside the arena",
     "D3 1280x800 e2-st10-chg skill: player statuses folded as +N [5,10,\"+5\"]",
-    "D3 1280x800 e2-st10-chg skill: 1 whole log entries",
+    "D3 1280x800 e2-st10-chg skill: 2 whole log entries",
     "D3 1280x800 e2-long attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
     "D3 1280x800 e2-long attack: player card whole inside the arena",
     "D3 1280x800 e2-long attack: 1 whole log entries",
@@ -935,12 +935,46 @@
     "F1 375x812: ratio charge warning shows 威力 最大HPの35% before hit [\"威力 最大HPの35%\",\"命中 98%\",\"物理\"]",
     "F1 375x812: damage charge warning shows 威力 1d12 before hit [\"威力 1d12\",\"命中 75%\",\"物理\"]",
     "F1 1280x800 fxDuoBusy attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxDuoBusy attack: player card whole inside the arena",
+    "F1 1280x800 fxDuoBusy attack: player statuses visible",
+    "F1 1280x800 fxDuoBusy attack: 2 whole log entries",
     "F1 1280x800 fxDuoBusy skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxDuoBusy skill: player card whole inside the arena",
+    "F1 1280x800 fxDuoBusy skill: player statuses visible",
+    "F1 1280x800 fxDuoBusy skill: 2 whole log entries",
     "F1 1280x800 fxDuoHeavy attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxDuoHeavy attack: player card whole inside the arena",
+    "F1 1280x800 fxDuoHeavy attack: player statuses visible",
+    "F1 1280x800 fxDuoHeavy attack: 2 whole log entries",
     "F1 1280x800 fxDuoHeavy skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxDuoHeavy skill: player card whole inside the arena",
+    "F1 1280x800 fxDuoHeavy skill: player statuses visible",
+    "F1 1280x800 fxDuoHeavy skill: 2 whole log entries",
     "F1 1280x800 fxDuoLong attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxDuoLong attack: player card whole inside the arena",
+    "F1 1280x800 fxDuoLong attack: player statuses visible",
+    "F1 1280x800 fxDuoLong attack: 1 whole log entries",
     "F1 1280x800 fxDuoLong skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
-    "F3 1280x800: enemy description title is the full text [true,true]",
+    "F1 1280x800 fxDuoLong skill: player card whole inside the arena",
+    "F1 1280x800 fxDuoLong skill: player statuses visible",
+    "F1 1280x800 fxDuoLong skill: 1 whole log entries",
+    "F1 1280x800 fxDuoFour attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxDuoFour attack: player card whole inside the arena",
+    "F1 1280x800 fxDuoFour attack: player statuses visible",
+    "F1 1280x800 fxDuoFour attack: 2 whole log entries",
+    "F1 1280x800 fxDuoFour skill: no arena scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxDuoFour skill: player card whole inside the arena",
+    "F1 1280x800 fxDuoFour skill: player statuses visible",
+    "F1 1280x800 fxDuoFour skill: 2 whole log entries",
+    "F1 1280x800 fxLoneCharge attack: no arena scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxLoneCharge attack: player card whole inside the arena",
+    "F1 1280x800 fxLoneCharge attack: player statuses visible",
+    "F1 1280x800 fxLoneCharge attack: 3 whole log entries",
+    "F1 1280x800 fxLoneCharge skill: no arena scroll {\"scroll\":406,\"client\":406,\"overflowY\":\"auto\"}",
+    "F1 1280x800 fxLoneCharge skill: player card whole inside the arena",
+    "F1 1280x800 fxLoneCharge skill: player statuses visible",
+    "F1 1280x800 fxLoneCharge skill: 3 whole log entries",
+    "F3 1280x800: enemy description title is the full text [false,true]",
     "no browser exceptions"
   ],
   "measurements": {
@@ -1484,7 +1518,7 @@
         true,
         true
       ],
-      "wholeLogEntries": 2
+      "wholeLogEntries": 3
     },
     "a9-mobile-plain": {
       "heights": [
@@ -1567,13 +1601,13 @@
     },
     "a11-1280x800-charging": {
       "log": [
-        473.796875,
+        410.796875,
         568.859375
       ],
       "deckTop": 584.859375,
       "disjoint": true,
       "lastWhole": true,
-      "whole": 2,
+      "whole": 3,
       "entries": 10
     },
     "a11-1920x1080-plain": {
@@ -2515,12 +2549,12 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
@@ -2529,9 +2563,9 @@
         586
       ],
       "log": [
-        474,
+        411,
         586,
-        2
+        4
       ],
       "deckTop": 602,
       "actionRows": 1,
@@ -2545,12 +2579,12 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
@@ -2559,9 +2593,9 @@
         569
       ],
       "log": [
-        474,
+        411,
         569,
-        2
+        3
       ],
       "deckTop": 585,
       "actionRows": 1,
@@ -2575,12 +2609,12 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
@@ -2589,9 +2623,9 @@
         576
       ],
       "log": [
-        474,
+        411,
         576,
-        2
+        4
       ],
       "deckTop": 592,
       "actionRows": 1,
@@ -2605,12 +2639,12 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
@@ -2619,9 +2653,9 @@
         607
       ],
       "log": [
-        474,
+        411,
         607,
-        3
+        4
       ],
       "deckTop": 623,
       "actionRows": 1,
@@ -2775,17 +2809,17 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
@@ -2794,9 +2828,9 @@
         586
       ],
       "log": [
-        483,
+        441,
         586,
-        2
+        3
       ],
       "deckTop": 602,
       "actionRows": 1,
@@ -2810,17 +2844,17 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
@@ -2829,14 +2863,14 @@
         555
       ],
       "log": [
-        483,
+        441,
         555,
-        1
+        2
       ],
       "deckTop": 571,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 393,
+        "scroll": 392,
         "client": 392,
         "overflowY": "auto"
       }
@@ -2845,17 +2879,17 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
@@ -2864,9 +2898,9 @@
         576
       ],
       "log": [
-        483,
+        441,
         576,
-        2
+        3
       ],
       "deckTop": 592,
       "actionRows": 1,
@@ -2880,17 +2914,17 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
@@ -2899,9 +2933,9 @@
         607
       ],
       "log": [
-        483,
+        441,
         607,
-        2
+        4
       ],
       "deckTop": 623,
       "actionRows": 1,
@@ -4435,12 +4469,12 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
@@ -4449,9 +4483,9 @@
         554
       ],
       "log": [
-        474,
+        411,
         554,
-        1
+        3
       ],
       "deckTop": 570,
       "actionRows": 1,
@@ -4465,28 +4499,28 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
       "player": [
         162,
-        546
+        537
       ],
       "log": [
-        474,
-        546,
-        1
+        411,
+        537,
+        3
       ],
       "deckTop": 553,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 383,
+        "scroll": 374,
         "client": 374,
         "overflowY": "auto"
       }
@@ -4495,28 +4529,28 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
       "player": [
         162,
-        546
+        544
       ],
       "log": [
-        474,
-        546,
-        1
+        411,
+        544,
+        3
       ],
       "deckTop": 560,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 383,
+        "scroll": 381,
         "client": 381,
         "overflowY": "auto"
       }
@@ -4525,12 +4559,12 @@
       "enemies": [
         [
           162,
-          464,
+          401,
           96
         ],
         [
           162,
-          464,
+          401,
           96
         ]
       ],
@@ -4539,9 +4573,9 @@
         564
       ],
       "log": [
-        474,
+        411,
         564,
-        2
+        3
       ],
       "deckTop": 580,
       "actionRows": 1,
@@ -4695,33 +4729,33 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
       "player": [
         162,
-        555
+        554
       ],
       "log": [
-        483,
-        555,
-        1
+        441,
+        554,
+        2
       ],
       "deckTop": 570,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 393,
+        "scroll": 391,
         "client": 391,
         "overflowY": "auto"
       }
@@ -4730,33 +4764,33 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
       "player": [
         162,
-        555
+        523
       ],
       "log": [
-        483,
-        555,
-        0
+        441,
+        523,
+        1
       ],
       "deckTop": 539,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 393,
+        "scroll": 360,
         "client": 360,
         "overflowY": "auto"
       }
@@ -4765,33 +4799,33 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
       "player": [
         162,
-        555
+        544
       ],
       "log": [
-        483,
-        555,
-        1
+        441,
+        544,
+        2
       ],
       "deckTop": 560,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 393,
+        "scroll": 381,
         "client": 381,
         "overflowY": "auto"
       }
@@ -4800,17 +4834,17 @@
       "enemies": [
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ],
         [
           162,
-          473,
+          431,
           96
         ]
       ],
@@ -4819,9 +4853,9 @@
         564
       ],
       "log": [
-        483,
+        441,
         564,
-        1
+        2
       ],
       "deckTop": 580,
       "actionRows": 1,
@@ -6471,12 +6505,12 @@
       "enemies": [
         [
           162,
-          473,
+          452,
           96
         ],
         [
           162,
-          473,
+          452,
           96
         ]
       ],
@@ -6494,7 +6528,7 @@
         }
       },
       "log": [
-        483,
+        462,
         586,
         2
       ],
@@ -6510,12 +6544,12 @@
       "enemies": [
         [
           162,
-          473,
+          452,
           96
         ],
         [
           162,
-          473,
+          452,
           96
         ]
       ],
@@ -6533,9 +6567,9 @@
         }
       },
       "log": [
-        483,
+        462,
         555,
-        1
+        2
       ],
       "deckTop": 571,
       "actionRows": 1,
@@ -6549,12 +6583,12 @@
       "enemies": [
         [
           162,
-          473,
+          452,
           96
         ],
         [
           162,
-          473,
+          452,
           96
         ]
       ],
@@ -6574,7 +6608,7 @@
         }
       },
       "log": [
-        483,
+        462,
         586,
         2
       ],
@@ -6590,12 +6624,12 @@
       "enemies": [
         [
           162,
-          473,
+          452,
           96
         ],
         [
           162,
-          473,
+          452,
           96
         ]
       ],
@@ -6615,9 +6649,9 @@
         }
       },
       "log": [
-        483,
+        462,
         555,
-        1
+        2
       ],
       "deckTop": 571,
       "actionRows": 1,
@@ -6890,11 +6924,177 @@
         "物理"
       ]
     },
+    "F1 1280x800 fxDuoBusy attack": {
+      "scroll": 0,
+      "log": 2,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      }
+    },
+    "F1 1280x800 fxDuoBusy skill": {
+      "scroll": 0,
+      "log": 2,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      }
+    },
+    "F1 1280x800 fxDuoHeavy attack": {
+      "scroll": 0,
+      "log": 2,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "火 火傷 残2",
+            "窒 窒息 残2",
+            "弱 弱体 残2",
+            "麻 麻痺 残2"
+          ],
+          "more": "+5",
+          "total": 10,
+          "lines": 3
+        }
+      }
+    },
+    "F1 1280x800 fxDuoHeavy skill": {
+      "scroll": 0,
+      "log": 2,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "火 火傷 残2",
+            "窒 窒息 残2",
+            "弱 弱体 残2",
+            "麻 麻痺 残2"
+          ],
+          "more": "+5",
+          "total": 10,
+          "lines": 3
+        }
+      }
+    },
+    "F1 1280x800 fxDuoLong attack": {
+      "scroll": 0,
+      "log": 1,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [],
+          "more": "",
+          "total": 0,
+          "lines": 0
+        }
+      }
+    },
+    "F1 1280x800 fxDuoLong skill": {
+      "scroll": 0,
+      "log": 1,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [],
+          "more": "",
+          "total": 0,
+          "lines": 0
+        }
+      }
+    },
+    "F1 1280x800 fxDuoFour attack": {
+      "scroll": 0,
+      "log": 2,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      }
+    },
+    "F1 1280x800 fxDuoFour skill": {
+      "scroll": 0,
+      "log": 2,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      }
+    },
+    "F1 1280x800 fxLoneCharge attack": {
+      "scroll": 0,
+      "log": 3,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      }
+    },
+    "F1 1280x800 fxLoneCharge skill": {
+      "scroll": 0,
+      "log": 3,
+      "player": {
+        "inside": true,
+        "badges": {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      }
+    },
     "F3 1280x800": [
       {
         "title": "赤い水晶が寄り集まってできた巨人。動きは鈍いが一撃が重い。",
         "full": "赤い水晶が寄り集まってできた巨人。動きは鈍いが一撃が重い。",
-        "clipped": true
+        "clipped": false
       },
       {
         "title": "青い水晶の翅を持つ蝶。鱗粉が冷気を帯びている。",

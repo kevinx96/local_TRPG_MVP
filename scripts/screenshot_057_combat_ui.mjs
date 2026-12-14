@@ -416,14 +416,31 @@ async function run057d() {
       if (width === 1280 && name === "ratio") await screenshot("f1-ratio-charge-1280x800");
     }
   }
-  // C3 cases still fit at 1280x800 now that charge warnings carry power.
+  // C3 cases still fit at 1280x800 now that charge warnings carry power; 057d rework adds a lone ratio skill
+  // charging with three statuses on everyone (goblin king, engine-recorded charge) and a four-skill charger.
+  await evaluate(`(() => {
+    const lone = structuredClone(fx.charge.steps[0].session); const st = fx.statuses.session;
+    lone.combat.enemies.forEach(e => { e.statuses = structuredClone(st.combat.enemies[0].statuses); });
+    lone.combat.player_statuses = structuredClone(st.combat.player_statuses);
+    window.fxLoneCharge = lone;
+    const four = structuredClone(fxDuoBusy); four.combat.enemies[0].skills.push(structuredClone(fx.skill_row.combat.enemies[2].skills[0]));
+    window.fxDuoFour = four;
+  })()`);
   await viewport(1280, 800);
-  for (const source of ["fxDuoBusy", "fxDuoHeavy", "fxDuoLong"]) {
+  for (const source of ["fxDuoBusy", "fxDuoHeavy", "fxDuoLong", "fxDuoFour", "fxLoneCharge"]) {
     for (const tab of ["attack", "skill"]) {
       await evaluate(`show(${source}, '${tab}')`);
       await frame();
       const m = await evaluate("layout()");
-      check(m.arenaScroll.scroll <= m.arenaScroll.client, `F1 1280x800 ${source} ${tab}: no arena scroll ${JSON.stringify(m.arenaScroll)}`);
+      const p = await evaluate(`(() => { const a=document.querySelector('.combat-arena').getBoundingClientRect(), r=document.querySelector('.player-combatant').getBoundingClientRect();
+        return {inside:r.top>=a.top-.5 && r.bottom<=a.bottom+.5, badges:${visibleBadges("#combatPlayerStatuses")}}; })()`);
+      const label = `F1 1280x800 ${source} ${tab}`;
+      measurements[label] = { scroll: m.arenaScroll.scroll - m.arenaScroll.client, log: m.log.whole, player: p };
+      check(m.arenaScroll.scroll <= m.arenaScroll.client, `${label}: no arena scroll ${JSON.stringify(m.arenaScroll)}`);
+      check(p.inside && m.player.bars.every(Boolean), `${label}: player card whole inside the arena`);
+      check(p.badges.shown.length > 0 || p.badges.total === 0, `${label}: player statuses visible`);
+      check(m.log.whole >= 1, `${label}: ${m.log.whole} whole log entries`);
+      if (source === "fxLoneCharge" && tab === "skill") await screenshot("f1-lone-charge-statuses-1280x800");
     }
   }
   // F3 (E3): the one-line enemy description carries its full text as title.
