@@ -67,7 +67,7 @@
 
 ### A. 招式说明
 
-下面 22 条用这里的写法，其余 37 条照文稿 A 表的"日语说明"一栏。
+下面 21 条用这里的写法，其余 38 条照文稿 A 表的"日语说明"一栏。（原先这里写的是 22 和 37，是我数错了，以表为准。）
 
 | # | 招式 id | 定稿 |
 |---|---|---|
@@ -122,3 +122,10 @@
 - ゴブリン王的普通攻击叫「王の戦斧」，立绘和预告文是大剑。改名会动 baby 的 golden。
 - 剧本里现有 5 处「火属性」和界面的「炎属性」不统一。
 - `tutorial_slime` 现有说明里带数字。
+
+### 录入后的补记（2026-12-14 14:40）
+
+- 覆盖层里有 4 条暂定稿被改，覆盖层指纹因此变化，`overlay_revision.json` 的 `content_revision` 升为 `2026-12-14-combat-text-061`。接受：只有文本变化，baby 数值快照和 golden 没动。
+- `normal_tuning_052.py`、`status_content_054.py` 加了"重跑时保留已审定文本"的逻辑，否则单独重跑会撤回 061。接受。
+- 有 7 个招式只在 normal 覆盖层带百分比伤害，说明里没有写「最大HPに応じた」：`frozen_breath`、`dive`、`ice_blade_combo`、`ice_hammer`、`lava_breath`、`ruby_fist`（两档共用的写法，按上面的裁定），以及 `ignis` 的 `fire_breath`（061 之前就有，没动）。要写清楚就得让 `description` 能按难度覆盖，这要改 `host/difficulty.py`，等论文冻结解除后再做。
+- 剧本之外还有两处「槍を構え」的旧文本没动：`scripts/scenario/playtest_fixes.py`（不在迁移链里）和 `eval/balance/scenario_053.json`（旧拷贝）。
