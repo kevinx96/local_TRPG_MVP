@@ -117,19 +117,43 @@ def counts(items: Sequence[Item]) -> Dict[str, int]:
     return result
 
 
-def cell_size(group_items: Sequence[Item], line_h: int) -> Tuple[int, int]:
-    frames = [FRAMES[i.group] for i in group_items] or [FRAMES["others"]]
-    fw = max(f[0] for f in frames)
-    fh = max(f[1] for f in frames)
-    return fw + 12, fh + 12 + 2 * line_h + 6
+def cell_size(group: str, line_h: int) -> Tuple[int, int]:
+    """Cell for a group: frame, two name lines, one status line."""
+    fw, fh = FRAMES[group]
+    return fw + 12, fh + 12 + 3 * line_h + 6
 
 
-def layout(count: int, cell_w: int, cell_h: int) -> Tuple[int, int, int]:
-    """Return (columns, rows per page, pages) for ``count`` cells."""
-    cols = max(1, (SHEET_WIDTH - 2 * MARGIN + GAP) // (cell_w + GAP))
-    rows = max(1, (SHEET_MAX_HEIGHT - HEADER_H - MARGIN) // (cell_h + GAP))
-    per_page = cols * rows
-    return cols, rows, max(1, -(-count // per_page)) if count else 0
+def split_groups(items: Sequence[Item]) -> List[Tuple[str, List[Item]]]:
+    return [(g, [i for i in items if i.group == g]) for g in GROUPS if any(i.group == g for i in items)]
+
+
+Row = Tuple[str, str, List[Item], int]  # (kind "head"/"cells", group, items, height)
+
+
+def plan_pages(sections: Sequence[Tuple[str, List[Item]]], line_h: int, titled: bool) -> List[List[Row]]:
+    """Pack section rows into pages no taller than SHEET_MAX_HEIGHT."""
+    budget = SHEET_MAX_HEIGHT - HEADER_H - MARGIN
+    pages: List[List[Row]] = [[]]
+    used = 0
+    for group, items in sections:
+        cw, ch = cell_size(group, line_h)
+        cols = max(1, (SHEET_WIDTH - 2 * MARGIN + GAP) // (cw + GAP))
+        head_h = line_h + 10 if titled else 0
+        head_pending = titled
+        for start in range(0, len(items), cols):
+            need = ch + GAP + (head_h if head_pending else 0)
+            if used + need > budget and pages[-1]:
+                pages.append([])
+                used = 0
+                need = ch + GAP + (head_h if titled else 0)
+                head_pending = titled
+            if head_pending:
+                pages[-1].append(("head", group, items, head_h))
+                used += head_h
+                head_pending = False
+            pages[-1].append(("cells", group, items[start:start + cols], ch + GAP))
+            used += ch + GAP
+    return [p for p in pages if p]
 
 
 def load_font(size: int = FONT_SIZE) -> Tuple[ImageFont.ImageFont, bool]:
@@ -150,6 +174,33 @@ def fit_text(draw: ImageDraw.ImageDraw, text: str, font, width: int) -> str:
     while text and draw.textlength(text + "…", font=font) > width:
         text = text[:-1]
     return text + "…"
+
+
+def wrap_name(draw: ImageDraw.ImageDraw, name: str, font, width: int) -> List[str]:
+    """Up to two lines; break after an underscore, else keep head and tail around an ellipsis."""
+    def fits(t: str) -> bool:
+        return draw.textlength(t, font=font) <= width
+
+    if fits(name):
+        return [name]
+    cut = 0
+    for i, ch in enumerate(name):
+        if ch == "_" and fits(name[:i + 1]):
+            cut = i + 1
+    if cut == 0:
+        cut = max(1, max(i for i in range(1, len(name)) if fits(name[:i])))
+    first, rest = name[:cut], name[cut:]
+    if fits(rest):
+        return [first, rest]
+    head = rest[:3]
+    tail = ""
+    for k in range(1, len(rest) - len(head) + 1):
+        if not fits(head + "…" + rest[-k:]):
+            break
+        tail = rest[-k:]
+    head_part = head
+    return [first, head_part + "…" + tail]
+
 
 
 def draw_cell(sheet: Image.Image, draw: ImageDraw.ImageDraw, item: Item, root: Path,
@@ -175,41 +226,44 @@ def draw_cell(sheet: Image.Image, draw: ImageDraw.ImageDraw, item: Item, root: P
         draw.text((ox + 4, oy), NEW_TASK_BADGE, font=font, fill=(20, 20, 20))
     text_w = cw - 10
     ty = y + 6 + fh + 4
-    draw.text((x + 5, ty), fit_text(draw, item.name, font, text_w), font=font, fill=(255, 255, 255))
-    draw.text((x + 5, ty + line_h), fit_text(draw, label_of(item, not cjk_ok), font, text_w),
+    lines = wrap_name(draw, item.name, font, text_w)
+    for n, line in enumerate(lines):
+        draw.text((x + 5, ty + n * line_h), line, font=font, fill=(255, 255, 255))
+    draw.text((x + 5, ty + 2 * line_h), fit_text(draw, label_of(item, not cjk_ok), font, text_w),
               font=font, fill=color if item.status != NONE else (235, 235, 235))
 
 
-def render_group(group: str, items: Sequence[Item], root: Path, out: Path, stamp: str,
-                 font, cjk_ok: bool) -> List[Path]:
+def render_sheets(name: str, items: Sequence[Item], root: Path, out: Path, stamp: str,
+                  font, cjk_ok: bool, titled: bool = False) -> List[Path]:
     ascent, descent = font.getmetrics() if hasattr(font, "getmetrics") else (FONT_SIZE, 3)
     line_h = ascent + descent + 2
-    cw, ch = cell_size(items, line_h)
-    cols, rows, pages = layout(len(items), cw, ch)
+    pages = plan_pages(split_groups(items), line_h, titled)
     c = counts(items)
+    title_font = ImageFont.truetype(font.path, 18) if cjk_ok else font
     written: List[Path] = []
-    per_page = cols * rows
-    for page in range(pages):
-        chunk = items[page * per_page:(page + 1) * per_page]
-        used_rows = -(-len(chunk) // cols)
-        height = HEADER_H + used_rows * (ch + GAP) + MARGIN
+    for page, rows in enumerate(pages):
+        height = HEADER_H + sum(r[3] for r in rows) + MARGIN
         sheet = Image.new("RGB", (SHEET_WIDTH, height), SHEET_BG)
         draw = ImageDraw.Draw(sheet)
         if cjk_ok:
-            title = (f"{group} · 第{page + 1}/{pages}页 · 共{c['total']} · 已验收{c[APPROVED]} / "
+            title = (f"{name} · 第{page + 1}/{len(pages)}页 · 共{c['total']} · 已验收{c[APPROVED]} / "
                      f"待验收{c[PENDING]} / 无记录{c[NONE]} · {stamp}")
         else:
-            title = (f"{group} p{page + 1}/{pages} total {c['total']} OK {c[APPROVED]} / "
+            title = (f"{name} p{page + 1}/{len(pages)} total {c['total']} OK {c[APPROVED]} / "
                      f"PENDING {c[PENDING]} / NO RECORD {c[NONE]} {stamp}")
-        title_font = font
-        if cjk_ok:
-            title_font = ImageFont.truetype(font.path, 18)
         draw.text((MARGIN, 12), title, font=title_font, fill=(255, 255, 255))
-        for n, item in enumerate(chunk):
-            r, col = divmod(n, cols)
-            draw_cell(sheet, draw, item, root, MARGIN + col * (cw + GAP),
-                      HEADER_H + r * (ch + GAP), cw, ch, font, cjk_ok, line_h)
-        path = out / f"{group}-{page + 1}.jpg"
+        y = HEADER_H
+        for kind, group, row_items, row_h in rows:
+            if kind == "head":
+                text = (f"{group}（{len(row_items)}）" if cjk_ok else f"{group} ({len(row_items)})")
+                draw.text((MARGIN, y + 2), text, font=font, fill=(255, 210, 120))
+            else:
+                cw, ch = cell_size(group, line_h)
+                for n, item in enumerate(row_items):
+                    draw_cell(sheet, draw, item, root, MARGIN + n * (cw + GAP), y, cw, ch,
+                              font, cjk_ok, line_h)
+            y += row_h
+        path = out / f"{name}-{page + 1}.jpg"
         save_jpeg(sheet, path)
         written.append(path)
     return written
@@ -292,10 +346,10 @@ def build(root: Path, out: Path, files: Sequence[str], untracked: Sequence[str],
     by_group = {g: v for g, v in by_group.items() if v}
     written: List[Path] = []
     for group, group_items in by_group.items():
-        written += render_group(group, group_items, root, out, stamp, font, cjk_ok)
+        written += render_sheets(group, group_items, root, out, stamp, font, cjk_ok)
     pending = sort_pending([i for i in items if i.status == PENDING])
     if pending:
-        written += render_group("pending", pending, root, out, stamp, font, cjk_ok)
+        written += render_sheets("pending", pending, root, out, stamp, font, cjk_ok, titled=True)
     index = write_index(out, items, by_group, anomalies, stamp, cjk_ok)
     return {
         "total": len(items),

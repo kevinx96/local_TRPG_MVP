@@ -52,12 +52,35 @@ class OverviewTests(unittest.TestCase):
         order = [i.name for i in ov.sort_pending([mk("b", None), mk("z", "020"), mk("a", "060"), mk("c", "060")])]
         self.assertEqual(order, ["a", "c", "z", "b"])
 
-    def test_layout_pages(self):
-        cols, rows, pages = ov.layout(1, 136, 170)
-        self.assertEqual(pages, 1)
-        _, rows, pages = ov.layout(cols * rows + 1, 136, 170)
-        self.assertEqual(pages, 2)
-        self.assertEqual(ov.layout(0, 136, 170)[2], 0)
+    def test_pending_sections_and_pages(self):
+        font, _ = ov.load_font()
+        line_h = 16
+        mk = lambda n, g: ov.Item(f"{n}.png", n, g, ov.PENDING)
+        items = [mk("icon_x", "icons"), mk("bg_x", "backgrounds"), mk("enemy_x", "enemies")]
+        pages = ov.plan_pages(ov.split_groups(items), line_h, True)
+        self.assertEqual(len(pages), 1)
+        heads = [r[1] for r in pages[0] if r[0] == "head"]
+        self.assertEqual(heads, ["icons", "backgrounds", "enemies"])
+        self.assertEqual(ov.cell_size("icons", line_h)[0], 112 + 12)
+        self.assertEqual(ov.cell_size("backgrounds", line_h)[0], 320 + 12)
+        self.assertEqual(ov.cell_size("enemies", line_h)[0], 220 + 12)
+        many = [mk(f"icon_{n}", "icons") for n in range(2000)]
+        pages = ov.plan_pages(ov.split_groups(many), line_h, True)
+        self.assertGreater(len(pages), 1)
+        for rows in pages:
+            self.assertLessEqual(ov.HEADER_H + sum(r[3] for r in rows) + ov.MARGIN, ov.SHEET_MAX_HEIGHT)
+        self.assertEqual(ov.plan_pages([], line_h, False), [])
+
+    def test_long_names_stay_distinct(self):
+        from PIL import ImageDraw
+        font, _ = ov.load_font()
+        draw = ImageDraw.Draw(Image.new("RGB", (4, 4)))
+        names = ["icon_cursed_holy_staff", "icon_cursed_holy_sword"] + \
+                [f"icon_prism_weapon_{k}" for k in ("cleric", "hero", "mage", "thief")]
+        labels = [tuple(ov.wrap_name(draw, n, font, 114)) for n in names]
+        self.assertEqual(len(set(labels)), len(names))
+        for lines in labels:
+            self.assertLessEqual(len(lines), 2)
 
     def test_build_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
