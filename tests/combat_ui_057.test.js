@@ -17,7 +17,8 @@ function extract(name) {
   throw new Error(`unbalanced function ${name}`);
 }
 const names = ["PLACEHOLDER_MARK", "displayText", "chargeTurnsLeft", "chargeTimingText", "statusCategory", "limitTags",
-  "powerTag", "abilityTagTexts", "enemySkillTitle", "ENEMY_SKILL_LIMIT", "enemySkillList", "renderEnemySkillTags"];
+  "powerTag", "abilityTagTexts", "enemySkillTitle", "ENEMY_SKILL_LIMIT", "enemySkillList", "renderEnemySkillTags",
+  "sortStatuses", "combatStatusMarkup", "markStatusMore", "STATUS_CATEGORY_LABELS", "statusDetailMarkup"];
 const context = {
   state: { statusDefs: { poison: { id: "poison", kind: "dot", tags: ["poison", "debuff"] }, haste: { id: "haste", kind: "modifier", tags: ["buff"] } } },
   escapeHtml: (text) => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
@@ -75,4 +76,37 @@ assert.equal(api.powerTag({ damage: "1d6", damage_max_hp_ratio: 0.3 }), "威力 
 assert.equal(api.powerTag({ damage_max_hp_ratio: 0 }), "");
 assert.deepEqual([...api.abilityTagTexts([{ damage_max_hp_ratio: 0.35, accuracy: 100, element: "physical" }])], ["威力 最大HPの35%", "命中 100%", "物理"]);
 assert.deepEqual(tagsOf(api.renderEnemySkillTags([{ id: "h", name: "遠吠え", damage: "0", accuracy: 75, element: "physical" }])).map((t) => t.text), ["遠吠え", "命中 75%", "物理"]);
+// 057e: status badges and "+N" open the status detail panel; the panel shows category, rounds, stacks and description.
+const badges = [...api.combatStatusMarkup([
+  { id: "poison", name: "毒", icon: "✹", stacks: 2, remaining_rounds: 3, description: "毎ラウンドダメージ。" },
+  { id: "haste", name: "神速", icon: "神", remaining_rounds: 1 },
+]).matchAll(/<span class="combat-status[^"]*"([^>]*)>/g)].map((match) => match[1]);
+assert.equal(badges.length, 2);
+for (const [index, attrs] of badges.entries()) {
+  for (const attr of ['role="button"', 'tabindex="0"', 'aria-haspopup="dialog"', 'aria-expanded="false"', 'aria-controls="combatSkillDetail"', `data-status-detail="${index}"`]) {
+    assert(attrs.includes(attr), `status badge ${index} has ${attr}`);
+  }
+}
+assert(badges[0].includes('title="毎ラウンドダメージ。"'), "the badge keeps its title");
+const chip = { attrs: {}, setAttribute(name, value) { this.attrs[name] = value; } };
+api.markStatusMore(chip, 2);
+assert.equal(chip.textContent, "+2");
+assert.deepEqual(chip.attrs, { role: "button", tabindex: "0", "aria-haspopup": "dialog", "aria-expanded": "false",
+  "aria-controls": "combatSkillDetail", "aria-label": "ほか2件の状態", "data-status-detail": "more" });
+const detailOf = (html) => ({
+  title: html.match(/<h4>([^<]*)<\/h4>/)[1],
+  tags: [...html.matchAll(/<i>([^<]*)<\/i>/g)].map((match) => match[1]),
+  text: html.match(/<p>([^<]*)<\/p>/)[1],
+});
+assert.deepEqual(detailOf(api.statusDetailMarkup({ id: "poison", name: "毒", icon: "✹", stacks: 2, remaining_rounds: 3, description: `${mark}層の数だけ毎ラウンドダメージを受ける。` })),
+  { title: "毒", tags: ["継続ダメージ", "残り3ターン", "2層"], text: "層の数だけ毎ラウンドダメージを受ける。" });
+assert.deepEqual(detailOf(api.statusDetailMarkup({ id: "guarded", name: "守り", icon: "盾", tags: ["buff"], description: "被ダメージ半減。" })),
+  { title: "守り", tags: ["強化効果"], text: "被ダメージ半減。" }, "no remaining rounds: no rounds tag");
+assert.deepEqual(detailOf(api.statusDetailMarkup({ id: "mystery", name: "謎", remaining_rounds: 0 })),
+  { title: "謎", tags: ["残り0ターン"], text: "説明はありません。" }, "no category and no description");
+const folded = [{ id: "poison", name: "毒" }, { id: "haste", name: "神速" }, { id: "weak", name: "弱体", tags: ["debuff"] }];
+const list = folded.map(api.statusDetailMarkup).join("");
+assert.deepEqual([...list.matchAll(/<h4>([^<]*)<\/h4>/g)].map((match) => match[1]), ["毒", "神速", "弱体"], "a +N list keeps the original order, one section each");
+assert.equal((list.match(/<section /g) || []).length, 3);
+assert.deepEqual(detailOf(list.split("</section>")[2]).tags, ["弱体効果"], "a status named 弱体 gets the 弱体効果 category tag");
 console.log(`combat ui 057: ${steps.length} engine charge steps and helper cases passed`);

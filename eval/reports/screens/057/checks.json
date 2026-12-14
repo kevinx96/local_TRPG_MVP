@@ -893,7 +893,7 @@
     "D4 375x812 2-charging skill: collapsed log visible 45.5px (0 or >= 34.7)",
     "D4 375x812 3-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
     "D4 375x812 3-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
-    "D4 375x812 3-busy attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 375x812 3-busy attack: collapsed log visible 40.9px (0 or >= 34.7)",
     "D4 375x812 3-busy skill: collapsed log visible 0.0px (0 or >= 0.0)",
     "D4 375x812 4-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
     "D4 375x812 4-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
@@ -975,6 +975,186 @@
     "F1 1280x800 fxLoneCharge skill: player statuses visible",
     "F1 1280x800 fxLoneCharge skill: 3 whole log entries",
     "F3 1280x800: enemy description title is the full text [false,true]",
+    "H1/H2/H3: every charge combination passes on 6 required viewports (0 failing)",
+    "H3 375x812 n1 golem: layout returns to the pre-charge state",
+    "H3 375x812 n2 moth: layout returns to the pre-charge state",
+    "H3 375x812 n2 goblin: layout returns to the pre-charge state",
+    "H3 375x812 n4 golem: layout returns to the pre-charge state",
+    "H3 390x844 n1 golem: layout returns to the pre-charge state",
+    "H3 390x844 n2 moth: layout returns to the pre-charge state",
+    "H3 390x844 n2 goblin: layout returns to the pre-charge state",
+    "H3 390x844 n4 golem: layout returns to the pre-charge state",
+    "H3 375x635 n1 golem: layout returns to the pre-charge state",
+    "H3 375x635 n2 moth: layout returns to the pre-charge state",
+    "H3 375x635 n2 goblin: layout returns to the pre-charge state",
+    "H3 375x635 n4 golem: layout returns to the pre-charge state",
+    "H3 390x664 n1 golem: layout returns to the pre-charge state",
+    "H3 390x664 n2 moth: layout returns to the pre-charge state",
+    "H3 390x664 n2 goblin: layout returns to the pre-charge state",
+    "H3 390x664 n4 golem: layout returns to the pre-charge state",
+    "H3 360x640 n1 golem: layout returns to the pre-charge state",
+    "H3 360x640 n2 moth: layout returns to the pre-charge state",
+    "H3 360x640 n2 goblin: layout returns to the pre-charge state",
+    "H3 360x640 n4 golem: layout returns to the pre-charge state",
+    "H3 320x640 n1 golem: layout returns to the pre-charge state",
+    "H3 320x640 n2 moth: layout returns to the pre-charge state",
+    "H3 320x640 n2 goblin: layout returns to the pre-charge state",
+    "H3 320x640 n4 golem: layout returns to the pre-charge state",
+    "H3 320x568 n1 golem: layout returns to the pre-charge state",
+    "H3 320x568 n2 moth: layout returns to the pre-charge state",
+    "H3 320x568 n2 goblin: layout returns to the pre-charge state",
+    "H3 320x568 n4 golem: layout returns to the pre-charge state",
+    "H4: 48 desktop states identical to the baseline (0 differ)",
+    "H5 375x812: the enemy status row folds into \"+N\"",
+    "H5 375x812 player: tapping opens the detail",
+    "H5 375x812 player: name, category, rounds, stacks and description match the data (1 sections)",
+    "H5 375x812 player: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 375x812 player: the detail leaves its trigger uncovered",
+    "H5 375x812 player: no request, no action, target unchanged",
+    "H5 375x812 player: tapping again closes it",
+    "H5 375x812 player: tapping elsewhere closes it",
+    "H5 375x812 player: Escape closes it and focus returns",
+    "H5 375x812 enemy: tapping opens the detail",
+    "H5 375x812 enemy: name, category, rounds, stacks and description match the data (1 sections)",
+    "H5 375x812 enemy: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 375x812 enemy: the detail leaves its trigger uncovered",
+    "H5 375x812 enemy: no request, no action, target unchanged",
+    "H5 375x812 enemy: tapping again closes it",
+    "H5 375x812 enemy: tapping elsewhere closes it",
+    "H5 375x812 enemy: Escape closes it and focus returns",
+    "H5 375x812 more: tapping opens the detail",
+    "H5 375x812 more: name, category, rounds, stacks and description match the data (5 sections)",
+    "H5 375x812 more: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 375x812 more: the detail leaves its trigger uncovered",
+    "H5 375x812 more: no request, no action, target unchanged",
+    "H5 375x812 more: tapping again closes it",
+    "H5 375x812 more: tapping elsewhere closes it",
+    "H5 375x812 more: Escape closes it and focus returns",
+    "H5 375x812: opening a status closes the skill detail",
+    "H5 375x812: opening a skill closes the status detail",
+    "H5 375x812: \"+N\" detail open before the refit",
+    "H5 375x812: a status-row refit closes the detail",
+    "H5 375x812: a re-render closes the detail",
+    "H6 375x812: Tab reaches 7/7 status badges and \"+N\"",
+    "H6 375x812 player: no focus bubble",
+    "H6 375x812 player: Enter opens the detail",
+    "H6 375x812 player: Escape closes and returns focus",
+    "H6 375x812 player: no focus bubble",
+    "H6 375x812 player: Space opens the detail",
+    "H6 375x812 player: Escape closes and returns focus",
+    "H6 375x812 enemy: no focus bubble",
+    "H6 375x812 enemy: Enter opens the detail",
+    "H6 375x812 enemy: Escape closes and returns focus",
+    "H6 375x812 enemy: no focus bubble",
+    "H6 375x812 enemy: Space opens the detail",
+    "H6 375x812 enemy: Escape closes and returns focus",
+    "H6 375x812 more: no focus bubble",
+    "H6 375x812 more: Enter opens the detail",
+    "H6 375x812 more: Escape closes and returns focus",
+    "H6 375x812 more: no focus bubble",
+    "H6 375x812 more: Space opens the detail",
+    "H6 375x812 more: Escape closes and returns focus",
+    "H6 375x812: no request or action from the keyboard",
+    "H5 320x568: the enemy status row folds into \"+N\"",
+    "H5 320x568 player: tapping opens the detail",
+    "H5 320x568 player: name, category, rounds, stacks and description match the data (1 sections)",
+    "H5 320x568 player: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 320x568 player: the detail leaves its trigger uncovered",
+    "H5 320x568 player: no request, no action, target unchanged",
+    "H5 320x568 player: tapping again closes it",
+    "H5 320x568 player: tapping elsewhere closes it",
+    "H5 320x568 player: Escape closes it and focus returns",
+    "H5 320x568 enemy: tapping opens the detail",
+    "H5 320x568 enemy: name, category, rounds, stacks and description match the data (1 sections)",
+    "H5 320x568 enemy: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 320x568 enemy: the detail leaves its trigger uncovered",
+    "H5 320x568 enemy: no request, no action, target unchanged",
+    "H5 320x568 enemy: tapping again closes it",
+    "H5 320x568 enemy: tapping elsewhere closes it",
+    "H5 320x568 enemy: Escape closes it and focus returns",
+    "H5 320x568 more: tapping opens the detail",
+    "H5 320x568 more: name, category, rounds, stacks and description match the data (5 sections)",
+    "H5 320x568 more: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 320x568 more: the detail leaves its trigger uncovered",
+    "H5 320x568 more: no request, no action, target unchanged",
+    "H5 320x568 more: tapping again closes it",
+    "H5 320x568 more: tapping elsewhere closes it",
+    "H5 320x568 more: Escape closes it and focus returns",
+    "H5 320x568: opening a status closes the skill detail",
+    "H5 320x568: opening a skill closes the status detail",
+    "H5 320x568: \"+N\" detail open before the refit",
+    "H5 320x568: a status-row refit closes the detail",
+    "H5 320x568: a re-render closes the detail",
+    "H6 320x568: Tab reaches 7/7 status badges and \"+N\"",
+    "H6 320x568 player: no focus bubble",
+    "H6 320x568 player: Enter opens the detail",
+    "H6 320x568 player: Escape closes and returns focus",
+    "H6 320x568 player: no focus bubble",
+    "H6 320x568 player: Space opens the detail",
+    "H6 320x568 player: Escape closes and returns focus",
+    "H6 320x568 enemy: no focus bubble",
+    "H6 320x568 enemy: Enter opens the detail",
+    "H6 320x568 enemy: Escape closes and returns focus",
+    "H6 320x568 enemy: no focus bubble",
+    "H6 320x568 enemy: Space opens the detail",
+    "H6 320x568 enemy: Escape closes and returns focus",
+    "H6 320x568 more: no focus bubble",
+    "H6 320x568 more: Enter opens the detail",
+    "H6 320x568 more: Escape closes and returns focus",
+    "H6 320x568 more: no focus bubble",
+    "H6 320x568 more: Space opens the detail",
+    "H6 320x568 more: Escape closes and returns focus",
+    "H6 320x568: no request or action from the keyboard",
+    "H5 1280x800: the enemy status row folds into \"+N\"",
+    "H5 1280x800 player: tapping opens the detail",
+    "H5 1280x800 player: name, category, rounds, stacks and description match the data (1 sections)",
+    "H5 1280x800 player: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 1280x800 player: the detail leaves its trigger uncovered",
+    "H5 1280x800 player: no request, no action, target unchanged",
+    "H5 1280x800 player: tapping again closes it",
+    "H5 1280x800 player: tapping elsewhere closes it",
+    "H5 1280x800 player: Escape closes it and focus returns",
+    "H5 1280x800 enemy: tapping opens the detail",
+    "H5 1280x800 enemy: name, category, rounds, stacks and description match the data (1 sections)",
+    "H5 1280x800 enemy: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 1280x800 enemy: the detail leaves its trigger uncovered",
+    "H5 1280x800 enemy: no request, no action, target unchanged",
+    "H5 1280x800 enemy: tapping again closes it",
+    "H5 1280x800 enemy: tapping elsewhere closes it",
+    "H5 1280x800 enemy: Escape closes it and focus returns",
+    "H5 1280x800 more: tapping opens the detail",
+    "H5 1280x800 more: name, category, rounds, stacks and description match the data (4 sections)",
+    "H5 1280x800 more: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid",
+    "H5 1280x800 more: the detail leaves its trigger uncovered",
+    "H5 1280x800 more: no request, no action, target unchanged",
+    "H5 1280x800 more: tapping again closes it",
+    "H5 1280x800 more: tapping elsewhere closes it",
+    "H5 1280x800 more: Escape closes it and focus returns",
+    "H5 1280x800: opening a status closes the skill detail",
+    "H5 1280x800: opening a skill closes the status detail",
+    "H5 1280x800: \"+N\" detail open before the refit",
+    "H5 1280x800: a status-row refit closes the detail",
+    "H5 1280x800: a re-render closes the detail",
+    "H6 1280x800: Tab reaches 9/9 status badges and \"+N\"",
+    "H6 1280x800 player: no focus bubble",
+    "H6 1280x800 player: Enter opens the detail",
+    "H6 1280x800 player: Escape closes and returns focus",
+    "H6 1280x800 player: no focus bubble",
+    "H6 1280x800 player: Space opens the detail",
+    "H6 1280x800 player: Escape closes and returns focus",
+    "H6 1280x800 enemy: no focus bubble",
+    "H6 1280x800 enemy: Enter opens the detail",
+    "H6 1280x800 enemy: Escape closes and returns focus",
+    "H6 1280x800 enemy: no focus bubble",
+    "H6 1280x800 enemy: Space opens the detail",
+    "H6 1280x800 enemy: Escape closes and returns focus",
+    "H6 1280x800 more: no focus bubble",
+    "H6 1280x800 more: Enter opens the detail",
+    "H6 1280x800 more: Escape closes and returns focus",
+    "H6 1280x800 more: no focus bubble",
+    "H6 1280x800 more: Space opens the detail",
+    "H6 1280x800 more: Escape closes and returns focus",
+    "H6 1280x800: no request or action from the keyboard",
     "no browser exceptions"
   ],
   "measurements": {
@@ -5439,28 +5619,28 @@
       "enemies": [
         [
           129,
-          344,
+          302,
           48
         ],
         [
           129,
-          344,
+          302,
           48
         ],
         [
-          354,
-          568,
+          312,
+          485,
           48
         ]
       ],
       "player": [
-        534,
-        601
+        491,
+        557
       ],
       "log": [
-        0,
-        0,
-        0
+        592,
+        633,
+        1
       ],
       "deckTop": 639,
       "actionRows": 1,
@@ -5474,23 +5654,23 @@
       "enemies": [
         [
           129,
-          344,
+          302,
           48
         ],
         [
           129,
-          344,
+          302,
           48
         ],
         [
-          354,
-          568,
+          312,
+          485,
           48
         ]
       ],
       "player": [
-        526,
-        592
+        491,
+        557
       ],
       "log": [
         0,
@@ -5919,17 +6099,17 @@
       "enemies": [
         [
           129,
-          394,
+          332,
           48
         ],
         [
           129,
-          394,
+          332,
           48
         ],
         [
-          404,
-          668,
+          342,
+          545,
           48
         ]
       ],
@@ -5954,34 +6134,34 @@
       "enemies": [
         [
           129,
-          394,
+          332,
           48
         ],
         [
           129,
-          394,
+          332,
           48
         ],
         [
-          404,
-          668,
+          342,
+          545,
           48
         ]
       ],
       "player": [
-        354,
-        420
+        362,
+        428
       ],
       "log": [
         0,
         0,
         0
       ],
-      "deckTop": 458,
+      "deckTop": 466,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 323,
-        "client": 323,
+        "scroll": 331,
+        "client": 331,
         "overflowY": "auto"
       }
     },
@@ -6764,8 +6944,8 @@
       "one": 34.6875
     },
     "D4 375x812 3-busy attack": {
-      "visible": 0,
-      "one": 0
+      "visible": 40.875,
+      "one": 34.6875
     },
     "D4 375x812 3-busy skill": {
       "visible": 0,
@@ -7101,7 +7281,624 @@
         "full": "青い水晶の翅を持つ蝶。鱗粉が冷気を帯びている。",
         "clipped": true
       }
-    ]
+    ],
+    "H1 failing combinations": [
+      "320x568 n1 golem st0 attack: charge clipped 7px {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n1 golem st0 skill: charge clipped 8px {\"box\":[104,296],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n1 golem st3 attack: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n1 golem st3 skill: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n1 golem st3 item: charge clipped 9px {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n1 moth st0 attack: charge clipped 7px {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n1 moth st0 skill: charge clipped 8px {\"box\":[104,296],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n1 moth st3 attack: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n1 moth st3 skill: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n1 moth st3 item: charge clipped 9px {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n1 goblin st0 attack: charge clipped 7px {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n1 goblin st0 skill: charge clipped 8px {\"box\":[104,296],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n1 goblin st3 attack: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n1 goblin st3 skill: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n1 goblin st3 item: charge clipped 9px {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n2 golem st0 attack: charge clipped 42px {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n2 golem st0 skill: charge clipped 43px {\"box\":[104,296],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n2 golem st0 item: charge clipped 32px {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
+      "320x568 n2 golem st3 attack: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n2 golem st3 skill: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n2 golem st3 item: charge clipped 44px {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n2 moth st0 attack: charge clipped 42px {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n2 moth st0 skill: charge clipped 43px {\"box\":[104,296],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n2 moth st0 item: charge clipped 32px {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
+      "320x568 n2 moth st3 attack: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n2 moth st3 skill: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n2 moth st3 item: charge clipped 44px {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n2 goblin st0 attack: charge clipped 42px {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n2 goblin st0 skill: charge clipped 43px {\"box\":[104,296],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n2 goblin st0 item: charge clipped 32px {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
+      "320x568 n2 goblin st3 attack: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n2 goblin st3 skill: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n2 goblin st3 item: charge clipped 44px {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n3 golem st0 attack: charge clipped 2px {\"box\":[129,297],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n3 golem st0 skill: charge clipped 3px {\"box\":[129,296],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n3 golem st3 attack: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n3 golem st3 skill: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n3 golem st3 item: charge clipped 4px {\"box\":[129,295],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n3 moth st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n3 moth st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n3 goblin st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n3 goblin st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n4 golem st0 attack: charge clipped 2px {\"box\":[129,297],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n4 golem st0 skill: charge clipped 3px {\"box\":[129,296],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n4 golem st3 attack: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n4 golem st3 skill: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n4 golem st3 item: charge clipped 4px {\"box\":[129,295],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n4 moth st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n4 moth st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n4 goblin st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n4 goblin st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}"
+    ],
+    "H1 known limit at 320x568": 51,
+    "H4 differing desktop states": [],
+    "H5 375x812 player": {
+      "open": true,
+      "sections": [
+        {
+          "title": "毒",
+          "tags": [
+            "継続ダメージ",
+            "残り3ターン",
+            "2層"
+          ],
+          "text": "層の数だけ毎ラウンドダメージを受ける。最大3層、重ねると効果時間が戻る。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        67,
+        360,
+        347,
+        465
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 375x812 enemy": {
+      "open": true,
+      "sections": [
+        {
+          "title": "毒",
+          "tags": [
+            "継続ダメージ",
+            "残り3ターン",
+            "2層"
+          ],
+          "text": "層の数だけ毎ラウンドダメージを受ける。最大3層、重ねると効果時間が戻る。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        21,
+        293,
+        301,
+        399
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 375x812 more": {
+      "open": true,
+      "sections": [
+        {
+          "title": "弱体",
+          "tags": [
+            "弱体効果",
+            "残り2ターン"
+          ],
+          "text": "与えるダメージが0.75倍になる。"
+        },
+        {
+          "title": "萎縮",
+          "tags": [
+            "弱体効果",
+            "残り2ターン"
+          ],
+          "text": "与えるダメージが0.75倍になる。"
+        },
+        {
+          "title": "神速",
+          "tags": [
+            "強化効果",
+            "残り3ターン"
+          ],
+          "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
+        },
+        {
+          "title": "加速",
+          "tags": [
+            "強化効果",
+            "残り3ターン"
+          ],
+          "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
+        },
+        {
+          "title": "謎の印",
+          "tags": [],
+          "text": "説明はありません。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        87,
+        70,
+        367,
+        399
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 320x568 player": {
+      "open": true,
+      "sections": [
+        {
+          "title": "毒",
+          "tags": [
+            "継続ダメージ",
+            "残り3ターン",
+            "2層"
+          ],
+          "text": "層の数だけ毎ラウンドダメージを受ける。最大3層、重ねると効果時間が戻る。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        32,
+        186,
+        312,
+        292
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 320x568 enemy": {
+      "open": true,
+      "sections": [
+        {
+          "title": "毒",
+          "tags": [
+            "継続ダメージ",
+            "残り3ターン",
+            "2層"
+          ],
+          "text": "層の数だけ毎ラウンドダメージを受ける。最大3層、重ねると効果時間が戻る。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        21,
+        121,
+        301,
+        227
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 320x568 more": {
+      "open": true,
+      "sections": [
+        {
+          "title": "弱体",
+          "tags": [
+            "弱体効果",
+            "残り2ターン"
+          ],
+          "text": "与えるダメージが0.75倍になる。"
+        },
+        {
+          "title": "萎縮",
+          "tags": [
+            "弱体効果",
+            "残り2ターン"
+          ],
+          "text": "与えるダメージが0.75倍になる。"
+        },
+        {
+          "title": "神速",
+          "tags": [
+            "強化効果",
+            "残り3ターン"
+          ],
+          "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
+        },
+        {
+          "title": "加速",
+          "tags": [
+            "強化効果",
+            "残り3ターン"
+          ],
+          "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
+        },
+        {
+          "title": "謎の印",
+          "tags": [],
+          "text": "説明はありません。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        32,
+        70,
+        312,
+        227
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 1280x800 player": {
+      "open": true,
+      "sections": [
+        {
+          "title": "毒",
+          "tags": [
+            "継続ダメージ",
+            "残り3ターン",
+            "2層"
+          ],
+          "text": "層の数だけ毎ラウンドダメージを受ける。最大3層、重ねると効果時間が戻る。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        69,
+        339,
+        349,
+        444
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 1280x800 enemy": {
+      "open": true,
+      "sections": [
+        {
+          "title": "毒",
+          "tags": [
+            "継続ダメージ",
+            "残り3ターン",
+            "2層"
+          ],
+          "text": "層の数だけ毎ラウンドダメージを受ける。最大3層、重ねると効果時間が戻る。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        508,
+        359,
+        788,
+        465
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    },
+    "H5 1280x800 more": {
+      "open": true,
+      "sections": [
+        {
+          "title": "萎縮",
+          "tags": [
+            "弱体効果",
+            "残り2ターン"
+          ],
+          "text": "与えるダメージが0.75倍になる。"
+        },
+        {
+          "title": "神速",
+          "tags": [
+            "強化効果",
+            "残り3ターン"
+          ],
+          "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
+        },
+        {
+          "title": "加速",
+          "tags": [
+            "強化効果",
+            "残り3ターン"
+          ],
+          "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
+        },
+        {
+          "title": "謎の印",
+          "tags": [],
+          "text": "説明はありません。"
+        }
+      ],
+      "inView": true,
+      "corners": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "blockers": [],
+      "rect": [
+        688,
+        70,
+        968,
+        325
+      ],
+      "expanded": 1,
+      "target": "ruby_golem:1",
+      "selected": "ruby_golem:1",
+      "requests": 0,
+      "actions": 0
+    }
   },
   "errors": []
 }

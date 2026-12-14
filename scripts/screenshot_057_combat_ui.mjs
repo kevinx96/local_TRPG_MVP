@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const [port, origin, output, mode = "full"] = process.argv.slice(2);
@@ -214,12 +214,13 @@ async function pointerClick(expression) {
   await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", ...p, button: "left", clickCount: 1 });
   await frame();
 }
-const KEYS = { Tab: 9, Enter: 13, Escape: 27 };
+const KEYS = { Tab: 9, Enter: 13, Escape: 27, " ": 32 };
 async function press(key) {
   const code = KEYS[key];
-  await cdp("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
-  if (key === "Enter") await cdp("Input.dispatchKeyEvent", { type: "char", key, text: "\r" });
-  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
+  const name = key === " " ? "Space" : key;
+  await cdp("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
+  if (key === "Enter" || key === " ") await cdp("Input.dispatchKeyEvent", { type: "char", key, text: key === "Enter" ? "\r" : " " });
+  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
   await frame();
 }
 
@@ -448,6 +449,206 @@ async function run057d() {
   const descriptions = await evaluate(`fxDuoBusy.combat.enemies.filter(e=>e.description).map(e => { const p=enemyCard(e.id).querySelector('p'); return {title:p.title, full:displayText(e.description), clipped:p.scrollWidth>p.clientWidth}; })`);
   measurements["F3 1280x800"] = descriptions;
   check(descriptions.length > 0 && descriptions.every(d => d.title === d.full && !d.title.includes(PLACEHOLDER)), `F3 1280x800: enemy description title is the full text ${JSON.stringify(descriptions.map(d => d.clipped))}`);
+}
+
+// 057e A: narrow screens show every charge warning without scrolling the enemy area.
+// 320x568 is a known limit (057e ruling): reported with the clipped pixels, not required.
+const H1_VIEWS = [[375, 812], [390, 844], [375, 635], [390, 664], [360, 640], [320, 640], [320, 568]];
+async function run057e() {
+  await evaluate(`(() => {
+    const src = fx.charge.steps[0].session;
+    const king = src.combat.enemies.find(e => e.charging);
+    // n enemies; the charger is the tall golem or moth (crystal corridor) or the short goblin king; the charge is the engine-recorded royal_cleave.
+    window.h1 = (n, charger, st, charging = true) => {
+      const s = structuredClone(fx.crowd4.plain);
+      const crystal = s.combat.enemies;
+      let enemies, at;
+      if (charger === 'goblin') { enemies = [structuredClone(king), ...crystal.slice(0, n - 1)]; at = 0; }
+      else if (charger === 'moth') { enemies = n === 1 ? [crystal[1]] : crystal.slice(0, n); at = n === 1 ? 0 : 1; }
+      else { enemies = crystal.slice(0, n); at = 0; }
+      enemies.forEach(e => { delete e.charging; e.statuses = st ? structuredClone(fx.statuses.session.combat.enemies[0].statuses) : []; });
+      if (charging) { enemies[at].charging = structuredClone(king.charging); if (charger !== 'goblin') enemies[at].skills = structuredClone(king.skills); }
+      s.combat.player_statuses = st ? structuredClone(fx.statuses.session.combat.player_statuses) : [];
+      s.combat.enemies = enemies;
+      s.combat.round = src.combat.round;
+      return s;
+    };
+    window.h1Probe = () => { const box = els.combatEnemies.getBoundingClientRect();
+      const within = n => { const r = n.getBoundingClientRect(); return r.height > 0 && r.top >= box.top - .5 && r.bottom <= box.bottom + .5 && r.left >= box.left - .5 && r.right <= box.right + .5 && centerClear(n); };
+      const cards = [...els.combatEnemies.querySelectorAll('.combat-enemy')];
+      const chargers = cards.filter(c => c.querySelector('.combat-charge'));
+      const hint = chargers[0]?.querySelector('.combat-charge')?.getBoundingClientRect();
+      // Names and HP are checked on the charging cards (other cards of a 3-4 enemy fight may scroll, per 057b F3).
+      const clip = Math.max(0, ...chargers.map(c => { const r = c.querySelector('.combat-charge').getBoundingClientRect(); return Math.max(r.bottom - box.bottom, box.top - r.top); }));
+      return { clip: Math.round(clip), charge: chargers.map(c => within(c.querySelector('.combat-charge'))), names: chargers.map(c => within(c.querySelector('h3'))), hp: chargers.map(c => within(c.querySelector('.combat-resource.hp'))),
+        detail: { box: [Math.round(box.top), Math.round(box.bottom)], hint: hint && [Math.round(hint.top), Math.round(hint.bottom)], cls: els.combatEnemies.className, deck: Math.round(document.querySelector('.combat-command-deck').getBoundingClientRect().height), player: Math.round(document.querySelector('.player-combatant').getBoundingClientRect().height) },
+        overflow: els.combatEnemies.scrollHeight - els.combatEnemies.clientHeight, portraits: cards.map(c => c.querySelector('.combat-enemy-image')?.getBoundingClientRect().height || 0) };
+    };
+    window.rectsOf = root => [...root.querySelectorAll('*')].filter(n => n.getClientRects().length).map(n => { const r = n.getBoundingClientRect(); return [n.tagName + '.' + (n.className?.baseVal ?? n.className), Math.round(r.left * 10) / 10, Math.round(r.top * 10) / 10, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; });
+  })()`);
+  const bad = [];
+  let combos = 0;
+  for (const [width, height] of H1_VIEWS) {
+    await viewport(width, height);
+    for (const n of [1, 2, 3, 4]) for (const charger of ["golem", "moth", "goblin"]) for (const st of [0, 3]) for (const tab of ["attack", "skill", "item"]) {
+      await evaluate(`show(h1(${n}, '${charger}', ${st}), '${tab}'); els.combatEnemies.scrollTop = 0`);
+      await frame();
+      const m = await evaluate("h1Probe()");
+      combos++;
+      const label = `${width}x${height} n${n} ${charger} st${st} ${tab}`;
+      const fails = [];
+      if (!m.charge.length || !m.charge.every(Boolean)) fails.push(`charge clipped ${m.clip}px`);
+      if (!m.names.every(Boolean) || !m.hp.every(Boolean)) fails.push("name/hp");
+      if (n <= 2 && (width === 375 && height === 812 || width === 390 && height === 844) && m.overflow > 1) fails.push(`H2 overflow ${m.overflow}`);
+      if (n <= 2 && Math.min(...m.portraits) < 64) fails.push(`H3 portrait ${Math.min(...m.portraits).toFixed(1)}`);
+      if (fails.length) bad.push(`${label}: ${fails.join(", ")} ${JSON.stringify(m.detail)}`);
+    }
+  }
+  measurements["H1 failing combinations"] = bad;
+  console.log(`H1/H2: ${combos} combinations, ${bad.length} failing`);
+  for (const line of bad) console.log(`  ${line}`);
+  const required = bad.filter(line => !line.startsWith("320x568"));
+  check(required.length === 0, `H1/H2/H3: every charge combination passes on ${H1_VIEWS.length - 1} required viewports (${required.length} failing)`);
+  measurements["H1 known limit at 320x568"] = bad.length - required.length;
+  // H8 review captures, next to the 057 folder.
+  await mkdir(join(output, "..", "057e"), { recursive: true });
+  for (const [width, height, n, name] of [[375, 812, 1, "a-charge-1enemy-375x812"], [375, 812, 2, "a-charge-2enemies-375x812"], [320, 568, 2, "a-charge-2enemies-320x568"], [360, 640, 2, "a-charge-2enemies-360x640-skill"]]) {
+    await viewport(width, height);
+    await evaluate(`show(h1(${n}, 'golem', 3), 'skill'); els.combatEnemies.scrollTop = 0`);
+    await screenshot(`../057e/${name}`);
+  }
+  // H3: after the charge ends the layout is exactly the pre-charge layout.
+  for (const [width, height] of H1_VIEWS) {
+    await viewport(width, height);
+    for (const [n, charger] of [[1, "golem"], [2, "moth"], [2, "goblin"], [4, "golem"]]) {
+      await evaluate(`show(h1(${n}, '${charger}', 3, false), 'skill')`); await frame();
+      const before = await evaluate("JSON.stringify(rectsOf(els.combatScreen))");
+      await evaluate(`show(h1(${n}, '${charger}', 3, true), 'skill')`); await frame();
+      await evaluate(`show(h1(${n}, '${charger}', 3, false), 'skill')`); await frame();
+      check(before === await evaluate("JSON.stringify(rectsOf(els.combatScreen))"), `H3 ${width}x${height} n${n} ${charger}: layout returns to the pre-charge state`);
+    }
+  }
+  // H4: desktop element rects; H4_DUMP saves them, H4_BASELINE compares with a dump taken on the previous commit.
+  const dump = {};
+  for (const [width, height] of [[1920, 1080], [1280, 800], [1024, 768]]) {
+    await viewport(width, height);
+    for (const n of [1, 2, 3, 4]) for (const charger of ["golem", "goblin"]) for (const charging of [false, true]) {
+      await evaluate(`show(h1(${n}, '${charger}', 3, ${charging}), 'skill')`); await frame();
+      dump[`${width}x${height} n${n} ${charger} ${charging}`] = await evaluate("rectsOf(els.combatScreen)");
+    }
+  }
+  if (process.env.H4_DUMP) await writeFile(process.env.H4_DUMP, JSON.stringify(dump));
+  if (process.env.H4_BASELINE) {
+    const base = JSON.parse(await readFile(process.env.H4_BASELINE, "utf8"));
+    const diff = Object.keys(base).filter(k => JSON.stringify(base[k]) !== JSON.stringify(dump[k]));
+    measurements["H4 differing desktop states"] = diff;
+    check(diff.length === 0 && Object.keys(base).length === Object.keys(dump).length, `H4: ${Object.keys(dump).length} desktop states identical to the baseline (${diff.length} differ)`);
+  }
+}
+
+// 057e B: status badges and "+N" open a read-only detail in the shared panel.
+async function run057eStatus() {
+  await evaluate(`(() => {
+    const s = h1(2, 'golem', 3, false);
+    const base = s.combat.enemies[0].statuses;
+    // Extra in-memory statuses so the enemy row folds into "+N"; one has neither rounds nor a description.
+    s.combat.enemies[0].statuses = [...base, { id: 'mark', name: '謎の印', icon: '？' }, { ...structuredClone(base[0]), id: 'haste2', name: '加速' }, { ...structuredClone(base[1]), id: 'weaken2', name: '萎縮' }];
+    window.fxStatus = s;
+    // A spot of the battle screen that the open panel does not cover.
+    window.outsideDetail = () => [els.combatTitle, els.combatRound, document.querySelector('.player-combatant')].find(n => { const r = n.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return hit && !hit.closest('#combatSkillDetail'); });
+    window.statusState = () => { const p = document.querySelector('#combatSkillDetail'); const open = !!p && !p.hidden; const r = open ? p.getBoundingClientRect() : null;
+      // Four corners plus a 5x5 grid over the panel, 4px in so the 6px rounded corners count: nothing (MAP / MENU included) may sit on top of it.
+      const grid = r ? [0, .25, .5, .75, 1].flatMap(fx => [0, .25, .5, .75, 1].map(fy => [r.left + 4 + fx * (r.width - 8), r.top + 4 + fy * (r.height - 8)])) : [];
+      const corners = grid.map(([x, y]) => p.contains(document.elementFromPoint(x, y)));
+      const blockers = grid.filter((_, i) => !corners[i]).map(([x, y]) => { const n = document.elementFromPoint(x, y); return [Math.round(x), Math.round(y), n ? n.tagName + '.' + n.className : null]; });
+      return { open, sections: open ? [...p.querySelectorAll('.skill-detail-item')].map(sec => ({ title: sec.querySelector('h4').textContent, tags: [...sec.querySelectorAll('i')].map(i => i.textContent), text: sec.querySelector('p').textContent })) : [],
+        inView: !!r && r.left >= -.5 && r.top >= -.5 && r.right <= innerWidth + .5 && r.bottom <= innerHeight + .5, corners, blockers, rect: r && [r.left, r.top, r.right, r.bottom].map(Math.round),
+        expanded: document.querySelectorAll('[data-skill-detail][aria-expanded=true], [data-status-detail][aria-expanded=true]').length,
+        target: state.combatTargetId, selected: document.querySelector('.combat-enemy.selected')?.dataset.combatTarget || '', requests: window.requests, actions: window.actions }; };
+    // What the panel should say, straight from the session data.
+    window.statusExpect = list => list.map(st => ({ title: displayText(st.name || st.id),
+      tags: [STATUS_CATEGORY_LABELS[statusCategory(st)] || '', st.remaining_rounds != null ? '残り' + st.remaining_rounds + 'ターン' : '', Number(st.stacks || 1) > 1 ? st.stacks + '層' : ''].filter(Boolean),
+      text: displayText(st.description || '') || '説明はありません。' }));
+    window.statusTriggers = () => ({
+      player: '#combatPlayerStatuses .combat-status:not([hidden])',
+      enemy: '#combatEnemies .combat-enemy:first-child .combat-status:not([hidden])',
+      more: '#combatEnemies .combat-enemy:first-child .status-more' });
+    window.expectFor = sel => { const n = document.querySelector(sel); const combat = state.session.combat;
+      const owner = n.closest('#combatPlayerStatuses') ? combat.player_statuses : combat.enemies.find(e => e.id === n.closest('[data-combat-target]').dataset.combatTarget).statuses;
+      const sorted = sortStatuses(owner);
+      const picked = n.classList.contains('status-more') ? [...n.parentElement.querySelectorAll('.combat-status[hidden]')].map(b => sorted[Number(b.dataset.statusDetail)]) : [sorted[Number(n.dataset.statusDetail)]];
+      return { list: statusExpect(picked), count: n.classList.contains('status-more') ? Number(n.textContent.slice(1)) : 1 }; };
+  })()`);
+  const triggers = await evaluate("statusTriggers()");
+  for (const [width, height] of [[375, 812], [320, 568], [1280, 800]]) {
+    await viewport(width, height);
+    await evaluate(`show(fxStatus, 'skill'); window.requests = 0; window.actions = 0; window.realFetch ??= window.fetch; window.fetch = (...a) => { window.requests++; return window.realFetch(...a); };
+      window.realSubmit ??= submitCombatAction; submitCombatAction = (...a) => { window.actions++; }`);
+    const before = await evaluate("statusState()");
+    check(await evaluate(`!!document.querySelector(${JSON.stringify(triggers.more)})`), `H5 ${width}x${height}: the enemy status row folds into "+N"`);
+    for (const [kind, sel] of Object.entries(triggers)) {
+      const label = `H5 ${width}x${height} ${kind}`;
+      const node = `document.querySelector(${JSON.stringify(sel)})`;
+      await evaluate("closeSkillDetail()");
+      const want = await evaluate(`expectFor(${JSON.stringify(sel)})`);
+      await pointerClick(node);
+      const d = await evaluate("statusState()");
+      measurements[label] = d;
+      check(d.open && d.expanded === 1 && await evaluate(`${node}.getAttribute('aria-expanded') === 'true'`), `${label}: tapping opens the detail`);
+      check(JSON.stringify(d.sections) === JSON.stringify(want.list) && d.sections.length === want.count, `${label}: name, category, rounds, stacks and description match the data (${d.sections.length} sections)`);
+      check(d.inView && d.corners.length === 25 && d.corners.every(Boolean), `${label}: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid`);
+      check(await evaluate(`(() => { const r = ${node}.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return hit === ${node} || ${node}.contains(hit); })()`), `${label}: the detail leaves its trigger uncovered`);
+      check(d.target === before.target && d.selected === before.selected && d.requests === 0 && d.actions === 0, `${label}: no request, no action, target unchanged`);
+      if (width === 375 && kind !== "more" || kind === "more" && width === 375) await screenshot(`../057e/b-${kind}-375x812`);
+      if (width === 1280 && kind === "enemy") await screenshot("../057e/b-enemy-1280x800");
+      await pointerClick(node);
+      check(!(await evaluate("statusState()")).open && await evaluate(`${node}.getAttribute('aria-expanded') === 'false'`), `${label}: tapping again closes it`);
+      await pointerClick(node);
+      await pointerClick("outsideDetail()");
+      check(!(await evaluate("statusState()")).open, `${label}: tapping elsewhere closes it`);
+      await pointerClick(node);
+      await press("Escape");
+      check(!(await evaluate("statusState()")).open && await evaluate(`document.activeElement === ${node}`), `${label}: Escape closes it and focus returns`);
+    }
+    // One panel at a time: skill tag and status detail replace each other (the open panel may cover the other trigger, so click it directly).
+    await evaluate("closeSkillDetail(); document.querySelector('#combatEnemies .combat-enemy:first-child [data-skill-detail]').click()");
+    await evaluate(`document.querySelector(${JSON.stringify(triggers.enemy)}).click()`);
+    let d = await evaluate("statusState()");
+    check(d.open && d.expanded === 1 && d.sections[0]?.title === (await evaluate(`expectFor(${JSON.stringify(triggers.enemy)})`)).list[0].title, `H5 ${width}x${height}: opening a status closes the skill detail`);
+    await evaluate("document.querySelector('#combatEnemies .combat-enemy:first-child [data-skill-detail]').click()");
+    d = await evaluate("statusState()");
+    check(d.open && d.expanded === 1 && await evaluate("!!document.querySelector('[data-skill-detail][aria-expanded=true]') && !document.querySelector('.status-detail-item')"), `H5 ${width}x${height}: opening a skill closes the status detail`);
+    // Re-render and refit close the panel.
+    await evaluate("closeSkillDetail()");
+    await pointerClick(`document.querySelector(${JSON.stringify(triggers.more)})`);
+    check((await evaluate("statusState()")).open, `H5 ${width}x${height}: "+N" detail open before the refit`);
+    await evaluate("refitCombat()");
+    d = await evaluate("statusState()");
+    check(!d.open && d.expanded === 0, `H5 ${width}x${height}: a status-row refit closes the detail`);
+    await pointerClick(`document.querySelector(${JSON.stringify(triggers.player)})`);
+    await evaluate("show(fxStatus, 'skill')");
+    d = await evaluate("statusState()");
+    check(!d.open && d.expanded === 0, `H5 ${width}x${height}: a re-render closes the detail`);
+
+    // H6 keyboard: Tab reaches every visible badge and "+N"; Enter and Space open; Escape closes and returns focus.
+    await evaluate("document.activeElement?.blur(); window.seen = new Set()");
+    for (let i = 0; i < 80; i++) { await press("Tab"); await evaluate("document.activeElement?.matches?.('[data-status-detail]') && seen.add(document.activeElement)"); }
+    const reach = await evaluate("(() => { const all = [...document.querySelectorAll('#combatScreen [data-status-detail]')].filter(n => !n.hidden); return [all.filter(n => seen.has(n)).length, all.length]; })()");
+    check(reach[1] > 0 && reach[0] === reach[1], `H6 ${width}x${height}: Tab reaches ${reach[0]}/${reach[1]} status badges and "+N"`);
+    for (const [kind, sel] of Object.entries(triggers)) for (const key of ["Enter", " "]) {
+      const node = `document.querySelector(${JSON.stringify(sel)})`;
+      await evaluate(`closeSkillDetail(); ${node}.focus()`);
+      check(await evaluate(`getComputedStyle(${node}, '::after').content`) === "none", `H6 ${width}x${height} ${kind}: no focus bubble`);
+      await press(key);
+      const open = await evaluate("statusState()");
+      check(open.open && await evaluate(`${node}.getAttribute('aria-expanded') === 'true'`), `H6 ${width}x${height} ${kind}: ${key === " " ? "Space" : key} opens the detail`);
+      await press("Escape");
+      check(!(await evaluate("statusState()")).open && await evaluate(`document.activeElement === ${node} && ${node}.getAttribute('aria-expanded') === 'false'`), `H6 ${width}x${height} ${kind}: Escape closes and returns focus`);
+    }
+    check((await evaluate("statusState()")).requests === 0 && await evaluate("window.actions === 0"), `H6 ${width}x${height}: no request or action from the keyboard`);
+    await evaluate("window.fetch = window.realFetch; submitCombatAction = window.realSubmit; closeSkillDetail()");
+  }
 }
 
 async function fullRun() {
@@ -738,8 +939,8 @@ try {
   })()`);
 
   if (mode === "baseline") await baselineRun();
-  else if (mode === "057b") { await run057b(); await run057c(); await run057d(); }
-  else { await fullRun(); await run057b(); await run057c(); await run057d(); }
+  else if (mode === "057b") { await run057b(); await run057c(); await run057d(); await run057e(); await run057eStatus(); }
+  else { await fullRun(); await run057b(); await run057c(); await run057d(); await run057e(); await run057eStatus(); }
   if (failures.length) throw new Error(`${failures.length} checks failed`);
   check(errors.length === 0, "no browser exceptions");
   console.log(`${checks.length} browser checks passed`);

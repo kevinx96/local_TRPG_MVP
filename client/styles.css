@@ -2024,7 +2024,6 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
 .combat-statuses { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .combat-statuses:empty { display: none; }
 .combat-status { position: relative; border: 1px solid #a99b82; border-radius: 4px; padding: 2px 5px; background: #242832; color: #f4e5bf; font-size: 11px; line-height: 1.4; }
-.combat-status:focus::after { content: attr(data-description); position: absolute; z-index: 10; left: 0; top: 100%; width: 180px; padding: 6px; background: #242832; color: #fff; border: 1px solid #a99b82; }
 @media (max-width: 700px) { .player-combatant .combat-statuses { grid-column: 1 / -1; margin-top: 2px; } }
 /* 050 progression choices */
 #progressionStatus { display: grid; gap: .45rem; margin: .75rem 0; }
@@ -2197,3 +2196,14 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
 @media (width < 768px) and (height < 700px) {
   .combat-enemies { --enemy-portrait: 12vh; }
 }
+/* 057e narrow screens: room for charge warnings (fitChargeRoom sets these only while an enemy charges). */
+@media (width < 768px) {
+  .combat-enemies.portrait-fit .combat-enemy-image { height: var(--enemy-portrait); min-height: var(--enemy-portrait); }
+  .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .combat-statuses { order: 1; }
+  .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .enemy-skill-tags { order: 2; }
+  /* The charging move is the enemy's only move: its tag row repeats the charge box (as on compact desktop, 057d). */
+  .combat-enemy .enemy-skill-tags.repeats-charge { display: none; }
+}
+/* 057e status detail: badges and "+N" open the shared detail panel. */
+.combat-status[data-status-detail], .status-more[data-status-detail] { cursor: pointer; }
+.combat-status[aria-expanded="true"], .status-more[aria-expanded="true"] { border-color: var(--gold); }

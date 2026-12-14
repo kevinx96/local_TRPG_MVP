@@ -1926,7 +1926,7 @@ function sortStatuses(statuses) {
 }
 
 function combatStatusMarkup(statuses) {
-  return sortStatuses(statuses).map((status) => {
+  return sortStatuses(statuses).map((status, index) => {
     const stacks = Number(status.stacks || 1);
     const rounds = status.remaining_rounds;
     const category = statusCategory(status);
@@ -1935,7 +1935,7 @@ function combatStatusMarkup(statuses) {
     const name = displayText(status.name || status.id);
     const hasRounds = rounds !== undefined && rounds !== null;
     const summary = `${status.icon || "◇"} ${name}${hasRounds ? ` 残${rounds}` : ""}${stacks > 1 ? ` ×${stacks}` : ""}`;
-    return `<span class="combat-status${category ? ` status-${category}` : ""}" tabindex="0" data-status-category="${category}" data-summary="${escapeAttr(summary)}" title="${escapeAttr(description)}" data-description="${escapeAttr(description)}">`
+    return `<span class="combat-status${category ? ` status-${category}` : ""}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="combatSkillDetail" data-status-detail="${index}" data-status-category="${category}" data-summary="${escapeAttr(summary)}" title="${escapeAttr(description)}" data-description="${escapeAttr(description)}">`
       + `${mark ? `<span class="status-mark" aria-hidden="true">${mark}</span>` : ""}`
       + `<span class="status-icon" aria-hidden="true">${escapeHtml(status.icon || "◇")}</span><span class="status-name">${escapeHtml(name)}</span>`
       + `${hasRounds ? `<small class="status-rounds">残${escapeHtml(String(rounds))}</small>` : ""}`
@@ -1956,7 +1956,44 @@ function statusCategory(status) {
 // Everything that folds against the final layout; run after any render, tab, log or viewport change.
 function refitCombat() {
   fitStatusRows(els.combatScreen);
+  fitChargeRoom();
   fitCombatLog();
+}
+
+// Narrow screens: a charge warning must be seen without scrolling the enemy area. Two-card layouts first give up
+// portrait height (never below 64px, the same for every card); if a warning is still cut off, it moves up to sit
+// right under its enemy's name and HP so the status row and skill tags are what falls out of view instead. Last, the
+// command deck gives up height, keeping its tabs and one full row of buttons (the rest scrolls inside the deck).
+const CHARGE_PORTRAIT_MIN = 64;
+function fitChargeRoom() {
+  const box = els.combatEnemies;
+  if (!box) return;
+  const deck = document.querySelector(".combat-command-deck");
+  box.classList.remove("portrait-fit", "charge-first");
+  box.style.removeProperty("--enemy-portrait");
+  deck?.style.removeProperty("max-height");
+  const hints = [...box.querySelectorAll(".combat-charge")];
+  if (!hints.length || !matchMedia("(width < 768px)").matches || !box.getClientRects().length) return;
+  const cut = () => Math.max(0, ...hints.map((hint) => hint.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom));
+  if (!box.classList.contains("many-enemies")) {
+    const overflow = Math.max(cut(), box.scrollHeight - box.clientHeight);
+    const portrait = box.querySelector(".combat-enemy-image");
+    if (overflow > 0.5 && portrait) {
+      const height = portrait.getBoundingClientRect().height;
+      box.style.setProperty("--enemy-portrait", `${Math.max(CHARGE_PORTRAIT_MIN, Math.floor(height - overflow - 1))}px`);
+      box.classList.add("portrait-fit");
+    }
+  }
+  if (cut() > 0.5) box.classList.add("charge-first");
+  const firstAction = deck?.querySelector("#combatActions > *");
+  for (let pass = 0; pass < 2 && cut() > 0.5 && firstAction; pass++) {
+    const rect = deck.getBoundingClientRect();
+    const style = getComputedStyle(deck);
+    const floor = firstAction.getBoundingClientRect().bottom - rect.top + deck.scrollTop + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+    const height = Math.max(Math.ceil(floor), Math.floor(rect.height - cut() - 1));
+    if (height >= rect.height - 0.5) break;
+    deck.style.maxHeight = `${height}px`;
+  }
 }
 
 // Narrow screens: a collapsed log squeezed below one whole entry is hidden instead of showing a sliver.
@@ -1971,8 +2008,17 @@ function fitCombatLog() {
   if (log.clientHeight + 0.5 < need) log.classList.add("log-squeezed");
 }
 
+// The "+N" chip opens the folded statuses in the shared detail panel.
+function markStatusMore(more, count) {
+  for (const [name, value] of [["role", "button"], ["tabindex", "0"], ["aria-haspopup", "dialog"], ["aria-expanded", "false"],
+    ["aria-controls", "combatSkillDetail"], ["aria-label", `ほか${count}件の状態`], ["data-status-detail", "more"]]) more.setAttribute(name, value);
+  more.textContent = `+${count}`;
+}
+
 // Status rows keep one line: badges that would wrap fold into a "+N" chip whose title lists them all.
 function fitStatusRows(root) {
+  // The "+N" chips are rebuilt below, so an open status detail would point at stale nodes.
+  if (root?.querySelector("[data-status-detail][aria-expanded=true]")) closeSkillDetail();
   for (const row of root?.querySelectorAll(".combat-statuses") || []) {
     row.querySelector(".status-more")?.remove();
     row.removeAttribute("title");
@@ -1994,7 +2040,7 @@ function fitStatusRows(root) {
     row.append(more);
     for (let shown = badges.length - 1; shown >= 1; shown--) {
       badges[shown].hidden = true;
-      more.textContent = `+${badges.length - shown}`;
+      markStatusMore(more, badges.length - shown);
       if (!wraps([...badges.slice(0, shown), more])) break;
     }
   }
@@ -2178,6 +2224,23 @@ function enemySkillDetailMarkup(enemy, skill) {
     + `${lines.join("")}</section>`;
 }
 
+const STATUS_CATEGORY_LABELS = { buff: "強化効果", debuff: "弱体効果", dot: "継続ダメージ" };
+
+// Read-only detail for one status: name (the icon is itself a kanji, so it is left out), category / remaining rounds / stacks, and the full description.
+function statusDetailMarkup(status) {
+  const rounds = status.remaining_rounds;
+  const stacks = Number(status.stacks || 1);
+  const tags = [
+    STATUS_CATEGORY_LABELS[statusCategory(status)] || "",
+    rounds !== undefined && rounds !== null ? `残り${rounds}ターン` : "",
+    stacks > 1 ? `${stacks}層` : "",
+  ].filter(Boolean);
+  const description = displayText(status.description || "");
+  return `<section class="skill-detail-item status-detail-item"><h4>${escapeHtml(displayText(status.name || status.id))}</h4>`
+    + `${tags.length ? `<div class="skill-detail-tags">${tags.map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>` : ""}`
+    + `<p>${escapeHtml(description || "説明はありません。")}</p></section>`;
+}
+
 function skillDetailElement() {
   let panel = document.querySelector("#combatSkillDetail");
   if (!panel) {
@@ -2195,7 +2258,37 @@ function skillDetailElement() {
 function closeSkillDetail() {
   const panel = document.querySelector("#combatSkillDetail");
   if (panel) panel.hidden = true;
-  els.combatScreen?.querySelectorAll("[data-skill-detail][aria-expanded=true]").forEach((tag) => tag.setAttribute("aria-expanded", "false"));
+  els.combatScreen?.querySelectorAll("[data-skill-detail][aria-expanded=true], [data-status-detail][aria-expanded=true]").forEach((tag) => tag.setAttribute("aria-expanded", "false"));
+}
+
+// Skill tags and status badges share one detail panel, so opening either closes the other.
+function toggleCombatDetail(trigger) {
+  if (trigger.dataset.statusDetail !== undefined) toggleStatusDetail(trigger);
+  else toggleSkillDetail(trigger);
+}
+
+function toggleStatusDetail(trigger) {
+  const wasOpen = trigger.getAttribute("aria-expanded") === "true";
+  closeSkillDetail();
+  if (wasOpen) return;
+  const combat = state.session?.combat || {};
+  const card = trigger.closest("[data-combat-target]");
+  const owner = trigger.closest("#combatPlayerStatuses") ? combat.player_statuses
+    : (combat.enemies || []).find((candidate) => candidate.id === card?.dataset.combatTarget)?.statuses;
+  const statuses = sortStatuses(owner || []);
+  const key = trigger.dataset.statusDetail;
+  const indexes = key === "more"
+    ? [...trigger.parentElement.querySelectorAll(".combat-status[hidden]")].map((badge) => Number(badge.dataset.statusDetail))
+    : [Number(key)];
+  const shown = indexes.map((index) => statuses[index]).filter(Boolean);
+  if (!shown.length) return;
+  const panel = skillDetailElement();
+  panel.innerHTML = shown.map(statusDetailMarkup).join("");
+  panel.setAttribute("aria-label", key === "more" ? `ほか${shown.length}件の状態` : displayText(shown[0].name || shown[0].id));
+  panel.classList.toggle("compact", shown.length > 1);
+  panel.hidden = false;
+  trigger.setAttribute("aria-expanded", "true");
+  placeSkillDetail(panel, trigger);
 }
 
 function toggleSkillDetail(trigger) {
@@ -2225,13 +2318,22 @@ function placeSkillDetail(panel, trigger) {
   const deck = document.querySelector(".combat-command-deck");
   const deckRect = deck && deck.getClientRects().length ? deck.getBoundingClientRect() : null;
   const floor = Math.min(innerHeight, deckRect ? deckRect.top : innerHeight) - margin;
-  const ceiling = margin;
+  // The MAP / MENU buttons float over the battle screen; stay below them.
+  const hud = [...document.querySelectorAll(".map-controls button")].filter((button) => button.getClientRects().length);
+  const ceiling = Math.max(margin, ...hud.map((button) => button.getBoundingClientRect().bottom + margin));
   panel.style.maxHeight = `${Math.max(80, floor - ceiling)}px`;
   panel.style.left = "0px";
   panel.style.top = "0px";
   const tag = trigger.getBoundingClientRect();
-  const box = panel.getBoundingClientRect();
+  let box = panel.getBoundingClientRect();
   const left = Math.min(Math.max(margin, tag.left), innerWidth - margin - box.width);
+  const below = floor - tag.bottom - 4;
+  const above = tag.top - 4 - ceiling;
+  // Too tall for either side: scroll inside on the roomier side rather than cover the trigger.
+  if (box.height > below && box.height > above && Math.max(below, above) >= 80) {
+    panel.style.maxHeight = `${Math.max(below, above)}px`;
+    box = panel.getBoundingClientRect();
+  }
   let top = tag.bottom + 4;
   if (top + box.height > floor) top = tag.top - 4 - box.height;
   top = Math.min(Math.max(ceiling, top), floor - box.height);
@@ -2527,10 +2629,10 @@ if (els.choicesList) {
 }
 if (els.combatScreen) {
   els.combatScreen.addEventListener("click", (event) => {
-    // Skill tags only open their detail: no target change, no action.
-    const detail = event.target.closest("[data-skill-detail]");
+    // Skill tags and status badges only open their detail: no target change, no action.
+    const detail = event.target.closest("[data-skill-detail], [data-status-detail]");
     if (detail) {
-      toggleSkillDetail(detail);
+      toggleCombatDetail(detail);
       return;
     }
     if (!event.target.closest("#combatSkillDetail")) closeSkillDetail();
@@ -2557,16 +2659,16 @@ if (els.combatScreen) {
 }
 if (els.combatScreen) {
   els.combatScreen.addEventListener("keydown", (event) => {
-    const detail = event.target.closest?.("[data-skill-detail]");
+    const detail = event.target.closest?.("[data-skill-detail], [data-status-detail]");
     if (detail && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) toggleSkillDetail(detail);
+      if (!event.repeat) toggleCombatDetail(detail);
     }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || document.querySelector("#combatSkillDetail")?.hidden !== false) return;
-    const open = els.combatScreen.querySelector("[data-skill-detail][aria-expanded=true]");
+    const open = els.combatScreen.querySelector("[data-skill-detail][aria-expanded=true], [data-status-detail][aria-expanded=true]");
     closeSkillDetail();
     open?.focus();
   });
