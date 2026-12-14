@@ -8999,7 +8999,7 @@
           "preview": "",
           "risk": "判定不要",
           "visible_after": "npc_gone_lost_goblin",
-          "result_text": "迷子のゴブリンはもうここにはいない。",
+          "result_text": "箱を抱き寄せる者は、もういない。あなたは静まり返った砦を後にし、森の出口へ向かった。",
           "effects": [
             {
               "current_location": "forest_exit"
@@ -11074,7 +11074,7 @@
           "preview": "",
           "risk": "危険（戦闘）",
           "visible_after": "npc_gone_ian",
-          "result_text": "イアンはもうここにはいない。",
+          "result_text": "砕けた氷の太刀の破片には、まだ凍てつく力が残っている。制止する声は、もうない。あなたは破片に触れず、谷の入口へ向かった。",
           "effects": [
             {
               "current_location": "valley_entrance"
@@ -15162,7 +15162,10 @@
           },
           "result_text": "ロビンが細い針金を差し込むと、錠はあっさりと外れた。「将軍様の屋敷ってのは、案外ちょろいもんだね」",
           "risk_source": "destination",
-          "guidance": true
+          "guidance": true,
+          "visible_requirements": {
+            "not_flag": "npc_gone_robin"
+          }
         },
         {
           "id": "leave_mansion",
@@ -17797,7 +17800,10 @@
           "visible_after": "heard_guardian_refusal",
           "result_text": "ヴァルターは羽根ペンを走らせ、封蝋を押した。「礼拝堂のリーゼに見せるといい。あの子は古戦場の鐘のことで、ずっと胸を痛めておる」",
           "risk_source": "action",
-          "npc_id": "walter"
+          "npc_id": "walter",
+          "visible_requirements": {
+            "not_flag": "npc_gone_liese"
+          }
         },
         {
           "id": "hq_to_square",
@@ -29911,12 +29917,11 @@
         "elder"
       ],
       "path": "/locations/inn/hybrid/prepared_turns/ask_ian_legend_success/draft/gm_text",
-      "replacement": "イアンはもうここにはいない。 長老はもうここにはいない。",
+      "replacement": "イアンは遠い目をして、かつて麓の村で語られていた伝説の「氷の太刀」の話をしてくれた。詳しく聞ける相手は、もういない。",
       "replacements": {
-        "ian": "イアンはもうここにはいない。",
-        "elder": "長老はもうここにはいない。"
+        "elder": "イアンは遠い目をして、かつて麓の村で語られていた伝説の「氷の太刀」の話をしてくれた。詳しく聞ける相手は、もういない。"
       },
-      "status": "TODO(design)"
+      "status": "draft"
     },
     {
       "text": "エリオは水差しの水を光にかざし、目を輝かせた。「精霊の泉の水だ……！ こんなものをもらったら、断れないよ。一緒に行こう」",
@@ -30046,11 +30051,11 @@
         "elder"
       ],
       "path": "/locations/village/actions/go_dragon_valley/result_text",
-      "replacement": "長老はもうここにはいない。",
+      "replacement": "長老の姿のない村を後にする。山道を登るにつれて空気は熱を帯び、やがて硫黄の霧が谷の入口を覆っていた。",
       "replacements": {
-        "elder": "長老はもうここにはいない。"
+        "elder": "長老の姿のない村を後にする。山道を登るにつれて空気は熱を帯び、やがて硫黄の霧が谷の入口を覆っていた。"
       },
-      "status": "TODO(design)"
+      "status": "draft"
     },
     {
       "text": "リーゼは推薦状の封蝋を確かめ、静かに頷いた。「団長がお認めになったのなら、私もこの剣を預けましょう」",
