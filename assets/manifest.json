@@ -5073,6 +5073,54 @@
         "assets/candidates/060/npc_oaksdawn_priest/candidate_01.png"
       ],
       "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_04.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Original full-body visual novel sprite, 1024 × 1536, for the Japanese fantasy TRPG. The four attached game assets are STYLE REFERENCES ONLY: 1 npc_elder for proportions, assertive variable-width dark ink contour and face drawing; 2 npc_walter for muted ivory and gold and the oak-leaves-and-rising-sun crest on his cloak; 3 npc_liese for cloth and linework; 4 npc_king for how age is drawn with lines and shapes. Draw a completely new face, distinct from all references and previous priest concepts, with a gentle, somewhat tired, serene elderly man. Hand-drawn Japanese fantasy game illustration, semi-realistic. Obvious deep brown ink around the silhouette, eyelids, eyebrows, nose, wrinkles, fingers and cloth folds. Deliberate large painted value shapes and restrained brush gradients, subdued colors. No photo skin detail, no pores, no 3D. Match the Elder’s line and outfit detail density. Humble parish priest in two distinct layers of ivory cloth robe; a narrow fabric stole with two ends hanging below the knees; small understated gold-thread embroidery of 樫の葉と昇る太陽 (lobed oak leaves flanking a rising half sun and rays) at both stole tips and the collar. Knotted cord belt with tassels, with a loop of prayer beads and a small cloth pouch both visible hanging at the waist. Light wear at cuffs and hem. No armor, weapon, staff, mitre, or ostentatious insignia. One person centered and upright, fully visible from top of hair to both shoes with clear transparent margin on every side. Genuine transparent alpha canvas, no floor, shadow, aura, backdrop, rendered checkerboard, letters or watermark.\nFront view. Both hands visibly cupped together to present a few worn small soldiers’ badges, with no lettering. Keep the waist accessories visible.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png",
+        "client/images/npc_liese.png",
+        "client/images/npc_king.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_05.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Original full-body visual novel sprite, 1024 × 1536, for the Japanese fantasy TRPG. The four attached game assets are STYLE REFERENCES ONLY: 1 npc_elder for proportions, assertive variable-width dark ink contour and face drawing; 2 npc_walter for muted ivory and gold and the oak-leaves-and-rising-sun crest on his cloak; 3 npc_liese for cloth and linework; 4 npc_king for how age is drawn with lines and shapes. Draw a completely new face, distinct from all references and previous priest concepts, with a gentle, somewhat tired, serene elderly man. Hand-drawn Japanese fantasy game illustration, semi-realistic. Obvious deep brown ink around the silhouette, eyelids, eyebrows, nose, wrinkles, fingers and cloth folds. Deliberate large painted value shapes and restrained brush gradients, subdued colors. No photo skin detail, no pores, no 3D. Match the Elder’s line and outfit detail density. Humble parish priest in two distinct layers of ivory cloth robe; a narrow fabric stole with two ends hanging below the knees; small understated gold-thread embroidery of 樫の葉と昇る太陽 (lobed oak leaves flanking a rising half sun and rays) at both stole tips and the collar. Knotted cord belt with tassels, with a loop of prayer beads and a small cloth pouch both visible hanging at the waist. Light wear at cuffs and hem. No armor, weapon, staff, mitre, or ostentatious insignia. One person centered and upright, fully visible from top of hair to both shoes with clear transparent margin on every side. Genuine transparent alpha canvas, no floor, shadow, aura, backdrop, rendered checkerboard, letters or watermark.\nHold a strand of prayer beads openly in one hand. Lift the other hand halfway in a gentle prayer gesture. Keep the separate waist beads and cloth pouch visible.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png",
+        "client/images/npc_liese.png",
+        "client/images/npc_king.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_06.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Original full-body visual novel sprite, 1024 × 1536, for the Japanese fantasy TRPG. The four attached game assets are STYLE REFERENCES ONLY: 1 npc_elder for proportions, assertive variable-width dark ink contour and face drawing; 2 npc_walter for muted ivory and gold and the oak-leaves-and-rising-sun crest on his cloak; 3 npc_liese for cloth and linework; 4 npc_king for how age is drawn with lines and shapes. Draw a completely new face, distinct from all references and previous priest concepts, with a gentle, somewhat tired, serene elderly man. Hand-drawn Japanese fantasy game illustration, semi-realistic. Obvious deep brown ink around the silhouette, eyelids, eyebrows, nose, wrinkles, fingers and cloth folds. Deliberate large painted value shapes and restrained brush gradients, subdued colors. No photo skin detail, no pores, no 3D. Match the Elder’s line and outfit detail density. Humble parish priest in two distinct layers of ivory cloth robe; a narrow fabric stole with two ends hanging below the knees; small understated gold-thread embroidery of 樫の葉と昇る太陽 (lobed oak leaves flanking a rising half sun and rays) at both stole tips and the collar. Knotted cord belt with tassels, with a loop of prayer beads and a small cloth pouch both visible hanging at the waist. Light wear at cuffs and hem. No armor, weapon, staff, mitre, or ostentatious insignia. One person centered and upright, fully visible from top of hair to both shoes with clear transparent margin on every side. Genuine transparent alpha canvas, no floor, shadow, aura, backdrop, rendered checkerboard, letters or watermark.\nStanding at a slight three-quarter turn, holding a small prayer book. Show the face clearly and keep the stole and waist accessories visible. No text on the book.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png",
+        "client/images/npc_liese.png",
+        "client/images/npc_king.png"
+      ],
+      "use_case": "illustration-story"
     }
   ],
   "selections": [
@@ -7164,9 +7212,9 @@
       "generator": "image_gen",
       "generation_date": "2026-12-14",
       "approved": false,
-      "candidate_count": 27,
+      "candidate_count": 30,
       "icon_count": 12,
-      "preview_count": 27,
+      "preview_count": 30,
       "qa": {
         "prompts": "assets/candidates/060/generation.json",
         "sheet": "assets/candidates/060/contact_sheet.png",

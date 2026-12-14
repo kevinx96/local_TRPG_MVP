@@ -28,7 +28,7 @@ PORTRAIT_ID = "npc_oaksdawn_priest"
 EXPECTED = {
     f"{BATCH}/{asset_id}/candidate_{number:02d}.png": asset_id
     for asset_id in (*ICON_IDS, PORTRAIT_ID)
-    for number in range(1, 4 if asset_id == PORTRAIT_ID else 3)
+    for number in range(1, 7 if asset_id == PORTRAIT_ID else 3)
 }
 QA_FILES = {"prompts": f"{BATCH}/generation.json", "sheet": f"{BATCH}/contact_sheet.png"}
 ICON_LIMIT = 22_000
@@ -87,12 +87,15 @@ def valid_manifest_entry(entry: dict, asset_id: str) -> bool:
     refs = entry.get("reference_images")
     prompt = entry.get("prompt")
     use_case = "illustration-story" if asset_id == PORTRAIT_ID else "stylized-concept"
+    prompt_prefixes = (f"Use case: {use_case}.",)
+    if asset_id == PORTRAIT_ID:
+        prompt_prefixes += ("Original full-body visual novel sprite,",)
     return (
         entry.get("id") == asset_id
         and entry.get("generator") == "image_gen"
         and entry.get("approved") is False
         and isinstance(prompt, str)
-        and prompt.startswith(f"Use case: {use_case}.")
+        and prompt.startswith(prompt_prefixes)
         and isinstance(refs, list)
         and all(isinstance(ref, str) and (ROOT / ref).is_file() for ref in refs)
         and entry.get("use_case") == use_case
