@@ -52,7 +52,7 @@ def migrate(pack: dict[str, Any]) -> dict[str, Any]:
              "category": "equipment", "slot": "weapon",
              "key_item": True, "non_removable": True, "awakening_only": True,
              "awakening_origin": {"item": "iron_sword", "description_suffix": IRON_HINT},
-             "icon": "/static/images/icon_dawn_sword.png",
+             "icon": "/static/images/icon_hero_holy_sword.png",
              "combat": {"kind": "weapon", "name": "勇者の聖剣", "element": "holy",
                         "damage": HOLY_DAMAGE, "accuracy": HOLY_ACCURACY, "ignores_resistance": True}}
     result["items"] = [item for item in result["items"] if item["id"] != sword["id"]]

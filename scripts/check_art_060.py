@@ -31,6 +31,15 @@ EXPECTED = {
     for number in range(1, 7 if asset_id == PORTRAIT_ID else 3)
 }
 QA_FILES = {"prompts": f"{BATCH}/generation.json", "sheet": f"{BATCH}/contact_sheet.png"}
+# 060b: design lead picks (2026-12-14), installed byte for byte into client/images/.
+PICKS = {
+    "icon_antidote_herb": 1, "icon_burn_salve": 1, "icon_smelling_salts": 2, "icon_panacea": 1,
+    "icon_blinding_powder": 1, "icon_oil_flask": 2, "icon_haze_ball": 1, "icon_purifying_bell": 1,
+    "icon_trap_probe": 1, "icon_hero_holy_sword": 1, "icon_spellbook_lightning": 1,
+    "icon_spellbook_arcane_lance": 2, PORTRAIT_ID: 5,
+}
+INSTALLED = {f"client/images/{asset_id}.png": f"{BATCH}/{asset_id}/candidate_{number:02d}.png"
+             for asset_id, number in PICKS.items()}
 ICON_LIMIT = 22_000
 
 
@@ -106,8 +115,24 @@ def valid_manifest_entry(entry: dict, asset_id: str) -> bool:
 def inspect_manifest() -> list[tuple[bool, str]]:
     try:
         manifest = read_json("assets/manifest.json")
-        images = [entry for entry in manifest["images"] if entry.get("task") == TASK]
+        task_images = [entry for entry in manifest["images"] if entry.get("task") == TASK]
+        images = [entry for entry in task_images if str(entry.get("file", "")).startswith(f"{BATCH}/")]
+        installed = {entry.get("file"): entry for entry in task_images if entry not in images}
         entries = {entry.get("file"): entry for entry in images}
+        installed_ok = set(installed) == set(INSTALLED) and all(
+            entry.get("approved") is False
+            and entry.get("source_candidate") == INSTALLED[file]
+            and entry.get("prompt") == entries[INSTALLED[file]].get("prompt")
+            for file, entry in installed.items()
+        )
+        selections = [item for item in manifest["selections"] if item.get("task") == TASK]
+        selections_ok = len(selections) == len(PICKS) and all(
+            item.get("approved") is False
+            and INSTALLED.get(item.get("file")) == item.get("selected_candidate")
+            and item.get("id") == Path(item["file"]).stem
+            and item.get("selected_candidate") in item.get("candidates", [])
+            for item in selections
+        )
         valid = sum(
             valid_manifest_entry(entries[path], asset_id)
             for path, asset_id in EXPECTED.items()
@@ -132,7 +157,8 @@ def inspect_manifest() -> list[tuple[bool, str]]:
             (valid == len(EXPECTED) == len(images), f"manifest 候选登记 {valid}/{len(EXPECTED)}，批次条目 {len(images)}"),
             (batch_ok, "manifest 批次 060 元数据与 QA 文件"),
             (manifest["tasks"].count(TASK) == 1, "manifest tasks 恰含一条 060"),
-            (not any(item.get("task") == TASK for item in manifest["selections"]), "manifest 060 无选图记录"),
+            (installed_ok, f"manifest 已安装条目 {len(installed)}/{len(INSTALLED)}（approved=false，来源与提示词对应选中候选）"),
+            (selections_ok, f"manifest 060 选图记录 {len(selections)}/{len(PICKS)}（approved=false）"),
             (read_json(QA_FILES["prompts"]) == images, "generation.json 与 manifest 候选一致"),
         ]
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
@@ -149,8 +175,12 @@ def inspect_client_images() -> tuple[bool, str]:
         for path in (ROOT / "client/images").rglob("*")
         if path.is_file()
     }
-    added = sorted(files.difference(tracked))
-    return not added, f"client/images 新增 {len(added)} 个文件" + (f"：{', '.join(added)}" if added else "")
+    added = sorted(files.difference(tracked).difference(INSTALLED))
+    identical = sum((ROOT / target).is_file() and (ROOT / target).read_bytes() == (ROOT / source).read_bytes()
+                    for target, source in INSTALLED.items())
+    return not added and identical == len(INSTALLED), (
+        f"client/images 选中素材与候选逐字节一致 {identical}/{len(INSTALLED)}；选图以外新增 {len(added)} 个文件"
+        + (f"：{', '.join(added)}" if added else ""))
 
 
 def main() -> int:

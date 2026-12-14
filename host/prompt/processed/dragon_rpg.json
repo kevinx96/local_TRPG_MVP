@@ -20794,7 +20794,8 @@
         "aftermath": "dead",
         "fallen_text": "老司祭は祈りの言葉を最後まで言えずに、祭壇の前に倒れた。",
         "enemy_id": "npc_oaksdawn_priest"
-      }
+      },
+      "image": "/static/images/npc_oaksdawn_priest.png"
     },
     {
       "id": "elio",
@@ -21853,7 +21854,7 @@
         "item": "iron_sword",
         "description_suffix": "手に馴染むほど、なぜか手放してはならない気がしてくる。"
       },
-      "icon": "/static/images/icon_dawn_sword.png",
+      "icon": "/static/images/icon_hero_holy_sword.png",
       "combat": {
         "kind": "weapon",
         "name": "勇者の聖剣",
@@ -21881,7 +21882,7 @@
       "name": "雷撃の術式巻物",
       "description": "蒼い電光の術式が記された古い羊皮紙。魔法使いにしか解読できない。解析すると「雷撃」を習得する。",
       "category": "spellbook",
-      "icon": "/static/images/icon_magic_scroll.png",
+      "icon": "/static/images/icon_spellbook_lightning.png",
       "difficulty_only": [
         "normal"
       ],
@@ -21909,7 +21910,7 @@
       "name": "魔力の槍の術式巻物",
       "description": "純粋魔力を槍と化す秘術が刻まれた巻物。魔法使いにしか解読できない。解析すると「魔力の槍」を習得する。",
       "category": "spellbook",
-      "icon": "/static/images/icon_magic_scroll.png",
+      "icon": "/static/images/icon_spellbook_arcane_lance.png",
       "difficulty_only": [
         "normal"
       ],
@@ -21950,7 +21951,8 @@
         },
         "cooldown": 0,
         "consumable": true
-      }
+      },
+      "icon": "/static/images/icon_antidote_herb.png"
     },
     {
       "id": "burn_salve",
@@ -21969,7 +21971,8 @@
         },
         "cooldown": 0,
         "consumable": true
-      }
+      },
+      "icon": "/static/images/icon_burn_salve.png"
     },
     {
       "id": "smelling_salts",
@@ -21990,7 +21993,8 @@
         },
         "cooldown": 0,
         "consumable": true
-      }
+      },
+      "icon": "/static/images/icon_smelling_salts.png"
     },
     {
       "id": "panacea",
@@ -22010,7 +22014,8 @@
         },
         "cooldown": 0,
         "consumable": true
-      }
+      },
+      "icon": "/static/images/icon_panacea.png"
     },
     {
       "id": "blinding_powder",
@@ -22028,7 +22033,8 @@
           "id": "blind"
         },
         "consumable": true
-      }
+      },
+      "icon": "/static/images/icon_blinding_powder.png"
     },
     {
       "id": "oil_flask",
@@ -22047,7 +22053,8 @@
           "id": "burn"
         },
         "consumable": true
-      }
+      },
+      "icon": "/static/images/icon_oil_flask.png"
     },
     {
       "id": "haze_ball",
@@ -22063,7 +22070,8 @@
           "id": "haze"
         },
         "consumable": true
-      }
+      },
+      "icon": "/static/images/icon_haze_ball.png"
     },
     {
       "id": "purifying_bell",
@@ -22094,7 +22102,8 @@
             "description": "澄んだ鈴の音とともに祈りを捧げ、自身の弱体状態を1つ浄化する。"
           }
         ]
-      }
+      },
+      "icon": "/static/images/icon_purifying_bell.png"
     },
     {
       "id": "trap_probe",
@@ -22103,7 +22112,8 @@
       "difficulty_only": [
         "normal"
       ],
-      "category": "key"
+      "category": "key",
+      "icon": "/static/images/icon_trap_probe.png"
     }
   ],
   "clues": [
@@ -24667,7 +24677,7 @@
       "name": "礼拝堂の老司祭",
       "hp": 8,
       "max_hp": 8,
-      "image": "",
+      "image": "/static/images/npc_oaksdawn_priest.png",
       "attributes": {},
       "skills": [],
       "combat": {

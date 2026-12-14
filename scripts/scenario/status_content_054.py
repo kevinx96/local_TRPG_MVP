@@ -175,6 +175,7 @@ def _items() -> list[dict[str, Any]]:
             record.update(category="equipment", slot="accessory", combat=deepcopy(specs[identifier]))
         else:
             record.update(category="consumable", combat={**deepcopy(specs[identifier]), "consumable": True})
+        record["icon"] = f"/static/images/icon_{identifier}.png"  # 060 art
         records.append(record)
     return records
 
