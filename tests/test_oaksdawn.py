@@ -92,7 +92,9 @@ class OaksdawnTests(unittest.TestCase):
                 self.assertEqual(shops._owned(session, "holy_water")["quantity"], before - (route == "water"))
                 self.assertEqual(shops._owned(session, "guardian_letter")["quantity"], 1)
                 self.assertFalse(any(c.get("action_id", "").startswith("recruit_liese") for c in self.choices(session)))
-                self.assertEqual(state.public_session(session)["location_npc_portraits"], [])
+                # 060: Liese's portrait leaves; the chapel priest (now with a portrait) stays.
+                self.assertEqual([p["id"] for p in state.public_session(session)["location_npc_portraits"]],
+                                 ["oaksdawn_priest"])
                 for entry in next(l for l in self.pack["locations"] if l["id"] == "oaksdawn_chapel")["actions"]:
                     if entry["id"].startswith("recruit_liese"):
                         self.assertFalse(state.action_requirement_status(entry, session)[0])

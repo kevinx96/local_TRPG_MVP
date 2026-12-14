@@ -9,33 +9,61 @@ from unittest.mock import patch
 from host.difficulty import apply_difficulty
 from host import combat, shops, state
 from scripts.balance.checkpoints import DEFAULT_SCENARIO, fresh_session
+from host.difficulty import DIFFICULTY_LABELS
+from scripts.scenario.art_wiring_060 import ICON_ITEM_IDS as ART_060_ICONS, PRIEST_ENEMY_ID, PRIEST_IMAGE, PRIEST_NPC_ID
 from scripts.scenario.item_icons import PACKS, PILOTS, ROOT, apply, catalog as legacy_catalog, records
 
 
-def catalog():
-    with patch("scripts.scenario.item_icons.records", side_effect=lambda pack: records(apply_difficulty(pack, "baby"))):
+def catalog(level="baby"):
+    with patch("scripts.scenario.item_icons.records", side_effect=lambda pack: records(apply_difficulty(pack, level))):
         return legacy_catalog()
+
+
+def all_difficulty_catalog():
+    union = {}
+    for level in DIFFICULTY_LABELS:
+        for entry in catalog(level):
+            union.setdefault(entry["id"], entry)
+    return list(union.values())
 
 
 class ItemIconTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.packs = [apply_difficulty(json.loads(DEFAULT_SCENARIO.with_name(name).read_text(encoding="utf-8")), "baby") for name in PACKS]
+        cls.raw = [json.loads(DEFAULT_SCENARIO.with_name(name).read_text(encoding="utf-8")) for name in PACKS]
+        cls.packs = [apply_difficulty(raw, "baby") for raw in cls.raw]
+        cls.all_packs = [apply_difficulty(raw, level) for level in DIFFICULTY_LABELS for raw in cls.raw]
 
     def test_all_catalog_and_inline_items_have_existing_icons(self):
         shared = {}
-        for pack in self.packs:
+        for pack in self.all_packs:
             for item in records(pack):
                 with self.subTest(pack=pack["meta"]["title"], item=item["name"]):
                     icon = item.get("icon", "")
                     self.assertRegex(icon, r"^/static/images/icon_[a-z0-9_]+\.png$")
                     self.assertTrue((ROOT / "client" / icon.removeprefix("/static/")).is_file(), icon)
                     self.assertEqual(shared.setdefault(item["name"], icon), icon)
-        self.assertEqual(len(shared), 78)
+        self.assertEqual(len(shared), 90)
+
+    def test_060_normal_only_icons_and_priest_portrait(self):
+        for raw in self.raw:
+            normal = apply_difficulty(raw, "normal")
+            items = {item["id"]: item for item in normal["items"]}
+            for identifier in ART_060_ICONS:
+                with self.subTest(pack=raw["meta"]["title"], item=identifier):
+                    self.assertEqual(items[identifier]["icon"], f"/static/images/icon_{identifier}.png")
+                    self.assertTrue((ROOT / f"client/images/icon_{identifier}.png").is_file())
+            npc = next(n for n in normal["npcs"] if n["id"] == PRIEST_NPC_ID)
+            enemy = next(e for e in normal["enemies"] if e["id"] == PRIEST_ENEMY_ID)
+            self.assertEqual(npc["image"], PRIEST_IMAGE)
+            self.assertEqual(enemy["image"], npc["image"])
+            self.assertTrue((ROOT / "client" / PRIEST_IMAGE.removeprefix("/static/")).is_file())
 
     def test_all_icons_are_128px_rgba_and_under_two_megabytes(self):
         icons = list((ROOT / "client/images").glob("icon_*.png"))
-        self.assertEqual({p.name for p in icons}, {e["id"] + ".png" for e in catalog()})
+        self.assertEqual({p.name for p in icons}, {e["id"] + ".png" for e in all_difficulty_catalog()})
+        self.assertEqual({p.name for p in icons} - {e["id"] + ".png" for e in catalog("baby")},
+                         {f"icon_{i}.png" for i in ART_060_ICONS})
         for path in icons:
             with self.subTest(icon=path.name):
                 header = path.read_bytes()[:33]
@@ -48,15 +76,15 @@ class ItemIconTests(unittest.TestCase):
     def test_manifest_covers_every_icon_with_review_status(self):
         manifest = json.loads((ROOT / "assets/manifest.json").read_text(encoding="utf-8"))
         by_file = {entry["file"]: entry for entry in manifest["images"]}
-        for entry in catalog():
+        for entry in all_difficulty_catalog():
             with self.subTest(icon=entry["id"]):
                 registered = by_file[entry["file"]]
                 self.assertIsInstance(registered["approved"], bool)
                 self.assertEqual(registered["task"], "034" if entry["retained_from"] else entry["task"])
-        self.assertEqual(len([e for e in catalog() if e["retained_from"]]), len(PILOTS))
+        self.assertEqual(len([e for e in all_difficulty_catalog() if e["retained_from"]]), len(PILOTS))
 
     def test_apply_is_idempotent_and_changes_only_icon_metadata(self):
-        for pack in self.packs:
+        for pack in self.all_packs:
             updated = deepcopy(pack)
             for item in records(updated):
                 item.pop("icon", None)
