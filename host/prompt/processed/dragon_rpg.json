@@ -29284,7 +29284,14 @@
         "draco_defeated_with_ignis"
       ],
       "requirements": {
-        "flag": "curse_price_paid"
+        "all": [
+          {
+            "flag": "curse_price_paid"
+          },
+          {
+            "not_flag": "zebok_escaped"
+          }
+        ]
       },
       "text": "夜の路地裏から、怪しい商人の姿はいつの間にか消えていた。手元に残った呪いの品だけが、ときおり笑い声のように軋む。",
       "npc_ids_required": [
