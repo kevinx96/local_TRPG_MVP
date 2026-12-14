@@ -1,27 +1,31 @@
 # 059b P3 策略修正与重测
 
 日期：2026-12-14。工程负责人（Claude Opus 子代理）。依据：`docs/specs/059b-p3-policy.md`、`eval/reports/059-balance-diagnosis.md`（Q1）。
-全部离线，没有调用模型。代码提交 `19c5267`。
+全部离线，没有调用模型。代码提交 `19c5267`，返工第 1 轮见文末「返工第 1 轮」与对应提交。
+
+> 返工第 1 轮（2026-12-14）后的口径："准备充分"的策略**只在显式指定时启用**（`branches["prepared"] is True`，且 normal、原型 P3）。冻结的测量管线（`measurement_v3`、`normal_052`、`coverage_052c`、`gate_052` 的输入）从不给这个开关，其中的 P3 仍是旧策略，仍然是硬门槛的输入。下文的"改动前 / 改动后"一律读作"冻结的 P3 / 准备充分的 P3（显式启用）"。
 
 ## 1. 改了什么规则
 
-只改 `scripts/balance/route_v2.py`。新开关 `MeasurementRun.prepared`：normal 难度下，原型 id 为 `P3`，或 `branches.coverage_variant` 为 `fire_seed` / `optional_areas`（P3 的两个覆盖变体）时为真，其他情况一律为假。下面四条只在 `prepared` 为真时生效，原有代码路径一行没改。
+只改 `scripts/balance/route_v2.py`。开关 `MeasurementRun.prepared` = normal 难度 **且** 原型 id 为 `P3` **且** `branches["prepared"] is True`（返工第 1 轮；最初版本对所有 P3 和两个 P2 覆盖变体自动生效，已撤销，`PREPARED_VARIANTS` 已删除）。下面四条只在 `prepared` 为真时生效，原有代码路径一行没改。
 
 | 规则 | 写法 |
 |---|---|
 | 换装不变差 | `equip_acquired` 对新见到的非武器装备先调 `not_worse`：与同槽位已装备品比较 `item_combat_spec`，① 新装备 `defense` 更低 → 不换；② 旧装备有、新装备没有的特殊效果键（`damage_taken_multipliers`、`grants_skills`、`basic_attack_followup`、`conditional_defense`）→ 不换。`kind/name/defense/requires_equipped/description` 不算特殊效果。武器不比较（沿用原规则）。被拒的装备记入 `seen_equipment`，之后不再自动换上。 |
 | 低血先休息 | 阈值沿用现有的 70% 最大 HP。`paid_rest`：在 `village`（避难所 5G）或 `inn`（10G）且 HP<70%、金币够付时休息。插入点：去冰封村之前路过 `village`；ロビン那段进 `inn` 时；城下町 `go_inn` 时。剧情战败后：Xanxus 幻影战（`scripted_loss`，HP=1）回到 `village_frozen_clue` 后，若 HP<70% 且付得起 5G，先 `visit_village → rest_at_refuge → return_frozen_clue`，再调查冰封村；回城报告前若 HP<70% 且付得起 10G，绕道旅店休息。 |
 | 购物留钱 | `buy` 在购买后金币会低于 `REST_RESERVE_GOLD`（= 现有休息点的最高价 10G）时不买。只影响 P3 的购买，借火コウモリ竜等非购买行动不受影响。 |
-| 同伴 | 到旅店时，如果当前同伴有 `heal_player` 回合效果（火コウモリ竜、パラディン・リーゼ、青いローブの魔法使い），不执行 `invite_robin`。没有同伴或同伴无回复时照旧邀请。 |
+| 同伴 | 到旅店时（`MeasurementRun.invite_robin`，`run_mainline` 调用），如果当前同伴有 `heal_player` 回合效果（火コウモリ竜、パラディン・リーゼ、青いローブの魔法使い），不执行 `invite_robin`。没有同伴或同伴无回复时照旧邀请。 |
 
-## 2. 范围证明
+**局限（接受不改）**：低血休息只插在上面 4 个固定位置，不是每场战斗前都检查；`not_worse` 只比较特殊效果的**键名**，不比较数值（例如两件都有 `damage_taken_multipliers` 但属性不同时，照样会换）。
+
+## 2. 范围证明（最初版本；返工后的证明见文末）
 
 - 方法：`.tmp-test/059b/scope.py`（不入库）对 P0b、P1、P2 × 勇者/僧侶/魔法使い/盗賊，每格 i=0..99，种子 `trial_seed(20261020, "route_v2", 职业, i)`，normal、current spring、052 被动表、052c3 分支，对 `route_v2.trial` 返回的**完整记录**（`json.dumps(sort_keys=True)`）取 SHA-256。改动前（HEAD `19a8669`）与改动后各跑一次，逐局比较。
 - 结果：12 格 × 100 局 = 1200 局，SHA-256 **全部一致**（已核实）。通关数与 059 一致：P2 65/67/48/42，P1 1/6/0/1，P0b 0/0/0/0。
 - 现有测试：`tests.test_measurement_v3`、`test_measurement_v2`、`test_measurement_v2b`、`test_normal_tuning_052`、`test_economy_skills_052c`、`test_route_cave_retreat_052` 原样通过。其中 4 个用 P3 的测试（米娜护送、再借火コウモリ竜、F6 战败回城、熔岩房战败）没有钉住被改的行为，不受影响。没有改任何现有测试。
 - 新测试 `tests/test_p3_policy_059b.py`（9 项）：P3 不换下防御更高的铠甲、不换下 紅玉の護符；P3 在剧情战败后付得起时休息、付不起时不休息；购物后剩余 ≥10G；ロビン规则的回复型判定；P1/P2 在同样情形下仍按旧规则换装、不绕道休息、按原样购物；`prepared` 只对 P3 和两个变体为真。
 
-## 3. P3 改动前后对照
+## 3. 冻结的 P3 对 准备充分的 P3（显式启用）
 
 设置同 052c3：normal、current spring、052 被动表、分支 `fire_seed=accept / merchant=pay / escort_order=borrow_before_escort`，种子 `trial_seed(20261020, "route_v2", 职业, i)`，i=0..499。
 改动前的通关率取自 052c3（`eval/reports/052-normal-tuning.md` 的 P3 N=500 行，059 已用当前 HEAD 在前 100 个种子上复现）。改动前的死亡点和到达 Ignis 的比例只有 059 的 n=100 数据（`.tmp-test/059/data/P3-*.json`），表中标 n=100。改动后全部是本次 n=500。
@@ -144,3 +148,71 @@ P3、normal，059b 的四条规则，种子 `trial_seed(20261020, "route_v2", �
 2. **代价本身**：文本把代价写得很清楚，"看清了还选错"是玩家自己的选择，不算信息不足的陷阱。但四个职业的净收益差别很大：勇者持平，僧侶净赚约 10pp，魔法使い 净亏约 16pp，盗賊 净亏约 6pp。如果设计意图是"每个职业都是有得有失的交易"，那么 魔法使い 的代价（清空全部法术）和 僧侶 的收益明显偏离，属于内容问题，需要设计负责人决定是否调整。如果意图是"有的职业该拒绝"，现状可以接受。
 3. 另外记一笔：`accept_curse_offer_*` 一点下去就装上呪具，之后夜路地仍然显示 `leave_night_alley`（没有条件）。也就是说，玩家可以拿了呪具不付代价直接回城；ゼボク 只在古戦場留一句"代価のことは、忘れておらぬぞ"。模拟器没走这条路，引擎有没有拦住也没有核对（推测是一个漏洞，建议另开检查）。
 4. 更正 059/059b：两份报告写的"052c3 最终采用 `accept / pay / borrow_before_escort`"对魔法使い不准确。052 报告最后列出的魔法使い选择是 betray，但 052c3 的数字更符合 pay（见第一部分第 1 条）。059b 的四职业数字都是在 pay 下测的，这一点不变。
+
+## 返工第 1 轮（2026-12-14）
+
+### 开关
+
+- `MeasurementRun.prepared = difficulty == "normal" and archetype.id == "P3" and branches.get("prepared") is True`。`PREPARED_VARIANTS` 已删除；`ARCHETYPES` 没有新增原型；`route_v2.py` 里原有的 `archetype.id == "P3"` 分支逻辑原样保留。
+- 冻结的管线（`measurement_v3`、`normal_052`、`coverage_052c`、`checkpoints`、`gate_052` 的输入）从不传 `prepared`，所以其中的 P3 和全部覆盖变体都保持旧行为。最初版本把 fire_seed / optional_areas 当作 P3 的变体，这是错的：两者是用 P2 原型造出来的（`coverage_052c.archetype()` 里 `base = ARCHETYPES["P2"]`）。
+- 同伴规则提成 `MeasurementRun.invite_robin()`，`run_mainline` 调用它，行为不变。
+
+### 范围证明（已核实）
+
+- 比法：对 `route_v2.trial` 返回的完整记录（`json.dumps(sort_keys=True)`）取 SHA-256，逐局比较改动后的工作区和 `19a8669`。旧代码用 `git archive 19a8669 scripts eval/balance host/prompt/processed` 解到 `.tmp-test/059b/old/`，放在 `sys.path` 最前面运行；日志里打印了实际加载的 `route_v2` 路径以确认。脚本是 `.tmp-test/059b/scope2.py` 和 `compare_r1.py`，不入库。
+- 范围：
+  - normal：P0b、P1、P2、P3 × 四职业，每格 n=100。P3 用 052c3 分支 `accept/pay/borrow_before_escort`，不传开关。
+  - 两个覆盖变体 fire_seed、optional_areas × 四职业，每格 n=30，分支与 `coverage_052c.supplement` 相同。
+  - baby：P0b、P1、P2、P3 × 四职业，每格 n=30。
+  - 种子 `trial_seed(20261020, "route_v2", 职业, i)`。
+- 结果：2320 局 **全部一致**（P0b/P1/P2 normal 1200、P3 normal 400、变体 240、baby 480）。冻结 P3 的通关数（勇者/僧侶/魔法使い/盗賊）是 14/13/27/2，与 059 一致。
+
+### 新入口
+
+`python -m scripts.balance.p3_prepared --n 500 [--workers N] [--characters ...] [--modes pay betray none] [--output 路径]`
+
+- 对四职业 × 商人三种做法跑准备充分的 P3。分支固定为 `fire_seed=accept`、`escort_order=borrow_before_escort`、`prepared=True`；"不接"是把 `merchant` 从 P3 的支线列表去掉。
+- 种子和其余设置同上文。默认只打印 Markdown 表，`--output` 才写 JSON。离线，只读剧本和 `eval/balance/passive_defaults_052.json`。
+- 复现核对：入口对 盗賊、魔法使い × 付 / 不接 × i=0..19 共 80 局，通关、死亡点、到达 Ignis、Ignis 胜负都与上文 n=500 的逐局记录一致（已核实）。
+
+### 准备充分的 P3 × 商人三种做法（n=500，已核实）
+
+付代价、不接两列是上文追补的同一批逐局数据（入口已核对能复现）；背叛一列是用新入口新跑的（`--modes betray --workers 2`，每个职业单独一次，每次 12–17 分钟）。
+
+| 职业 | 商人 | n | 通关 [95%] | 到达 Ignis | 前三死亡点（占全部局） |
+|---|---|---:|---|---:|---|
+| 勇者 | 付代价 | 500 | 81.2% [77.5%, 84.4%] | 84.8% | frost_wolf_battle 13.8% / draco_battle 3.2% / dragon_valley_loc 0.4% |
+| 勇者 | 背叛 | 500 | 12.0% [9.4%, 15.1%] | 15.0% | merchant_battle 77.8% / frost_wolf_battle 5.8% / draco_battle 3.0% |
+| 勇者 | 不接 | 500 | 80.4% [76.7%, 83.6%] | 83.2% | frost_wolf_battle 15.4% / draco_battle 2.6% / goblin_fort_second_right 0.4% |
+| 僧侶 | 付代价 | 500 | 60.2% [55.8%, 64.4%] | 63.6% | slime_king_battle 22.4% / frost_wolf_battle 8.2% / grave_chapel 3.6% |
+| 僧侶 | 背叛 | 500 | 57.6% [53.2%, 61.9%] | 60.8% | slime_king_battle 22.4% / frost_wolf_battle 9.2% / grave_chapel 3.6% |
+| 僧侶 | 不接 | 500 | 49.8% [45.4%, 54.2%] | 52.6% | slime_king_battle 22.4% / frost_wolf_battle 19.2% / grave_chapel 3.6% |
+| 魔法使い | 付代价 | 500 | 40.4% [36.2%, 44.8%] | 48.2% | frost_wolf_battle 35.4% / slime_king_battle 6.4% / goblin_fort_fourth 6.0% |
+| 魔法使い | 背叛 | 500 | 25.6% [22.0%, 29.6%] | 35.6% | merchant_battle 37.6% / frost_wolf_battle 11.2% / slime_king_battle 6.4% |
+| 魔法使い | 不接 | 500 | 56.0% [51.6%, 60.3%] | 65.4% | frost_wolf_battle 19.2% / dragon_valley_loc 6.8% / slime_king_battle 6.4% |
+| 盗賊 | 付代价 | 500 | 6.0% [4.2%, 8.4%] | 18.6% | frost_wolf_battle 29.8% / slime_king_battle 25.4% / grave_chapel 15.2% |
+| 盗賊 | 背叛 | 500 | 0.0% [0.0%, 0.8%] | 0.0% | merchant_battle 50.2% / slime_king_battle 25.4% / grave_chapel 15.2% |
+| 盗賊 | 不接 | 500 | 12.2% [9.6%, 15.4%] | 27.4% | slime_king_battle 25.4% / frost_wolf_battle 20.8% / grave_chapel 15.2% |
+
+**结论数字：每个职业取三种里通关率最高的一种**
+
+| 职业 | 取哪种 | 通关 [95%] | 离 80% |
+|---|---|---|---|
+| 勇者 | 付代价（不接 80.4% 与之相当） | 81.2% [77.5, 84.4] | 已达到 |
+| 僧侶 | 付代价（背叛 57.6% 区间重叠） | 60.2% [55.8, 64.4] | 差约 20pp |
+| 魔法使い | 不接 | 56.0% [51.6, 60.3] | 差约 24pp |
+| 盗賊 | 不接 | 12.2% [9.6, 15.4] | 差约 68pp |
+
+- 背叛对勇者、魔法使い、盗賊都是最差的一种，因为商人战分别死 77.8%、37.6%、50.2%。僧侶背叛后不付代价也能留下呪われた聖杖，所以接近付代价（推测，没有单独拆分）。
+- 上文追补里"背叛 n=100"的小表已经被这张表取代。
+- 职业之间的差距和商人代价是否合理，都留给用户决定，这里不调任何数值。
+
+### 测试
+
+`tests/test_p3_policy_059b.py` 共 13 条，全部通过：
+- 钉死"P2 变体是 prepared"的断言已改为"不是"。
+- 新增：不给开关时 P3 不是 prepared，并且按旧规则换装；开关只认 `True`；baby 下不生效。
+- 同伴规则的流程测试两条：一条直接在旅店调用 `invite_robin()`，另一条确认 `run_mainline` 经过它。变异检查：把 `invite_robin` 换成无条件邀请后，流程测试失败（已核实）。
+- 新入口的冒烟测试：n=1 跑两次结果相同，并检查"不接"去掉了 merchant。
+
+用到 `route_v2` 的现有测试原样通过：`test_route_cave_retreat_052`、`test_normal_tuning_052`、`test_economy_skills_052c`、`test_measurement_v3` 连同本文件共 65 条，`test_measurement_v2*` 共 39 条。按约束没有跑全量 unittest。`node --check client/app.js` 通过。

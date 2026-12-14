@@ -68,8 +68,8 @@ CHECK_PREFERENCES = {
     "cave_heat_corridor": ("pass_heat_corridor", "fight_heat"),
     "cave_crystal_corridor": ("pass_crystal_corridor", "fight_crystal"),
 }
-# 059b: "prepared player" rules, P3 and its two coverage variants on normal only.
-PREPARED_VARIANTS = ("fire_seed", "optional_areas")
+# 059b: opt-in "prepared player" rules; only P3 on normal with branches["prepared"] is True.
+# The frozen measurement pipeline never sets the switch.
 REST_RESERVE_GOLD = max(cost for _, cost in route.REST_ACTIONS.values())
 REST_HP_RATIO = .70
 NONSPECIAL_SPEC_KEYS = {"kind", "name", "defense", "requires_equipped", "description"}
@@ -192,8 +192,7 @@ class MeasurementRun(class_aware.Run):
         self.spring = spring
         self.measure = measure
         self.branches = branches or {}
-        self.prepared = difficulty == "normal" and (
-            archetype.id == "P3" or self.branches.get("coverage_variant") in PREPARED_VARIANTS)
+        self.prepared = difficulty == "normal" and archetype.id == "P3" and self.branches.get("prepared") is True
         self.escort_audit: list[dict[str, Any]] = []
         if difficulty == "normal" and archetype.id in {"P1", "P2", "P3", "P2s"}:
             self.policy = "heuristic_v3"
@@ -396,6 +395,11 @@ class MeasurementRun(class_aware.Run):
         self.check_probes.append({"action": action["id"], "location": self.location, **values,
                                   "scope": "ordinary_branch_through_forced_combats"})
 
+    def invite_robin(self) -> None:
+        """059b: a prepared P3 keeps a healing companion instead of swapping it for Robin."""
+        if not (self.prepared and self.has_healing_companion()):
+            self.try_act("invite_robin")
+
     def has_healing_companion(self) -> bool:
         companion = self.session.get("companion") or {}
         return any(effect.get("kind") == "heal_player" for effect in companion.get("round_start_effects", []))
@@ -595,8 +599,7 @@ class MeasurementRun(class_aware.Run):
         if self.session.get("difficulty") == "normal" and "robin" in self.quests:
             self.act("go_inn")
             self.paid_rest()
-            if not (self.prepared and self.has_healing_companion()):
-                self.try_act("invite_robin")
+            self.invite_robin()
             if self.try_act("accept_robin_goblin_quest"):
                 self.fort()
                 self.act("crossroads_forward")
