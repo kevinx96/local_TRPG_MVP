@@ -6,9 +6,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import art_wiring_060, combat_text_061, story_polish_058
+from . import absence_texts_062, art_wiring_060, combat_text_061, story_polish_058
 
-TAIL = (story_polish_058, art_wiring_060, combat_text_061)
+TAIL = (story_polish_058, art_wiring_060, combat_text_061, absence_texts_062)
 
 
 def replay_after_052(pack: dict[str, Any]) -> dict[str, Any]:
