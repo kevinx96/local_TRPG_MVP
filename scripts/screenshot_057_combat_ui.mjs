@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const [port, origin, output] = process.argv.slice(2);
+const [port, origin, output, mode = "full"] = process.argv.slice(2);
 const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 const ws = new WebSocket(pages.find(page => page.type === "page").webSocketDebuggerUrl);
 await new Promise(resolve => ws.addEventListener("open", resolve, { once: true }));
@@ -39,8 +39,15 @@ async function waitFor(expression) {
 }
 const checks = [];
 const measurements = {};
+// "057b" mode (iteration only) records failures and keeps going; every other mode stops at the first one.
+const failures = [];
 function check(value, label) {
-  if (!value) throw new Error(`FAILED ${label}`);
+  if (!value) {
+    if (mode !== "057b") throw new Error(`FAILED ${label}`);
+    failures.push(label);
+    console.error(`FAILED ${label}`);
+    return;
+  }
   checks.push(label);
 }
 async function screenshot(name) {
@@ -55,37 +62,148 @@ async function viewport(width, height) {
 }
 const VIEWS = [["desktop", 1280, 800], ["mobile", 375, 812]];
 
-try {
-  await cdp("Page.enable");
-  await cdp("Runtime.enable");
-  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
-  await viewport(1280, 800);
-  await cdp("Page.navigate", { url: origin });
-  await waitFor("document.readyState === 'complete' && document.querySelectorAll('.char-card').length > 0");
-  await evaluate(`(async () => {
-    window.fx = await fetchJson('/057-fixtures');
-    window.show = (session, tab) => { state.combatBusy=false; state.combatIntroSeenId=session.combat?.id || '';
-      if (tab) state.combatActionTab = tab;
-      document.querySelector('#passiveDialog').open && document.querySelector('#passiveDialog').close();
-      els.startScreen.style.display='none'; els.gameScreen.style.display=''; renderSession(structuredClone(session));
-      const arena=document.querySelector('.combat-arena'); if (arena) arena.scrollTop=0; };
-    window.box = el => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}; };
-    window.inViewport = el => { const r=el.getBoundingClientRect(); return r.width>0 && r.height>0 && r.left>=0 && r.top>=0 && r.right<=innerWidth+.5 && r.bottom<=innerHeight+.5; };
-    // Visible means the painted pixels at the center and inset corners belong to the element (not clipped or covered).
-    window.unobscured = el => { const r=el.getBoundingClientRect(); const pts=[[r.left+r.width/2,r.top+r.height/2],[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]];
-      return pts.every(([x,y]) => { const hit=document.elementFromPoint(x,y); return hit && (hit===el || el.contains(hit)); }); };
-    window.enemyCard = id => [...els.combatEnemies.children].find(n => n.dataset.combatTarget === id);
-    window.rgba = text => { const p=text.match(/rgba?\\(([^)]+)\\)/)[1].split(/[\\s,\\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; };
-    window.over = (top, bottom) => ({r:top.r*top.a+bottom.r*(1-top.a), g:top.g*top.a+bottom.g*(1-top.a), b:top.b*top.a+bottom.b*(1-top.a), a:1});
-    window.background = el => { const layers=[]; for (let n=el; n; n=n.parentElement) { const c=rgba(getComputedStyle(n).backgroundColor); if (c.a>0) layers.push(c); if (c.a>=1) break; }
-      let base={r:0,g:0,b:0,a:1}; for (const layer of layers.reverse()) base=over(layer, base); return base; };
-    window.luminance = c => { const f=v=>{v/=255; return v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4;}; return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b); };
-    window.contrast = el => { const bg=background(el); const fg=over(rgba(getComputedStyle(el).color), bg); const a=luminance(fg), b=luminance(bg); return (Math.max(a,b)+.05)/(Math.min(a,b)+.05); };
-    window.singleLine = el => { const cs=getComputedStyle(el); const lh=parseFloat(cs.lineHeight) || parseFloat(cs.fontSize)*1.3; return el.getClientRects().length===1 && el.getBoundingClientRect().height < lh*2 && cs.whiteSpace==='nowrap'; };
-    window.noOverflow = () => ['html','.combat-screen','.combat-arena','.combat-command-deck','#combatActions'].every(s => { const n=s==='html'?document.documentElement:document.querySelector(s); return !n || n.scrollWidth<=n.clientWidth; });
-    window.placeholder = String.fromCharCode(0x3010, 0x4EEE, 0x3011);
-  })()`);
+async function baselineRun() {
+  // 057b: the pre-057 client (served via --baseline-client) with the 3- and 4-enemy fights.
+  for (const count of [3, 4]) {
+    for (const [width, height] of [[1280, 800], [375, 812], [320, 640]]) {
+      await viewport(width, height);
+      await evaluate(`show(fx.crowd${count}.busy, 'skill')`);
+      measurements[`baseline-${count}-${width}x${height}`] = await evaluate("layout()");
+      await screenshot(`enemies${count}-${width}x${height}`);
+    }
+  }
+}
 
+// 057b: every probe runs after the page's own re-fits (render, resize, tab switch, log toggle) have settled.
+const frame = () => evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
+const DUO = [["2-plain", "fx.plain"], ["2-statuses", "fx.statuses.session"], ["2-charging", "fx.charge.steps[0].session"]];
+const CROWDS = [["3-plain", "fx.crowd3.plain"], ["3-busy", "fx.crowd3.busy"], ["4-plain", "fx.crowd4.plain"], ["4-busy", "fx.crowd4.busy"]];
+const visibleBadges = row => `(() => { const r=document.querySelector(${JSON.stringify(row)}); const tops=[...r.children].filter(n=>n.getClientRects().length).map(n=>Math.round(n.getBoundingClientRect().top));
+  return {shown:[...r.querySelectorAll('.combat-status')].filter(b=>b.getClientRects().length).map(b=>b.dataset.summary), more:r.querySelector('.status-more')?.textContent || '',
+    total:r.querySelectorAll('.combat-status').length, lines:new Set(tops).size}; })()`;
+// Compact record of a layout probe for checks.json.
+const brief = m => ({ enemies: m.enemies.map(e => [Math.round(e.box.top), Math.round(e.box.bottom), Math.round(e.portrait)]), player: [Math.round(m.player.box.top), Math.round(m.player.box.bottom)],
+  log: [Math.round(m.log.box.top), Math.round(m.log.box.bottom), m.log.whole], deckTop: Math.round(m.deck.top), actionRows: m.actionRows, arenaScroll: m.arenaScroll });
+async function tabsOf() { return evaluate("[...els.combatActionTabs.querySelectorAll('[data-combat-tab]')].map(t=>t.dataset.combatTab)"); }
+async function clickTab(tab) { await evaluate(`els.combatActionTabs.querySelector('[data-combat-tab=${tab}]').click()`); await frame(); }
+
+async function run057b() {
+  // B1 (F1): the same status state shows the same badges whatever order renders and re-fits ran in.
+  for (const [width, height, source] of [[1280, 800, "fx.statuses.session"], [1280, 800, "fx.crowd4.busy"], [375, 812, "fx.statuses.session"], [375, 812, "fx.crowd4.busy"]]) {
+    for (const [tab, other] of [["attack", "skill"], ["skill", "attack"]]) {
+      await viewport(width, height);
+      await evaluate(`show(${source}, '${tab}')`);
+      await frame();
+      const steps = [["first render", await evaluate(visibleBadges("#combatPlayerStatuses"))]];
+      await viewport(1920, 1080); await viewport(width, height); await frame();
+      steps.push(["window resized", await evaluate(visibleBadges("#combatPlayerStatuses"))]);
+      await clickTab(other);
+      steps.push([`tab ${other}`, await evaluate(visibleBadges("#combatPlayerStatuses"))]);
+      await clickTab(tab);
+      steps.push([`back to ${tab}`, await evaluate(visibleBadges("#combatPlayerStatuses"))]);
+      if (width < 768) {
+        for (const label of ["log expanded", "log collapsed"]) { await evaluate("els.combatLogToggle.click()"); await frame(); steps.push([label, await evaluate(visibleBadges("#combatPlayerStatuses"))]); }
+      }
+      await evaluate("fitStatusRows(els.combatScreen); fitStatusRows(els.combatScreen)");
+      steps.push(["refit twice", await evaluate(visibleBadges("#combatPlayerStatuses"))]);
+      const name = `B1 ${width}x${height} ${source} ${tab}`;
+      measurements[name] = steps;
+      const keys = steps.map(([, v]) => JSON.stringify([v.shown, v.more]));
+      check(new Set(keys).size === 1, `${name}: same visible badges at every step ${JSON.stringify(steps.map(([k, v]) => [k, v.shown.length, v.more]))}`);
+      if (width >= 768) check(steps.every(([, v]) => v.shown.length === v.total && v.total === 3 && !v.more), `${name}: all 3 player statuses visible, no +N`);
+      else check(steps.every(([, v]) => v.lines === 1 && (v.shown.length === v.total ? !v.more : v.more === `+${v.total - v.shown.length}`)), `${name}: one line, overflow as +N`);
+    }
+  }
+  await viewport(1280, 800);
+  await evaluate("show(fx.crowd4.busy, 'skill')");
+  await screenshot("b1-4enemies-statuses-skill-1280x800");
+
+  // B2 (F2): desktop with 2-4 enemies on every tab.
+  for (const [width, height] of [[1280, 800], [1920, 1080], [1024, 768]]) {
+    await viewport(width, height);
+    for (const [name, source] of [...DUO, ...CROWDS]) {
+      await evaluate(`show(${source})`);
+      for (const tab of await tabsOf()) {
+        await clickTab(tab);
+        const m = await evaluate("layout()");
+        const label = `B2 ${width}x${height} ${name} ${tab}`;
+        measurements[label] = brief(m);
+        const count = m.enemies.length;
+        check(m.arenaClear && m.enemies.every(e => e.clearOfDeck) && m.player.clearOfDeck && m.log.clearOfDeck, `${label}: battle area, enemy cards, player card and log clear of the command deck`);
+        if (width === 1024) continue;
+        check(m.enemies.every(e => e.inView) && m.player.inView, `${label}: every enemy card and the player card inside the viewport`);
+        check(Math.max(...m.enemies.map(e => e.box.top)) - Math.min(...m.enemies.map(e => e.box.top)) <= 1, `${label}: ${count} enemy cards in one row`);
+        const heights = m.enemies.map(e => e.portrait);
+        check(Math.max(...heights) - Math.min(...heights) <= 1 && Math.min(...heights) >= 96, `${label}: enemy portraits equal and >= 96px (${heights.map(h => h.toFixed(1))})`);
+        check(m.enemies.every(e => e.inside), `${label}: HP bar, status row and charge warning inside every card`);
+        const need = Math.min(count <= 2 ? 2 : 1, m.log.entries);
+        check(width !== 1280 || m.log.whole >= need, `${label}: ${m.log.whole} whole log entries (need ${need})`);
+        check(m.log.whole >= 1, `${label}: at least one whole log entry`);
+        check(m.arenaScroll.scroll <= m.arenaScroll.client + 1, `${label}: battle area has no vertical scroll ${JSON.stringify(m.arenaScroll)}`);
+      }
+      await clickTab("skill");
+      if (name !== "2-plain" && name !== "2-charging") await screenshot(`b2-${name}-${width}x${height}`);
+    }
+  }
+
+  // B3 (F3): narrow screens with 2-4 enemies, with and without statuses.
+  for (const [width, height] of [[375, 812], [320, 640]]) {
+    await viewport(width, height);
+    for (const [name, source] of [...DUO, ...CROWDS]) {
+      for (const tab of ["attack", "skill"]) {
+        await evaluate(`show(${source}, '${tab}')`);
+        await frame();
+        const m = await evaluate("layout()");
+        const label = `B3 ${width}x${height} ${name} ${tab}`;
+        measurements[label] = brief(m);
+        const count = m.enemies.length;
+        check(m.player.bars.length === 3 && m.player.bars.every(Boolean), `${label}: player HP/MP/SP in view and uncovered ${JSON.stringify(m.player.bars)}`);
+        if (width === 375) {
+          check(m.enemies.every(e => e.name && e.hp), `${label}: every enemy name and HP bar in view and uncovered ${JSON.stringify(m.enemies.map(e => [e.name, e.hp]))}`);
+          check(m.enemies.every(e => e.inside && e.unscrolled), `${label}: status row and charge warning whole inside every card, no scrolling ${JSON.stringify(m.enemies.map(e => [e.inside, e.unscrolled]))}`);
+        }
+        const need = Math.min(width === 375 && count <= 2 ? 2 : 1, m.actionRowsTotal);
+        check(m.actionRows >= need, `${label}: ${m.actionRows} whole action rows (need ${need})`);
+        check(m.noHorizontal, `${label}: no horizontal overflow`);
+      }
+      if (name !== "2-plain") await screenshot(`b3-${name}-${width}x${height}`);
+    }
+  }
+
+  // B4 (F4): one name tag per enemy skill; a lone skill keeps its hit chance and element.
+  await viewport(1280, 800);
+  for (const source of ["fx.skill_row", "fx.crowd4.busy"]) {
+    await evaluate(`show(${source})`);
+    const rows = await evaluate(`${source}.combat.enemies.map(e => { const c=enemyCard(e.id); const row=c.querySelector('.enemy-skill-tags');
+      const tags=row ? [...row.children] : []; const names=tags.filter(t=>t.classList.contains('skill-name')); const more=tags.find(t=>t.classList.contains('skill-more'));
+      return {id:e.id, skills:(e.skills||[]).map(s=>({name:s.name, accuracy:s.accuracy, element:s.element ? elementLabel(s.element) : '', description:displayText(s.description||'')})),
+        names:names.map(n=>n.textContent), titles:names.map(n=>n.title), more:more ? Number(more.textContent.slice(1)) : 0, others:tags.filter(t=>!t.classList.contains('skill-name') && t!==more).map(t=>t.textContent)}; })`);
+    measurements[`B4 ${source}`] = rows;
+    for (const row of rows) {
+      const label = `B4 ${source} ${row.id} (${row.skills.length} skills)`;
+      check(row.names.length + row.more === row.skills.length && row.names.length <= 4, `${label}: ${row.names.length} names + ${row.more} folded = skill count`);
+      check(row.names.every((n, i) => n === row.skills[i].name), `${label}: names in skill order`);
+      check(row.titles.every((t, i) => { const s = row.skills[i]; return (!s.description || t.includes(s.description)) && (s.accuracy === undefined || t.includes(`命中 ${s.accuracy}%`)) && (!s.element || t.includes(s.element)); }),
+        `${label}: every name tag's title has description, hit chance and element`);
+      if (row.skills.length === 1) {
+        const s = row.skills[0];
+        check(JSON.stringify(row.others) === JSON.stringify([`命中 ${s.accuracy}%`, s.element].filter(t => t && !t.includes("undefined"))), `${label}: lone skill shows name, hit and element ${JSON.stringify(row.others)}`);
+      } else check(row.others.length === 0, `${label}: several skills show names only`);
+    }
+    if (source === "fx.skill_row") await screenshot("b4-skill-tags-1280x800");
+  }
+  // Minor: a long charged move name may wrap but stays inside its card.
+  for (const [width, height] of [[1280, 800], [375, 812], [320, 640]]) {
+    await viewport(width, height);
+    await evaluate(`(() => { const s=structuredClone(fx.charge.steps[0].session); const e=s.combat.enemies.find(x=>x.charging);
+      e.charging.ability.name='超長い名前の技能弐 ― 地獄の業火連撃乱舞ABCDEFGHIJKLMNOP'; show(s); })()`);
+    const ok = await evaluate(`(() => { const n=document.querySelector('.combat-charge'); const c=n.closest('.combat-enemy').getBoundingClientRect(); const b=n.getBoundingClientRect();
+      return b.left>=c.left-.5 && b.right<=c.right+.5 && n.scrollWidth<=n.clientWidth+1 && noOverflow(); })()`);
+    check(ok, `minor ${width}x${height}: long charged move name wraps inside its card`);
+  }
+}
+
+async function fullRun() {
   // A1: charge warning, timing wording vs. the engine's actual release round.
   const expected = turns => turns <= 1 ? "次の敵の行動で発動" : `発動まであと${turns}ターン`;
   for (const key of ["charge", "charge_long"]) {
@@ -199,6 +317,9 @@ try {
   for (const [label, width, height] of VIEWS) {
     await viewport(width, height);
     await evaluate("show(fx.statuses.session)");
+    // 057b: measured after a re-fit, i.e. the state the player is left looking at.
+    await evaluate("dispatchEvent(new Event('resize'))");
+    await frame();
     await statusChecks("A4", label, "#combatEnemies .combat-enemy:first-child .combat-statuses");
     await statusChecks("A10", label, "#combatPlayerStatuses", label === "desktop" ? 3 : 1);
     await screenshot(`a4-statuses-${label}`);
@@ -310,6 +431,69 @@ try {
     await evaluate("document.querySelector('#passiveDialog').close(); show(fx.statuses.session)");
     await screenshot(`review-051-statuses-${label}`);
   }
+}
+
+try {
+  await cdp("Page.enable");
+  await cdp("Runtime.enable");
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await viewport(1280, 800);
+  await cdp("Page.navigate", { url: origin });
+  await waitFor("document.readyState === 'complete' && document.querySelectorAll('.char-card').length > 0");
+  await evaluate(`(async () => {
+    window.fx = await fetchJson('/057-fixtures');
+    window.show = (session, tab) => { state.combatBusy=false; state.combatIntroSeenId=session.combat?.id || '';
+      if (tab) state.combatActionTab = tab;
+      document.querySelector('#passiveDialog').open && document.querySelector('#passiveDialog').close();
+      els.startScreen.style.display='none'; els.gameScreen.style.display=''; renderSession(structuredClone(session));
+      const arena=document.querySelector('.combat-arena'); if (arena) arena.scrollTop=0; };
+    window.box = el => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}; };
+    window.inViewport = el => { const r=el.getBoundingClientRect(); return r.width>0 && r.height>0 && r.left>=0 && r.top>=0 && r.right<=innerWidth+.5 && r.bottom<=innerHeight+.5; };
+    // Visible means the painted pixels at the center and inset corners belong to the element (not clipped or covered).
+    window.unobscured = el => { const r=el.getBoundingClientRect(); const pts=[[r.left+r.width/2,r.top+r.height/2],[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]];
+      return pts.every(([x,y]) => { const hit=document.elementFromPoint(x,y); return hit && (hit===el || el.contains(hit)); }); };
+    window.enemyCard = id => [...els.combatEnemies.children].find(n => n.dataset.combatTarget === id);
+    window.rgba = text => { const p=text.match(/rgba?\\(([^)]+)\\)/)[1].split(/[\\s,\\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; };
+    window.over = (top, bottom) => ({r:top.r*top.a+bottom.r*(1-top.a), g:top.g*top.a+bottom.g*(1-top.a), b:top.b*top.a+bottom.b*(1-top.a), a:1});
+    window.background = el => { const layers=[]; for (let n=el; n; n=n.parentElement) { const c=rgba(getComputedStyle(n).backgroundColor); if (c.a>0) layers.push(c); if (c.a>=1) break; }
+      let base={r:0,g:0,b:0,a:1}; for (const layer of layers.reverse()) base=over(layer, base); return base; };
+    window.luminance = c => { const f=v=>{v/=255; return v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4;}; return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b); };
+    window.contrast = el => { const bg=background(el); const fg=over(rgba(getComputedStyle(el).color), bg); const a=luminance(fg), b=luminance(bg); return (Math.max(a,b)+.05)/(Math.min(a,b)+.05); };
+    window.singleLine = el => { const cs=getComputedStyle(el); const lh=parseFloat(cs.lineHeight) || parseFloat(cs.fontSize)*1.3; return el.getClientRects().length===1 && el.getBoundingClientRect().height < lh*2 && cs.whiteSpace==='nowrap'; };
+    window.noOverflow = () => ['html','.combat-screen','.combat-arena','.combat-command-deck','#combatActions'].every(s => { const n=s==='html'?document.documentElement:document.querySelector(s); return !n || n.scrollWidth<=n.clientWidth; });
+    window.placeholder = String.fromCharCode(0x3010, 0x4EEE, 0x3011);
+    // 057b layout probe: what the player sees after every re-fit has run.
+    window.hits = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
+    window.centerClear = el => { if (!el || !el.getClientRects().length) return false; const r=el.getBoundingClientRect(); const x=r.left+r.width/2, y=r.top+r.height/2;
+      if (r.width<=0 || r.height<=0 || x<0 || y<0 || x>innerWidth || y>innerHeight) return false; const hit=document.elementFromPoint(x,y); return !!hit && (hit===el || el.contains(hit)); };
+    window.layout = () => { const deckNode=document.querySelector('.combat-command-deck'), deck=deckNode.getBoundingClientRect(), arenaNode=document.querySelector('.combat-arena'), arena=arenaNode.getBoundingClientRect();
+      const r=n=>{const b=n.getBoundingClientRect(); return {left:b.left,top:b.top,right:b.right,bottom:b.bottom,width:b.width,height:b.height};};
+      // Where the arena scrolls, only the part inside its visible box can meet the deck.
+      const shown=b=>({left:Math.max(b.left,arena.left), top:Math.max(b.top,arena.top), right:Math.min(b.right,arena.right), bottom:Math.min(b.bottom,arena.bottom)});
+      const clear=b=>{const v=shown(b); return v.right<=v.left || v.bottom<=v.top || !hits(v, deck);};
+      const inView=b=>b.width>0 && b.height>0 && b.left>=-.5 && b.top>=-.5 && b.right<=innerWidth+.5 && b.bottom<=innerHeight+.5;
+      const cards=[...els.combatEnemies.querySelectorAll('.combat-enemy')], player=document.querySelector('.player-combatant');
+      const logBox=els.combatLog.getBoundingClientRect();
+      const wholeLog=[...els.combatLog.children].filter(e=>{const b=e.getBoundingClientRect(); return b.height>0 && b.top>=Math.max(logBox.top,0)-.5 && b.bottom<=Math.min(logBox.bottom,innerHeight,deck.top)+.5 && centerClear(e);}).length;
+      const actionRows=new Set([...els.combatActions.children].map(b=>b.getBoundingClientRect()).filter(b=>b.height>0 && b.top>=Math.max(deck.top,0)-.5 && b.bottom<=Math.min(deck.bottom,innerHeight)+.5).map(b=>Math.round(b.top))).size;
+      const screen=els.combatScreen;
+      return { enemies:cards.map(c=>({id:c.dataset.combatTarget, box:r(c), inView:inView(c.getBoundingClientRect()), clearOfDeck:clear(c.getBoundingClientRect()),
+          portrait:c.querySelector('.combat-enemy-image')?.getBoundingClientRect().height || 0, name:centerClear(c.querySelector('h3')), hp:centerClear(c.querySelector('.combat-resource.hp i')),
+          inside:[c.querySelector('.combat-resource.hp'), c.querySelector('.combat-statuses'), c.querySelector('.combat-charge')].filter(n=>n && n.getClientRects().length).every(n=>{const a=n.getBoundingClientRect(), b=c.getBoundingClientRect(); return a.left>=b.left-.5 && a.right<=b.right+.5 && a.top>=b.top-.5 && a.bottom<=b.bottom+.5;}),
+          // Status row and charge warning not cut off by the enemy area's own scroll box.
+          unscrolled:[c.querySelector('.combat-statuses'), c.querySelector('.combat-charge')].filter(n=>n && n.getClientRects().length).every(n=>{const a=n.getBoundingClientRect(), v=els.combatEnemies.getBoundingClientRect(); return a.top>=v.top-.5 && a.bottom<=v.bottom+.5;}) })),
+        player:{box:r(player), inView:inView(player.getBoundingClientRect()), clearOfDeck:clear(player.getBoundingClientRect()), bars:[...player.querySelectorAll('.combat-resource')].map(n=>inView(n.getBoundingClientRect()) && centerClear(n.querySelector('i')))},
+        log:{box:r(els.combatLog), clearOfDeck:clear(logBox), whole:wholeLog, entries:els.combatLog.children.length},
+        deck:r(deckNode), arenaClear:!hits(arena, deck), actionRows, actionRowsTotal:new Set([...els.combatActions.children].map(b=>Math.round(b.getBoundingClientRect().top))).size,
+        arenaScroll:{scroll:arenaNode.scrollHeight, client:arenaNode.clientHeight, overflowY:getComputedStyle(arenaNode).overflowY},
+        screenScroll:{scroll:screen.scrollHeight, client:screen.clientHeight}, noHorizontal:noOverflow() && document.documentElement.scrollWidth<=innerWidth };
+    };
+  })()`);
+
+  if (mode === "baseline") await baselineRun();
+  else if (mode === "057b") await run057b();
+  else { await fullRun(); await run057b(); }
+  if (failures.length) throw new Error(`${failures.length} checks failed`);
   check(errors.length === 0, "no browser exceptions");
   console.log(`${checks.length} browser checks passed`);
 } catch (error) {

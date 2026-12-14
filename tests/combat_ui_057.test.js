@@ -3,21 +3,29 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const source = fs.readFileSync("client/app.js", "utf8");
-function slice(startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  const end = source.indexOf(endMarker, start);
-  assert(start >= 0 && end > start, `missing ${startMarker}`);
-  return source.slice(start, end);
+// Pulls one top-level declaration out of app.js by name, so moving functions around does not break the test.
+function extract(name) {
+  const constant = source.match(new RegExp(`^const ${name} = [^\\n]*;$`, "m"));
+  if (constant) return constant[0];
+  const start = source.search(new RegExp(`^(async )?function ${name}\\(`, "m"));
+  assert(start >= 0, `missing function ${name}`);
+  let depth = 0;
+  for (let i = source.indexOf("{", start); i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    else if (source[i] === "}" && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error(`unbalanced function ${name}`);
 }
+const names = ["PLACEHOLDER_MARK", "displayText", "chargeTurnsLeft", "chargeTimingText", "statusCategory", "limitTags",
+  "abilityTagTexts", "enemySkillTitle", "ENEMY_SKILL_LIMIT", "renderEnemySkillTags"];
 const context = {
   state: { statusDefs: { poison: { id: "poison", kind: "dot", tags: ["poison", "debuff"] }, haste: { id: "haste", kind: "modifier", tags: ["buff"] } } },
+  escapeHtml: (text) => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
+  elementLabel: (element) => ({ physical: "物理", fire: "炎" })[element] || String(element).toUpperCase(),
 };
+context.escapeAttr = (value) => context.escapeHtml(value).replaceAll('"', "&quot;");
 vm.createContext(context);
-vm.runInContext([
-  slice("const PLACEHOLDER_MARK", "function combatChargeMarkup("),
-  slice("function statusCategory(", "function renderCombatActions("),
-  slice("function limitTags(", "function renderAbilityTags("),
-].join("\n") + "\nthis.api = {displayText, chargeTurnsLeft, chargeTimingText, statusCategory, limitTags};", context);
+vm.runInContext(names.map(extract).join("\n") + `\nthis.api = {${names.join(", ")}};`, context);
 const api = context.api;
 
 // Engine-recorded charge steps arrive on stdin from tests/test_combat_ui_057.py.
@@ -42,4 +50,20 @@ assert.equal(api.statusCategory({ id: "unknown_status" }), "", "unknown ids stay
 const many = ["a", "b", "c", "d", "e", "f", "g", "CT 残り2", "h"];
 assert.deepEqual([...api.limitTags(many, 6)], ["a", "b", "c", "d", "e", "CT 残り2"]);
 assert.deepEqual([...api.limitTags(["a", "CT3", "b"], 6)], ["a", "CT3", "b"]);
+
+// 057b F4: one name tag per enemy skill; a lone skill keeps its hit chance and element; placeholders never show.
+const tagsOf = (html) => [...html.matchAll(/<i( class="([^"]*)")?( title="([^"]*)")?>([^<]*)<\/i>/g)]
+  .map((m) => ({ cls: m[2] || "", title: m[4] || "", text: m[5] }));
+const skill = (n, extra = {}) => ({ id: `s${n}`, name: `技${n}`, accuracy: 70 + n, element: "fire", damage: "1d6", description: `${mark}説明${n}`, ...extra });
+const lone = tagsOf(api.renderEnemySkillTags([skill(1)]));
+assert.deepEqual(lone.map((t) => t.text), ["技1", "命中 71%", "炎"]);
+assert.match(lone[0].title, /説明1.*命中 71%.*炎/);
+assert(!lone[0].title.includes(mark));
+const six = tagsOf(api.renderEnemySkillTags([1, 2, 3, 4, 5, 6].map((n) => skill(n))));
+assert.deepEqual(six.map((t) => t.text), ["技1", "技2", "技3", "技4", "+2"]);
+assert(six.slice(0, 4).every((t, i) => t.cls === "skill-name" && t.title.includes(`説明${i + 1}`) && t.title.includes(`命中 ${71 + i}%`) && t.title.includes("炎")));
+assert(six[4].cls === "skill-more" && six[4].title.includes("技5") && six[4].title.includes("技6"));
+assert.deepEqual(tagsOf(api.renderEnemySkillTags([skill(1), skill(2)])).map((t) => t.text), ["技1", "技2"]);
+assert.equal(api.renderEnemySkillTags([]), "");
+assert.deepEqual(tagsOf(api.renderEnemySkillTags([skill(1, { name: `${mark}仮の技` })])).map((t) => t.text)[0], "仮の技");
 console.log(`combat ui 057: ${steps.length} engine charge steps and helper cases passed`);

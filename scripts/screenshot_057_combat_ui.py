@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 from host import combat, progression, state, status_effects
 from scripts.balance import checkpoints, sim
+from scripts import screenshot_choices
 from scripts.screenshot_choices import Handler as StaticHandler, ROOT
 
 CHARGE_LOCATION = "goblin_fort_fourth"
@@ -142,11 +143,53 @@ def passive_session() -> dict[str, Any]:
     return public
 
 
+CROWD_LOCATIONS = {3: "cave_lava_room", 4: "cave_crystal_corridor"}
+# In-memory only: these fights have no telegraphed move, so the goblin king's charged cleave is lent to one enemy type.
+CROWD_CHARGER = {3: "fire_wisp", 4: "ruby_golem"}
+CROWD_STATUSES = ("poison", "weaken", "haste")
+
+
+def crowd_sessions(count: int) -> dict[str, Any]:
+    """3- and 4-enemy fights from the scenario: plain, and charging with three statuses on every combatant."""
+    plain = state.public_session(_battle(CROWD_LOCATIONS[count], level=5))
+    pack = deepcopy(state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO))
+    enemies = {enemy["id"]: enemy for enemy in pack["enemies"]}
+    lent = deepcopy(next(skill for skill in enemies["goblin_king"]["skills"] if skill.get("telegraph")))
+    enemies[CROWD_CHARGER[count]]["skills"] = [*enemies[CROWD_CHARGER[count]].get("skills", []), lent]
+    session = _battle(CROWD_LOCATIONS[count], pack=pack, level=5)
+    rng = random.Random(57)
+    for _ in range(12):
+        if any(enemy.get("charging") for enemy in session["combat"]["enemies"]):
+            break
+        combat.perform_combat_action(session, "defend", "", session["combat"]["enemies"][0]["id"], rng=rng)
+    assert any(enemy.get("charging") for enemy in session["combat"]["enemies"]), "crowd fight never charged"
+    for actor in (session["character"], *session["combat"]["enemies"]):
+        for status_id in CROWD_STATUSES:
+            assert status_effects.apply(session, actor, status_id, session["character"], rng)
+    return {"plain": plain, "busy": state.public_session(session),
+            "variant": f"{CROWD_CHARGER[count]} lent goblin_king's telegraphed skill (in-memory)"}
+
+
+def skill_row_session() -> dict[str, Any]:
+    """F4: a real 1-skill enemy (goblin king) beside constructed 3- and 6-skill enemies built from scenario skills."""
+    session = _battle(CHARGE_LOCATION)
+    pack = session["scenario_pack"]
+    pool = [deepcopy(skill) for enemy in pack["enemies"] for skill in enemy.get("skills", []) if skill.get("name")]
+    public = state.public_session(session)
+    enemies = public["combat"]["enemies"]
+    second = enemies[1]
+    second["skills"] = pool[:3]
+    third = deepcopy(second)
+    third.update(id=f"{second['id']}x", skills=pool[3:9])
+    enemies.append(third)
+    return public
+
+
 def fixtures() -> dict[str, Any]:
     cooldown = cooldown_session()
     return {"plain": state.public_session(_battle(CHARGE_LOCATION, level=5)), "charge": charge_sequence(), "charge_long": charge_sequence(2), "cooldown": cooldown,
             "many_tags": many_tags(cooldown), "statuses": status_session(), "hazard": hazard_session(),
-            "passive": passive_session()}
+            "passive": passive_session(), "crowd3": crowd_sessions(3), "crowd4": crowd_sessions(4), "skill_row": skill_row_session()}
 
 
 class Handler(StaticHandler):
@@ -169,7 +212,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "eval/reports/screens/057")
     parser.add_argument("--browser", type=Path)
+    parser.add_argument("--baseline-client", type=Path,
+                        help="serve this client directory (e.g. an export of 60cdc92:client) and only take the 057b baseline captures")
+    parser.add_argument("--only-057b", action="store_true", help="iteration aid: run only the 057b checks and report every failure")
     args = parser.parse_args()
+    if args.baseline_client:
+        screenshot_choices.CLIENT = args.baseline_client.resolve()
     browser = args.browser or next((p for p in (
         Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
         Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")) if p.is_file()), None)
@@ -209,7 +257,7 @@ def main() -> int:
         if not port:
             raise RuntimeError("Chromium did not expose its local debugging port")
         result = subprocess.run(["node", str(ROOT / "scripts/screenshot_057_combat_ui.mjs"), port,
-            f"http://127.0.0.1:{server.server_port}", str(args.output.resolve())],
+            f"http://127.0.0.1:{server.server_port}", str(args.output.resolve()), "baseline" if args.baseline_client else "057b" if args.only_057b else "full"],
             capture_output=True, text=True, encoding="utf-8", timeout=240,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         print(result.stdout, end="")

@@ -8,7 +8,7 @@
     "A1 charge[0] desktop: '次の敵の行動で発動' matches engine release in R4 (shown at R4)",
     "A1 charge[0] mobile: charge hint present",
     "A1 charge[0] mobile: hint names 王の大断ち",
-    "A1 charge[0] mobile: hint inside 375x812 viewport, unclipped and uncovered {\"x\":21,\"y\":406.75,\"w\":152.5,\"h\":62.4375,\"right\":173.5,\"bottom\":469.1875}",
+    "A1 charge[0] mobile: hint inside 375x812 viewport, unclipped and uncovered {\"x\":21,\"y\":404.75,\"w\":152.5,\"h\":62.4375,\"right\":173.5,\"bottom\":467.1875}",
     "A1 charge[0] mobile: hint carries ability tags",
     "A1 charge[0] mobile: '次の敵の行動で発動' matches engine release in R4 (shown at R4)",
     "A1 charge: hint gone after release",
@@ -97,7 +97,7 @@
     "A5 375x812 statuses.session: no horizontal overflow",
     "A5 375x812 statuses.session: 2/2 action rows fully visible (need 2)",
     "A5 375x812 statuses.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
-    "A5 375x812 statuses.session: player status row clear of the command deck and unclipped {\"clear\":true,\"inArena\":true,\"row\":[498.75,520.75],\"deckTop\":532.015625,\"arenaBottom\":524.015625}",
+    "A5 375x812 statuses.session: player status row clear of the command deck and unclipped {\"clear\":true,\"inArena\":true,\"row\":[469.015625,491.015625],\"deckTop\":536.015625,\"arenaBottom\":530.015625}",
     "A5 375x812 many_tags: no horizontal overflow",
     "A5 375x812 many_tags: 2/2 action rows fully visible (need 2)",
     "A5 375x812 many_tags: player HP/MP/SP bars visible without scrolling [true,true,true]",
@@ -114,7 +114,7 @@
     "A5 320x640 statuses.session: no horizontal overflow",
     "A5 320x640 statuses.session: 1/2 action rows fully visible (need 1)",
     "A5 320x640 statuses.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
-    "A5 320x640 statuses.session: player status row clear of the command deck and unclipped {\"clear\":true,\"inArena\":true,\"row\":[348.1875,370.1875],\"deckTop\":410.40625,\"arenaBottom\":402.40625}",
+    "A5 320x640 statuses.session: player status row clear of the command deck and unclipped {\"clear\":true,\"inArena\":true,\"row\":[324.484375,346.484375],\"deckTop\":410.40625,\"arenaBottom\":404.40625}",
     "A5 320x640 statuses.session: every enemy HP bar visible [true,true]",
     "A5 320x640 statuses.session: charge warnings visible (0)",
     "A5 320x640 many_tags: no horizontal overflow",
@@ -135,7 +135,7 @@
     "A9 desktop charging: enemy portraits >= 96px",
     "A9 desktop charging: 2 whole log entries visible of 10 (arena bottom 568.859375, deck top 584.859375)",
     "A9 desktop: goblin_king:1 portrait stable across plain/statuses/charging (96.0, 96.0, 96.0)",
-    "A9 desktop: player portrait stable (176.0, 176.0, 176.0)",
+    "A9 desktop: player portrait stable (120.0, 120.0, 120.0)",
     "A9 mobile plain: enemy portraits equal (227.4, 227.4)",
     "A9 mobile plain: HP bar, status row and charge warning inside their cards [true,true]",
     "A9 mobile statuses: enemy portraits equal (227.4, 227.4)",
@@ -144,19 +144,19 @@
     "A9 mobile charging: HP bar, status row and charge warning inside their cards [true,true]",
     "A9 mobile: goblin_king:1 portrait stable across plain/statuses/charging (227.4, 227.4, 227.4)",
     "A9 mobile: player portrait stable (40.0, 40.0, 40.0)",
-    "A11 1280x800 plain: log [419.921875,554.859375] ends above command deck 570.859375",
+    "A11 1280x800 plain: log [413.921875,554.859375] ends above command deck 570.859375",
     "A11 1280x800 plain: bottom visible log entry is whole",
-    "A11 1280x800 statuses: log [451.921875,563.921875] ends above command deck 570.859375",
+    "A11 1280x800 statuses: log [445.921875,554.859375] ends above command deck 570.859375",
     "A11 1280x800 statuses: bottom visible log entry is whole",
     "A11 1280x800 statuses: 2 whole log entries",
-    "A11 1280x800 charging: log [470.109375,582.109375] ends above command deck 584.859375",
+    "A11 1280x800 charging: log [464.109375,568.859375] ends above command deck 584.859375",
     "A11 1280x800 charging: bottom visible log entry is whole",
     "A11 1280x800 charging: 2 whole log entries",
-    "A11 1920x1080 plain: log [453.515625,834.859375] ends above command deck 850.859375",
+    "A11 1920x1080 plain: log [447.515625,834.859375] ends above command deck 850.859375",
     "A11 1920x1080 plain: bottom visible log entry is whole",
-    "A11 1920x1080 statuses: log [485.515625,834.859375] ends above command deck 850.859375",
+    "A11 1920x1080 statuses: log [479.515625,834.859375] ends above command deck 850.859375",
     "A11 1920x1080 statuses: bottom visible log entry is whole",
-    "A11 1920x1080 charging: log [503.703125,848.859375] ends above command deck 864.859375",
+    "A11 1920x1080 charging: log [497.703125,848.859375] ends above command deck 864.859375",
     "A11 1920x1080 charging: bottom visible log entry is whole",
     "A6 desktop: separate ⚠ hazard line",
     "A6 desktop: warning no longer appended to risk text",
@@ -164,6 +164,641 @@
     "A6 mobile: warning no longer appended to risk text",
     "A7 reduced=false: pulse on ({\"name\":\"combat-charge-pulse\",\"running\":1})",
     "A7 reduced=true: pulse off ({\"name\":\"none\",\"running\":0})",
+    "B1 1280x800 fx.statuses.session attack: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab skill\",3,\"\"],[\"back to attack\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 1280x800 fx.statuses.session attack: all 3 player statuses visible, no +N",
+    "B1 1280x800 fx.statuses.session skill: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab attack\",3,\"\"],[\"back to skill\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 1280x800 fx.statuses.session skill: all 3 player statuses visible, no +N",
+    "B1 1280x800 fx.crowd4.busy attack: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab skill\",3,\"\"],[\"back to attack\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 1280x800 fx.crowd4.busy attack: all 3 player statuses visible, no +N",
+    "B1 1280x800 fx.crowd4.busy skill: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab attack\",3,\"\"],[\"back to skill\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 1280x800 fx.crowd4.busy skill: all 3 player statuses visible, no +N",
+    "B1 375x812 fx.statuses.session attack: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab skill\",3,\"\"],[\"back to attack\",3,\"\"],[\"log expanded\",3,\"\"],[\"log collapsed\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 375x812 fx.statuses.session attack: one line, overflow as +N",
+    "B1 375x812 fx.statuses.session skill: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab attack\",3,\"\"],[\"back to skill\",3,\"\"],[\"log expanded\",3,\"\"],[\"log collapsed\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 375x812 fx.statuses.session skill: one line, overflow as +N",
+    "B1 375x812 fx.crowd4.busy attack: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab skill\",3,\"\"],[\"back to attack\",3,\"\"],[\"log expanded\",3,\"\"],[\"log collapsed\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 375x812 fx.crowd4.busy attack: one line, overflow as +N",
+    "B1 375x812 fx.crowd4.busy skill: same visible badges at every step [[\"first render\",3,\"\"],[\"window resized\",3,\"\"],[\"tab attack\",3,\"\"],[\"back to skill\",3,\"\"],[\"log expanded\",3,\"\"],[\"log collapsed\",3,\"\"],[\"refit twice\",3,\"\"]]",
+    "B1 375x812 fx.crowd4.busy skill: one line, overflow as +N",
+    "B2 1280x800 2-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-plain attack: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-plain attack: 2 enemy cards in one row",
+    "B2 1280x800 2-plain attack: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-plain attack: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-plain attack: 1 whole log entries (need 1)",
+    "B2 1280x800 2-plain attack: at least one whole log entry",
+    "B2 1280x800 2-plain attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-plain skill: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-plain skill: 2 enemy cards in one row",
+    "B2 1280x800 2-plain skill: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-plain skill: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-plain skill: 1 whole log entries (need 1)",
+    "B2 1280x800 2-plain skill: at least one whole log entry",
+    "B2 1280x800 2-plain skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-plain item: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-plain item: 2 enemy cards in one row",
+    "B2 1280x800 2-plain item: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-plain item: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-plain item: 1 whole log entries (need 1)",
+    "B2 1280x800 2-plain item: at least one whole log entry",
+    "B2 1280x800 2-plain item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-plain tactics: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-plain tactics: 2 enemy cards in one row",
+    "B2 1280x800 2-plain tactics: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-plain tactics: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-plain tactics: 1 whole log entries (need 1)",
+    "B2 1280x800 2-plain tactics: at least one whole log entry",
+    "B2 1280x800 2-plain tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-statuses attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-statuses attack: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-statuses attack: 2 enemy cards in one row",
+    "B2 1280x800 2-statuses attack: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-statuses attack: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-statuses attack: 3 whole log entries (need 2)",
+    "B2 1280x800 2-statuses attack: at least one whole log entry",
+    "B2 1280x800 2-statuses attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-statuses skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-statuses skill: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-statuses skill: 2 enemy cards in one row",
+    "B2 1280x800 2-statuses skill: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-statuses skill: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-statuses skill: 2 whole log entries (need 2)",
+    "B2 1280x800 2-statuses skill: at least one whole log entry",
+    "B2 1280x800 2-statuses skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-statuses item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-statuses item: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-statuses item: 2 enemy cards in one row",
+    "B2 1280x800 2-statuses item: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-statuses item: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-statuses item: 3 whole log entries (need 2)",
+    "B2 1280x800 2-statuses item: at least one whole log entry",
+    "B2 1280x800 2-statuses item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-statuses tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-statuses tactics: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-statuses tactics: 2 enemy cards in one row",
+    "B2 1280x800 2-statuses tactics: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-statuses tactics: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-statuses tactics: 3 whole log entries (need 2)",
+    "B2 1280x800 2-statuses tactics: at least one whole log entry",
+    "B2 1280x800 2-statuses tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-charging attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-charging attack: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-charging attack: 2 enemy cards in one row",
+    "B2 1280x800 2-charging attack: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-charging attack: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-charging attack: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging attack: at least one whole log entry",
+    "B2 1280x800 2-charging attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-charging skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-charging skill: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-charging skill: 2 enemy cards in one row",
+    "B2 1280x800 2-charging skill: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-charging skill: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-charging skill: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging skill: at least one whole log entry",
+    "B2 1280x800 2-charging skill: battle area has no vertical scroll {\"scroll\":406,\"client\":406,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-charging item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-charging item: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-charging item: 2 enemy cards in one row",
+    "B2 1280x800 2-charging item: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-charging item: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-charging item: 2 whole log entries (need 2)",
+    "B2 1280x800 2-charging item: at least one whole log entry",
+    "B2 1280x800 2-charging item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
+    "B2 1280x800 2-charging tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 2-charging tactics: every enemy card and the player card inside the viewport",
+    "B2 1280x800 2-charging tactics: 2 enemy cards in one row",
+    "B2 1280x800 2-charging tactics: enemy portraits equal and >= 96px (96.0,96.0)",
+    "B2 1280x800 2-charging tactics: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 2-charging tactics: 3 whole log entries (need 2)",
+    "B2 1280x800 2-charging tactics: at least one whole log entry",
+    "B2 1280x800 2-charging tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-plain attack: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-plain attack: 3 enemy cards in one row",
+    "B2 1280x800 3-plain attack: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-plain attack: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-plain attack: 1 whole log entries (need 1)",
+    "B2 1280x800 3-plain attack: at least one whole log entry",
+    "B2 1280x800 3-plain attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-plain skill: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-plain skill: 3 enemy cards in one row",
+    "B2 1280x800 3-plain skill: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-plain skill: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-plain skill: 1 whole log entries (need 1)",
+    "B2 1280x800 3-plain skill: at least one whole log entry",
+    "B2 1280x800 3-plain skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-plain item: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-plain item: 3 enemy cards in one row",
+    "B2 1280x800 3-plain item: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-plain item: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-plain item: 1 whole log entries (need 1)",
+    "B2 1280x800 3-plain item: at least one whole log entry",
+    "B2 1280x800 3-plain item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-plain tactics: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-plain tactics: 3 enemy cards in one row",
+    "B2 1280x800 3-plain tactics: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-plain tactics: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-plain tactics: 1 whole log entries (need 1)",
+    "B2 1280x800 3-plain tactics: at least one whole log entry",
+    "B2 1280x800 3-plain tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-busy attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-busy attack: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-busy attack: 3 enemy cards in one row",
+    "B2 1280x800 3-busy attack: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-busy attack: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-busy attack: 3 whole log entries (need 1)",
+    "B2 1280x800 3-busy attack: at least one whole log entry",
+    "B2 1280x800 3-busy attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-busy skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-busy skill: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-busy skill: 3 enemy cards in one row",
+    "B2 1280x800 3-busy skill: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-busy skill: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-busy skill: 2 whole log entries (need 1)",
+    "B2 1280x800 3-busy skill: at least one whole log entry",
+    "B2 1280x800 3-busy skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-busy item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-busy item: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-busy item: 3 enemy cards in one row",
+    "B2 1280x800 3-busy item: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-busy item: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-busy item: 2 whole log entries (need 1)",
+    "B2 1280x800 3-busy item: at least one whole log entry",
+    "B2 1280x800 3-busy item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
+    "B2 1280x800 3-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 3-busy tactics: every enemy card and the player card inside the viewport",
+    "B2 1280x800 3-busy tactics: 3 enemy cards in one row",
+    "B2 1280x800 3-busy tactics: enemy portraits equal and >= 96px (96.0,96.0,96.0)",
+    "B2 1280x800 3-busy tactics: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 3-busy tactics: 3 whole log entries (need 1)",
+    "B2 1280x800 3-busy tactics: at least one whole log entry",
+    "B2 1280x800 3-busy tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-plain attack: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-plain attack: 4 enemy cards in one row",
+    "B2 1280x800 4-plain attack: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-plain attack: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-plain attack: 1 whole log entries (need 1)",
+    "B2 1280x800 4-plain attack: at least one whole log entry",
+    "B2 1280x800 4-plain attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-plain skill: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-plain skill: 4 enemy cards in one row",
+    "B2 1280x800 4-plain skill: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-plain skill: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-plain skill: 1 whole log entries (need 1)",
+    "B2 1280x800 4-plain skill: at least one whole log entry",
+    "B2 1280x800 4-plain skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-plain item: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-plain item: 4 enemy cards in one row",
+    "B2 1280x800 4-plain item: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-plain item: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-plain item: 1 whole log entries (need 1)",
+    "B2 1280x800 4-plain item: at least one whole log entry",
+    "B2 1280x800 4-plain item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-plain tactics: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-plain tactics: 4 enemy cards in one row",
+    "B2 1280x800 4-plain tactics: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-plain tactics: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-plain tactics: 1 whole log entries (need 1)",
+    "B2 1280x800 4-plain tactics: at least one whole log entry",
+    "B2 1280x800 4-plain tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-busy attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-busy attack: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-busy attack: 4 enemy cards in one row",
+    "B2 1280x800 4-busy attack: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-busy attack: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-busy attack: 2 whole log entries (need 1)",
+    "B2 1280x800 4-busy attack: at least one whole log entry",
+    "B2 1280x800 4-busy attack: battle area has no vertical scroll {\"scroll\":423,\"client\":423,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-busy skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-busy skill: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-busy skill: 4 enemy cards in one row",
+    "B2 1280x800 4-busy skill: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-busy skill: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-busy skill: 1 whole log entries (need 1)",
+    "B2 1280x800 4-busy skill: at least one whole log entry",
+    "B2 1280x800 4-busy skill: battle area has no vertical scroll {\"scroll\":392,\"client\":392,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-busy item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-busy item: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-busy item: 4 enemy cards in one row",
+    "B2 1280x800 4-busy item: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-busy item: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-busy item: 2 whole log entries (need 1)",
+    "B2 1280x800 4-busy item: at least one whole log entry",
+    "B2 1280x800 4-busy item: battle area has no vertical scroll {\"scroll\":413,\"client\":413,\"overflowY\":\"auto\"}",
+    "B2 1280x800 4-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1280x800 4-busy tactics: every enemy card and the player card inside the viewport",
+    "B2 1280x800 4-busy tactics: 4 enemy cards in one row",
+    "B2 1280x800 4-busy tactics: enemy portraits equal and >= 96px (96.0,96.0,96.0,96.0)",
+    "B2 1280x800 4-busy tactics: HP bar, status row and charge warning inside every card",
+    "B2 1280x800 4-busy tactics: 3 whole log entries (need 1)",
+    "B2 1280x800 4-busy tactics: at least one whole log entry",
+    "B2 1280x800 4-busy tactics: battle area has no vertical scroll {\"scroll\":445,\"client\":445,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-plain attack: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-plain attack: 2 enemy cards in one row",
+    "B2 1920x1080 2-plain attack: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-plain attack: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-plain attack: 1 whole log entries (need 1)",
+    "B2 1920x1080 2-plain attack: at least one whole log entry",
+    "B2 1920x1080 2-plain attack: battle area has no vertical scroll {\"scroll\":703,\"client\":703,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-plain skill: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-plain skill: 2 enemy cards in one row",
+    "B2 1920x1080 2-plain skill: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-plain skill: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-plain skill: 1 whole log entries (need 1)",
+    "B2 1920x1080 2-plain skill: at least one whole log entry",
+    "B2 1920x1080 2-plain skill: battle area has no vertical scroll {\"scroll\":672,\"client\":672,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-plain item: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-plain item: 2 enemy cards in one row",
+    "B2 1920x1080 2-plain item: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-plain item: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-plain item: 1 whole log entries (need 1)",
+    "B2 1920x1080 2-plain item: at least one whole log entry",
+    "B2 1920x1080 2-plain item: battle area has no vertical scroll {\"scroll\":693,\"client\":693,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-plain tactics: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-plain tactics: 2 enemy cards in one row",
+    "B2 1920x1080 2-plain tactics: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-plain tactics: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-plain tactics: 1 whole log entries (need 1)",
+    "B2 1920x1080 2-plain tactics: at least one whole log entry",
+    "B2 1920x1080 2-plain tactics: battle area has no vertical scroll {\"scroll\":725,\"client\":725,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-statuses attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-statuses attack: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-statuses attack: 2 enemy cards in one row",
+    "B2 1920x1080 2-statuses attack: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-statuses attack: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-statuses attack: 9 whole log entries (need 2)",
+    "B2 1920x1080 2-statuses attack: at least one whole log entry",
+    "B2 1920x1080 2-statuses attack: battle area has no vertical scroll {\"scroll\":703,\"client\":703,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-statuses skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-statuses skill: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-statuses skill: 2 enemy cards in one row",
+    "B2 1920x1080 2-statuses skill: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-statuses skill: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-statuses skill: 9 whole log entries (need 2)",
+    "B2 1920x1080 2-statuses skill: at least one whole log entry",
+    "B2 1920x1080 2-statuses skill: battle area has no vertical scroll {\"scroll\":672,\"client\":672,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-statuses item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-statuses item: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-statuses item: 2 enemy cards in one row",
+    "B2 1920x1080 2-statuses item: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-statuses item: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-statuses item: 9 whole log entries (need 2)",
+    "B2 1920x1080 2-statuses item: at least one whole log entry",
+    "B2 1920x1080 2-statuses item: battle area has no vertical scroll {\"scroll\":693,\"client\":693,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-statuses tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-statuses tactics: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-statuses tactics: 2 enemy cards in one row",
+    "B2 1920x1080 2-statuses tactics: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-statuses tactics: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-statuses tactics: 9 whole log entries (need 2)",
+    "B2 1920x1080 2-statuses tactics: at least one whole log entry",
+    "B2 1920x1080 2-statuses tactics: battle area has no vertical scroll {\"scroll\":725,\"client\":725,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-charging attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-charging attack: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-charging attack: 2 enemy cards in one row",
+    "B2 1920x1080 2-charging attack: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-charging attack: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-charging attack: 9 whole log entries (need 2)",
+    "B2 1920x1080 2-charging attack: at least one whole log entry",
+    "B2 1920x1080 2-charging attack: battle area has no vertical scroll {\"scroll\":703,\"client\":703,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-charging skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-charging skill: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-charging skill: 2 enemy cards in one row",
+    "B2 1920x1080 2-charging skill: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-charging skill: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-charging skill: 9 whole log entries (need 2)",
+    "B2 1920x1080 2-charging skill: at least one whole log entry",
+    "B2 1920x1080 2-charging skill: battle area has no vertical scroll {\"scroll\":686,\"client\":686,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-charging item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-charging item: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-charging item: 2 enemy cards in one row",
+    "B2 1920x1080 2-charging item: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-charging item: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-charging item: 9 whole log entries (need 2)",
+    "B2 1920x1080 2-charging item: at least one whole log entry",
+    "B2 1920x1080 2-charging item: battle area has no vertical scroll {\"scroll\":693,\"client\":693,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 2-charging tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 2-charging tactics: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 2-charging tactics: 2 enemy cards in one row",
+    "B2 1920x1080 2-charging tactics: enemy portraits equal and >= 96px (129.6,129.6)",
+    "B2 1920x1080 2-charging tactics: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 2-charging tactics: 10 whole log entries (need 2)",
+    "B2 1920x1080 2-charging tactics: at least one whole log entry",
+    "B2 1920x1080 2-charging tactics: battle area has no vertical scroll {\"scroll\":725,\"client\":725,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-plain attack: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-plain attack: 3 enemy cards in one row",
+    "B2 1920x1080 3-plain attack: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-plain attack: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-plain attack: 1 whole log entries (need 1)",
+    "B2 1920x1080 3-plain attack: at least one whole log entry",
+    "B2 1920x1080 3-plain attack: battle area has no vertical scroll {\"scroll\":703,\"client\":703,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-plain skill: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-plain skill: 3 enemy cards in one row",
+    "B2 1920x1080 3-plain skill: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-plain skill: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-plain skill: 1 whole log entries (need 1)",
+    "B2 1920x1080 3-plain skill: at least one whole log entry",
+    "B2 1920x1080 3-plain skill: battle area has no vertical scroll {\"scroll\":672,\"client\":672,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-plain item: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-plain item: 3 enemy cards in one row",
+    "B2 1920x1080 3-plain item: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-plain item: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-plain item: 1 whole log entries (need 1)",
+    "B2 1920x1080 3-plain item: at least one whole log entry",
+    "B2 1920x1080 3-plain item: battle area has no vertical scroll {\"scroll\":693,\"client\":693,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-plain tactics: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-plain tactics: 3 enemy cards in one row",
+    "B2 1920x1080 3-plain tactics: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-plain tactics: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-plain tactics: 1 whole log entries (need 1)",
+    "B2 1920x1080 3-plain tactics: at least one whole log entry",
+    "B2 1920x1080 3-plain tactics: battle area has no vertical scroll {\"scroll\":725,\"client\":725,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-busy attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-busy attack: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-busy attack: 3 enemy cards in one row",
+    "B2 1920x1080 3-busy attack: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-busy attack: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-busy attack: 9 whole log entries (need 1)",
+    "B2 1920x1080 3-busy attack: at least one whole log entry",
+    "B2 1920x1080 3-busy attack: battle area has no vertical scroll {\"scroll\":703,\"client\":703,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-busy skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-busy skill: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-busy skill: 3 enemy cards in one row",
+    "B2 1920x1080 3-busy skill: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-busy skill: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-busy skill: 8 whole log entries (need 1)",
+    "B2 1920x1080 3-busy skill: at least one whole log entry",
+    "B2 1920x1080 3-busy skill: battle area has no vertical scroll {\"scroll\":672,\"client\":672,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-busy item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-busy item: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-busy item: 3 enemy cards in one row",
+    "B2 1920x1080 3-busy item: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-busy item: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-busy item: 9 whole log entries (need 1)",
+    "B2 1920x1080 3-busy item: at least one whole log entry",
+    "B2 1920x1080 3-busy item: battle area has no vertical scroll {\"scroll\":693,\"client\":693,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 3-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 3-busy tactics: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 3-busy tactics: 3 enemy cards in one row",
+    "B2 1920x1080 3-busy tactics: enemy portraits equal and >= 96px (129.6,129.6,129.6)",
+    "B2 1920x1080 3-busy tactics: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 3-busy tactics: 10 whole log entries (need 1)",
+    "B2 1920x1080 3-busy tactics: at least one whole log entry",
+    "B2 1920x1080 3-busy tactics: battle area has no vertical scroll {\"scroll\":725,\"client\":725,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-plain attack: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-plain attack: 4 enemy cards in one row",
+    "B2 1920x1080 4-plain attack: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-plain attack: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-plain attack: 1 whole log entries (need 1)",
+    "B2 1920x1080 4-plain attack: at least one whole log entry",
+    "B2 1920x1080 4-plain attack: battle area has no vertical scroll {\"scroll\":703,\"client\":703,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-plain skill: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-plain skill: 4 enemy cards in one row",
+    "B2 1920x1080 4-plain skill: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-plain skill: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-plain skill: 1 whole log entries (need 1)",
+    "B2 1920x1080 4-plain skill: at least one whole log entry",
+    "B2 1920x1080 4-plain skill: battle area has no vertical scroll {\"scroll\":672,\"client\":672,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-plain item: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-plain item: 4 enemy cards in one row",
+    "B2 1920x1080 4-plain item: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-plain item: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-plain item: 1 whole log entries (need 1)",
+    "B2 1920x1080 4-plain item: at least one whole log entry",
+    "B2 1920x1080 4-plain item: battle area has no vertical scroll {\"scroll\":693,\"client\":693,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-plain tactics: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-plain tactics: 4 enemy cards in one row",
+    "B2 1920x1080 4-plain tactics: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-plain tactics: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-plain tactics: 1 whole log entries (need 1)",
+    "B2 1920x1080 4-plain tactics: at least one whole log entry",
+    "B2 1920x1080 4-plain tactics: battle area has no vertical scroll {\"scroll\":725,\"client\":725,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-busy attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-busy attack: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-busy attack: 4 enemy cards in one row",
+    "B2 1920x1080 4-busy attack: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-busy attack: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-busy attack: 9 whole log entries (need 1)",
+    "B2 1920x1080 4-busy attack: at least one whole log entry",
+    "B2 1920x1080 4-busy attack: battle area has no vertical scroll {\"scroll\":703,\"client\":703,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-busy skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-busy skill: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-busy skill: 4 enemy cards in one row",
+    "B2 1920x1080 4-busy skill: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-busy skill: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-busy skill: 8 whole log entries (need 1)",
+    "B2 1920x1080 4-busy skill: at least one whole log entry",
+    "B2 1920x1080 4-busy skill: battle area has no vertical scroll {\"scroll\":672,\"client\":672,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-busy item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-busy item: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-busy item: 4 enemy cards in one row",
+    "B2 1920x1080 4-busy item: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-busy item: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-busy item: 8 whole log entries (need 1)",
+    "B2 1920x1080 4-busy item: at least one whole log entry",
+    "B2 1920x1080 4-busy item: battle area has no vertical scroll {\"scroll\":693,\"client\":693,\"overflowY\":\"auto\"}",
+    "B2 1920x1080 4-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1920x1080 4-busy tactics: every enemy card and the player card inside the viewport",
+    "B2 1920x1080 4-busy tactics: 4 enemy cards in one row",
+    "B2 1920x1080 4-busy tactics: enemy portraits equal and >= 96px (129.6,129.6,129.6,129.6)",
+    "B2 1920x1080 4-busy tactics: HP bar, status row and charge warning inside every card",
+    "B2 1920x1080 4-busy tactics: 9 whole log entries (need 1)",
+    "B2 1920x1080 4-busy tactics: at least one whole log entry",
+    "B2 1920x1080 4-busy tactics: battle area has no vertical scroll {\"scroll\":725,\"client\":725,\"overflowY\":\"auto\"}",
+    "B2 1024x768 2-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-statuses attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-statuses skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-statuses item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-statuses tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-charging attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-charging skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-charging item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 2-charging tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-busy attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-busy skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-busy item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 3-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-plain attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-plain skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-plain item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-plain tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-busy attack: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-busy skill: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-busy item: battle area, enemy cards, player card and log clear of the command deck",
+    "B2 1024x768 4-busy tactics: battle area, enemy cards, player card and log clear of the command deck",
+    "B3 375x812 2-plain attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 2-plain attack: every enemy name and HP bar in view and uncovered [[true,true],[true,true]]",
+    "B3 375x812 2-plain attack: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true]]",
+    "B3 375x812 2-plain attack: 1 whole action rows (need 1)",
+    "B3 375x812 2-plain attack: no horizontal overflow",
+    "B3 375x812 2-plain skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 2-plain skill: every enemy name and HP bar in view and uncovered [[true,true],[true,true]]",
+    "B3 375x812 2-plain skill: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true]]",
+    "B3 375x812 2-plain skill: 2 whole action rows (need 2)",
+    "B3 375x812 2-plain skill: no horizontal overflow",
+    "B3 375x812 2-statuses attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 2-statuses attack: every enemy name and HP bar in view and uncovered [[true,true],[true,true]]",
+    "B3 375x812 2-statuses attack: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true]]",
+    "B3 375x812 2-statuses attack: 1 whole action rows (need 1)",
+    "B3 375x812 2-statuses attack: no horizontal overflow",
+    "B3 375x812 2-statuses skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 2-statuses skill: every enemy name and HP bar in view and uncovered [[true,true],[true,true]]",
+    "B3 375x812 2-statuses skill: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true]]",
+    "B3 375x812 2-statuses skill: 2 whole action rows (need 2)",
+    "B3 375x812 2-statuses skill: no horizontal overflow",
+    "B3 375x812 2-charging attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 2-charging attack: every enemy name and HP bar in view and uncovered [[true,true],[true,true]]",
+    "B3 375x812 2-charging attack: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true]]",
+    "B3 375x812 2-charging attack: 1 whole action rows (need 1)",
+    "B3 375x812 2-charging attack: no horizontal overflow",
+    "B3 375x812 2-charging skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 2-charging skill: every enemy name and HP bar in view and uncovered [[true,true],[true,true]]",
+    "B3 375x812 2-charging skill: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true]]",
+    "B3 375x812 2-charging skill: 1 whole action rows (need 1)",
+    "B3 375x812 2-charging skill: no horizontal overflow",
+    "B3 375x812 3-plain attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 3-plain attack: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-plain attack: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-plain attack: 1 whole action rows (need 1)",
+    "B3 375x812 3-plain attack: no horizontal overflow",
+    "B3 375x812 3-plain skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 3-plain skill: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-plain skill: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-plain skill: 1 whole action rows (need 1)",
+    "B3 375x812 3-plain skill: no horizontal overflow",
+    "B3 375x812 3-busy attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 3-busy attack: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-busy attack: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-busy attack: 1 whole action rows (need 1)",
+    "B3 375x812 3-busy attack: no horizontal overflow",
+    "B3 375x812 3-busy skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 3-busy skill: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-busy skill: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true]]",
+    "B3 375x812 3-busy skill: 1 whole action rows (need 1)",
+    "B3 375x812 3-busy skill: no horizontal overflow",
+    "B3 375x812 4-plain attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 4-plain attack: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-plain attack: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-plain attack: 1 whole action rows (need 1)",
+    "B3 375x812 4-plain attack: no horizontal overflow",
+    "B3 375x812 4-plain skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 4-plain skill: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-plain skill: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-plain skill: 1 whole action rows (need 1)",
+    "B3 375x812 4-plain skill: no horizontal overflow",
+    "B3 375x812 4-busy attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 4-busy attack: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-busy attack: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-busy attack: 1 whole action rows (need 1)",
+    "B3 375x812 4-busy attack: no horizontal overflow",
+    "B3 375x812 4-busy skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 375x812 4-busy skill: every enemy name and HP bar in view and uncovered [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-busy skill: status row and charge warning whole inside every card, no scrolling [[true,true],[true,true],[true,true],[true,true]]",
+    "B3 375x812 4-busy skill: 1 whole action rows (need 1)",
+    "B3 375x812 4-busy skill: no horizontal overflow",
+    "B3 320x640 2-plain attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 2-plain attack: 1 whole action rows (need 1)",
+    "B3 320x640 2-plain attack: no horizontal overflow",
+    "B3 320x640 2-plain skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 2-plain skill: 1 whole action rows (need 1)",
+    "B3 320x640 2-plain skill: no horizontal overflow",
+    "B3 320x640 2-statuses attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 2-statuses attack: 1 whole action rows (need 1)",
+    "B3 320x640 2-statuses attack: no horizontal overflow",
+    "B3 320x640 2-statuses skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 2-statuses skill: 1 whole action rows (need 1)",
+    "B3 320x640 2-statuses skill: no horizontal overflow",
+    "B3 320x640 2-charging attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 2-charging attack: 1 whole action rows (need 1)",
+    "B3 320x640 2-charging attack: no horizontal overflow",
+    "B3 320x640 2-charging skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 2-charging skill: 1 whole action rows (need 1)",
+    "B3 320x640 2-charging skill: no horizontal overflow",
+    "B3 320x640 3-plain attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 3-plain attack: 1 whole action rows (need 1)",
+    "B3 320x640 3-plain attack: no horizontal overflow",
+    "B3 320x640 3-plain skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 3-plain skill: 1 whole action rows (need 1)",
+    "B3 320x640 3-plain skill: no horizontal overflow",
+    "B3 320x640 3-busy attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 3-busy attack: 1 whole action rows (need 1)",
+    "B3 320x640 3-busy attack: no horizontal overflow",
+    "B3 320x640 3-busy skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 3-busy skill: 1 whole action rows (need 1)",
+    "B3 320x640 3-busy skill: no horizontal overflow",
+    "B3 320x640 4-plain attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 4-plain attack: 1 whole action rows (need 1)",
+    "B3 320x640 4-plain attack: no horizontal overflow",
+    "B3 320x640 4-plain skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 4-plain skill: 1 whole action rows (need 1)",
+    "B3 320x640 4-plain skill: no horizontal overflow",
+    "B3 320x640 4-busy attack: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 4-busy attack: 1 whole action rows (need 1)",
+    "B3 320x640 4-busy attack: no horizontal overflow",
+    "B3 320x640 4-busy skill: player HP/MP/SP in view and uncovered [true,true,true]",
+    "B3 320x640 4-busy skill: 1 whole action rows (need 1)",
+    "B3 320x640 4-busy skill: no horizontal overflow",
+    "B4 fx.skill_row goblin_king:1 (1 skills): 1 names + 0 folded = skill count",
+    "B4 fx.skill_row goblin_king:1 (1 skills): names in skill order",
+    "B4 fx.skill_row goblin_king:1 (1 skills): every name tag's title has description, hit chance and element",
+    "B4 fx.skill_row goblin_king:1 (1 skills): lone skill shows name, hit and element [\"命中 98%\",\"物理\"]",
+    "B4 fx.skill_row goblin_archer:2 (3 skills): 3 names + 0 folded = skill count",
+    "B4 fx.skill_row goblin_archer:2 (3 skills): names in skill order",
+    "B4 fx.skill_row goblin_archer:2 (3 skills): every name tag's title has description, hit chance and element",
+    "B4 fx.skill_row goblin_archer:2 (3 skills): several skills show names only",
+    "B4 fx.skill_row goblin_archer:2x (6 skills): 4 names + 2 folded = skill count",
+    "B4 fx.skill_row goblin_archer:2x (6 skills): names in skill order",
+    "B4 fx.skill_row goblin_archer:2x (6 skills): every name tag's title has description, hit chance and element",
+    "B4 fx.skill_row goblin_archer:2x (6 skills): several skills show names only",
+    "B4 fx.crowd4.busy ruby_golem:1 (3 skills): 3 names + 0 folded = skill count",
+    "B4 fx.crowd4.busy ruby_golem:1 (3 skills): names in skill order",
+    "B4 fx.crowd4.busy ruby_golem:1 (3 skills): every name tag's title has description, hit chance and element",
+    "B4 fx.crowd4.busy ruby_golem:1 (3 skills): several skills show names only",
+    "B4 fx.crowd4.busy sapphire_moth:2 (0 skills): 0 names + 0 folded = skill count",
+    "B4 fx.crowd4.busy sapphire_moth:2 (0 skills): names in skill order",
+    "B4 fx.crowd4.busy sapphire_moth:2 (0 skills): every name tag's title has description, hit chance and element",
+    "B4 fx.crowd4.busy sapphire_moth:2 (0 skills): several skills show names only",
+    "B4 fx.crowd4.busy sapphire_moth:3 (0 skills): 0 names + 0 folded = skill count",
+    "B4 fx.crowd4.busy sapphire_moth:3 (0 skills): names in skill order",
+    "B4 fx.crowd4.busy sapphire_moth:3 (0 skills): every name tag's title has description, hit chance and element",
+    "B4 fx.crowd4.busy sapphire_moth:3 (0 skills): several skills show names only",
+    "B4 fx.crowd4.busy emerald_spider:4 (0 skills): 0 names + 0 folded = skill count",
+    "B4 fx.crowd4.busy emerald_spider:4 (0 skills): names in skill order",
+    "B4 fx.crowd4.busy emerald_spider:4 (0 skills): every name tag's title has description, hit chance and element",
+    "B4 fx.crowd4.busy emerald_spider:4 (0 skills): several skills show names only",
+    "minor 1280x800: long charged move name wraps inside its card",
+    "minor 375x812: long charged move name wraps inside its card",
+    "minor 320x640: long charged move name wraps inside its card",
     "no browser exceptions"
   ],
   "measurements": {
@@ -559,11 +1194,11 @@
         "clear": true,
         "inArena": true,
         "row": [
-          498.75,
-          520.75
+          469.015625,
+          491.015625
         ],
-        "deckTop": 532.015625,
-        "arenaBottom": 524.015625
+        "deckTop": 536.015625,
+        "arenaBottom": 530.015625
       }
     },
     "a5-375x812-many_tags": {
@@ -630,11 +1265,11 @@
         "clear": true,
         "inArena": true,
         "row": [
-          348.1875,
-          370.1875
+          324.484375,
+          346.484375
         ],
         "deckTop": 410.40625,
-        "arenaBottom": 402.40625
+        "arenaBottom": 404.40625
       }
     },
     "a5-320x640-many_tags": {
@@ -661,7 +1296,7 @@
         "goblin_king:1",
         "goblin_archer:2"
       ],
-      "player": 176,
+      "player": 120,
       "entries": 1,
       "arenaBottom": 554.859375,
       "deckTop": 570.859375,
@@ -680,7 +1315,7 @@
         "goblin_king:1",
         "goblin_archer:2"
       ],
-      "player": 176,
+      "player": 120,
       "entries": 9,
       "arenaBottom": 554.859375,
       "deckTop": 570.859375,
@@ -699,7 +1334,7 @@
         "goblin_king:1",
         "goblin_archer:2"
       ],
-      "player": 176,
+      "player": 120,
       "entries": 10,
       "arenaBottom": 568.859375,
       "deckTop": 584.859375,
@@ -720,8 +1355,8 @@
       ],
       "player": 40,
       "entries": 1,
-      "arenaBottom": 524.015625,
-      "deckTop": 532.015625,
+      "arenaBottom": 530.015625,
+      "deckTop": 536.015625,
       "inside": [
         true,
         true
@@ -739,8 +1374,8 @@
       ],
       "player": 40,
       "entries": 9,
-      "arenaBottom": 524.015625,
-      "deckTop": 532.015625,
+      "arenaBottom": 530.015625,
+      "deckTop": 536.015625,
       "inside": [
         true,
         true
@@ -758,17 +1393,17 @@
       ],
       "player": 40,
       "entries": 10,
-      "arenaBottom": 626.609375,
-      "deckTop": 634.609375,
+      "arenaBottom": 632.609375,
+      "deckTop": 638.609375,
       "inside": [
         true,
         true
       ],
-      "wholeLogEntries": 1
+      "wholeLogEntries": 2
     },
     "a11-1280x800-plain": {
       "log": [
-        419.921875,
+        413.921875,
         554.859375
       ],
       "deckTop": 570.859375,
@@ -779,8 +1414,8 @@
     },
     "a11-1280x800-statuses": {
       "log": [
-        451.921875,
-        563.921875
+        445.921875,
+        554.859375
       ],
       "deckTop": 570.859375,
       "disjoint": true,
@@ -790,8 +1425,8 @@
     },
     "a11-1280x800-charging": {
       "log": [
-        470.109375,
-        582.109375
+        464.109375,
+        568.859375
       ],
       "deckTop": 584.859375,
       "disjoint": true,
@@ -801,7 +1436,7 @@
     },
     "a11-1920x1080-plain": {
       "log": [
-        453.515625,
+        447.515625,
         834.859375
       ],
       "deckTop": 850.859375,
@@ -812,24 +1447,24 @@
     },
     "a11-1920x1080-statuses": {
       "log": [
-        485.515625,
+        479.515625,
         834.859375
       ],
       "deckTop": 850.859375,
       "disjoint": true,
       "lastWhole": true,
-      "whole": 8,
+      "whole": 9,
       "entries": 9
     },
     "a11-1920x1080-charging": {
       "log": [
-        503.703125,
+        497.703125,
         848.859375
       ],
       "deckTop": 864.859375,
       "disjoint": true,
       "lastWhole": true,
-      "whole": 8,
+      "whole": 9,
       "entries": 10
     },
     "a6-desktop": {
@@ -853,7 +1488,4662 @@
     "a7-true": {
       "name": "none",
       "running": 0
-    }
+    },
+    "B1 1280x800 fx.statuses.session attack": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "tab skill",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "back to attack",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ]
+    ],
+    "B1 1280x800 fx.statuses.session skill": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "tab attack",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "back to skill",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ]
+    ],
+    "B1 1280x800 fx.crowd4.busy attack": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "tab skill",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "back to attack",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ]
+    ],
+    "B1 1280x800 fx.crowd4.busy skill": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "tab attack",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "back to skill",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 2
+        }
+      ]
+    ],
+    "B1 375x812 fx.statuses.session attack": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "tab skill",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "back to attack",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log expanded",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log collapsed",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ]
+    ],
+    "B1 375x812 fx.statuses.session skill": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "tab attack",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "back to skill",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log expanded",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log collapsed",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3 ×2",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ]
+    ],
+    "B1 375x812 fx.crowd4.busy attack": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "tab skill",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "back to attack",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log expanded",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log collapsed",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ]
+    ],
+    "B1 375x812 fx.crowd4.busy skill": [
+      [
+        "first render",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "window resized",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "tab attack",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "back to skill",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log expanded",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "log collapsed",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ],
+      [
+        "refit twice",
+        {
+          "shown": [
+            "毒 毒 残3",
+            "弱 弱体 残2",
+            "神 神速 残3"
+          ],
+          "more": "",
+          "total": 3,
+          "lines": 1
+        }
+      ]
+    ],
+    "B2 1280x800 2-plain attack": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        586
+      ],
+      "log": [
+        414,
+        586,
+        1
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-plain skill": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        555
+      ],
+      "log": [
+        414,
+        555,
+        1
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-plain item": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        576
+      ],
+      "log": [
+        414,
+        576,
+        1
+      ],
+      "deckTop": 592,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 413,
+        "client": 413,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-plain tactics": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        607
+      ],
+      "log": [
+        414,
+        607,
+        1
+      ],
+      "deckTop": 623,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 445,
+        "client": 445,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-statuses attack": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        586
+      ],
+      "log": [
+        446,
+        586,
+        3
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-statuses skill": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        555
+      ],
+      "log": [
+        446,
+        555,
+        2
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-statuses item": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        576
+      ],
+      "log": [
+        446,
+        576,
+        3
+      ],
+      "deckTop": 592,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 413,
+        "client": 413,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-statuses tactics": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        607
+      ],
+      "log": [
+        446,
+        607,
+        3
+      ],
+      "deckTop": 623,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 445,
+        "client": 445,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-charging attack": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        586
+      ],
+      "log": [
+        464,
+        586,
+        2
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-charging skill": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        569
+      ],
+      "log": [
+        464,
+        569,
+        2
+      ],
+      "deckTop": 585,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 406,
+        "client": 406,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-charging item": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        576
+      ],
+      "log": [
+        464,
+        576,
+        2
+      ],
+      "deckTop": 592,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 413,
+        "client": 413,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 2-charging tactics": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        607
+      ],
+      "log": [
+        464,
+        607,
+        3
+      ],
+      "deckTop": 623,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 445,
+        "client": 445,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-plain attack": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        586
+      ],
+      "log": [
+        350,
+        586,
+        1
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-plain skill": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        555
+      ],
+      "log": [
+        350,
+        555,
+        1
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-plain item": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        576
+      ],
+      "log": [
+        350,
+        576,
+        1
+      ],
+      "deckTop": 592,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 413,
+        "client": 413,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-plain tactics": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        607
+      ],
+      "log": [
+        350,
+        607,
+        1
+      ],
+      "deckTop": 623,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 445,
+        "client": 445,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-busy attack": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        586
+      ],
+      "log": [
+        457,
+        586,
+        3
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-busy skill": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        555
+      ],
+      "log": [
+        457,
+        555,
+        2
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-busy item": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        576
+      ],
+      "log": [
+        457,
+        576,
+        2
+      ],
+      "deckTop": 592,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 413,
+        "client": 413,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 3-busy tactics": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        607
+      ],
+      "log": [
+        457,
+        607,
+        3
+      ],
+      "deckTop": 623,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 445,
+        "client": 445,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-plain attack": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        586
+      ],
+      "log": [
+        375,
+        586,
+        1
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-plain skill": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        555
+      ],
+      "log": [
+        375,
+        555,
+        1
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-plain item": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        576
+      ],
+      "log": [
+        375,
+        576,
+        1
+      ],
+      "deckTop": 592,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 413,
+        "client": 413,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-plain tactics": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        607
+      ],
+      "log": [
+        375,
+        607,
+        1
+      ],
+      "deckTop": 623,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 445,
+        "client": 445,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-busy attack": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        586
+      ],
+      "log": [
+        475,
+        586,
+        2
+      ],
+      "deckTop": 602,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 423,
+        "client": 423,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-busy skill": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        555
+      ],
+      "log": [
+        475,
+        555,
+        1
+      ],
+      "deckTop": 571,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 392,
+        "client": 392,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-busy item": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        576
+      ],
+      "log": [
+        475,
+        576,
+        2
+      ],
+      "deckTop": 592,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 413,
+        "client": 413,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1280x800 4-busy tactics": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        607
+      ],
+      "log": [
+        475,
+        607,
+        3
+      ],
+      "deckTop": 623,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 445,
+        "client": 445,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-plain attack": {
+      "enemies": [
+        [
+          162,
+          436,
+          130
+        ],
+        [
+          162,
+          436,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        866
+      ],
+      "log": [
+        448,
+        866,
+        1
+      ],
+      "deckTop": 882,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 703,
+        "client": 703,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-plain skill": {
+      "enemies": [
+        [
+          162,
+          436,
+          130
+        ],
+        [
+          162,
+          436,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        835
+      ],
+      "log": [
+        448,
+        835,
+        1
+      ],
+      "deckTop": 851,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 672,
+        "client": 672,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-plain item": {
+      "enemies": [
+        [
+          162,
+          436,
+          130
+        ],
+        [
+          162,
+          436,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        856
+      ],
+      "log": [
+        448,
+        856,
+        1
+      ],
+      "deckTop": 872,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 693,
+        "client": 693,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-plain tactics": {
+      "enemies": [
+        [
+          162,
+          436,
+          130
+        ],
+        [
+          162,
+          436,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        887
+      ],
+      "log": [
+        448,
+        887,
+        1
+      ],
+      "deckTop": 903,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 725,
+        "client": 725,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-statuses attack": {
+      "enemies": [
+        [
+          162,
+          468,
+          130
+        ],
+        [
+          162,
+          468,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        866
+      ],
+      "log": [
+        480,
+        866,
+        9
+      ],
+      "deckTop": 882,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 703,
+        "client": 703,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-statuses skill": {
+      "enemies": [
+        [
+          162,
+          468,
+          130
+        ],
+        [
+          162,
+          468,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        835
+      ],
+      "log": [
+        480,
+        835,
+        9
+      ],
+      "deckTop": 851,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 672,
+        "client": 672,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-statuses item": {
+      "enemies": [
+        [
+          162,
+          468,
+          130
+        ],
+        [
+          162,
+          468,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        856
+      ],
+      "log": [
+        480,
+        856,
+        9
+      ],
+      "deckTop": 872,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 693,
+        "client": 693,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-statuses tactics": {
+      "enemies": [
+        [
+          162,
+          468,
+          130
+        ],
+        [
+          162,
+          468,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        887
+      ],
+      "log": [
+        480,
+        887,
+        9
+      ],
+      "deckTop": 903,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 725,
+        "client": 725,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-charging attack": {
+      "enemies": [
+        [
+          162,
+          486,
+          130
+        ],
+        [
+          162,
+          486,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        866
+      ],
+      "log": [
+        498,
+        866,
+        9
+      ],
+      "deckTop": 882,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 703,
+        "client": 703,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-charging skill": {
+      "enemies": [
+        [
+          162,
+          486,
+          130
+        ],
+        [
+          162,
+          486,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        849
+      ],
+      "log": [
+        498,
+        849,
+        9
+      ],
+      "deckTop": 865,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 686,
+        "client": 686,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-charging item": {
+      "enemies": [
+        [
+          162,
+          486,
+          130
+        ],
+        [
+          162,
+          486,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        856
+      ],
+      "log": [
+        498,
+        856,
+        9
+      ],
+      "deckTop": 872,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 693,
+        "client": 693,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 2-charging tactics": {
+      "enemies": [
+        [
+          162,
+          486,
+          130
+        ],
+        [
+          162,
+          486,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        887
+      ],
+      "log": [
+        498,
+        887,
+        10
+      ],
+      "deckTop": 903,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 725,
+        "client": 725,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-plain attack": {
+      "enemies": [
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        866
+      ],
+      "log": [
+        384,
+        866,
+        1
+      ],
+      "deckTop": 882,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 703,
+        "client": 703,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-plain skill": {
+      "enemies": [
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        835
+      ],
+      "log": [
+        384,
+        835,
+        1
+      ],
+      "deckTop": 851,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 672,
+        "client": 672,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-plain item": {
+      "enemies": [
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        856
+      ],
+      "log": [
+        384,
+        856,
+        1
+      ],
+      "deckTop": 872,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 693,
+        "client": 693,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-plain tactics": {
+      "enemies": [
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ],
+        [
+          162,
+          372,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        887
+      ],
+      "log": [
+        384,
+        887,
+        1
+      ],
+      "deckTop": 903,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 725,
+        "client": 725,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-busy attack": {
+      "enemies": [
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        866
+      ],
+      "log": [
+        490,
+        866,
+        9
+      ],
+      "deckTop": 882,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 703,
+        "client": 703,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-busy skill": {
+      "enemies": [
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        835
+      ],
+      "log": [
+        490,
+        835,
+        8
+      ],
+      "deckTop": 851,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 672,
+        "client": 672,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-busy item": {
+      "enemies": [
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        856
+      ],
+      "log": [
+        490,
+        856,
+        9
+      ],
+      "deckTop": 872,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 693,
+        "client": 693,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 3-busy tactics": {
+      "enemies": [
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ],
+        [
+          162,
+          478,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        887
+      ],
+      "log": [
+        490,
+        887,
+        10
+      ],
+      "deckTop": 903,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 725,
+        "client": 725,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-plain attack": {
+      "enemies": [
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        866
+      ],
+      "log": [
+        408,
+        866,
+        1
+      ],
+      "deckTop": 882,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 703,
+        "client": 703,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-plain skill": {
+      "enemies": [
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        835
+      ],
+      "log": [
+        408,
+        835,
+        1
+      ],
+      "deckTop": 851,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 672,
+        "client": 672,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-plain item": {
+      "enemies": [
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        856
+      ],
+      "log": [
+        408,
+        856,
+        1
+      ],
+      "deckTop": 872,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 693,
+        "client": 693,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-plain tactics": {
+      "enemies": [
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ],
+        [
+          162,
+          396,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        887
+      ],
+      "log": [
+        408,
+        887,
+        1
+      ],
+      "deckTop": 903,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 725,
+        "client": 725,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-busy attack": {
+      "enemies": [
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        866
+      ],
+      "log": [
+        509,
+        866,
+        9
+      ],
+      "deckTop": 882,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 703,
+        "client": 703,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-busy skill": {
+      "enemies": [
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        835
+      ],
+      "log": [
+        509,
+        835,
+        8
+      ],
+      "deckTop": 851,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 672,
+        "client": 672,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-busy item": {
+      "enemies": [
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        856
+      ],
+      "log": [
+        509,
+        856,
+        8
+      ],
+      "deckTop": 872,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 693,
+        "client": 693,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1920x1080 4-busy tactics": {
+      "enemies": [
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ],
+        [
+          162,
+          497,
+          130
+        ]
+      ],
+      "player": [
+        162,
+        887
+      ],
+      "log": [
+        509,
+        887,
+        9
+      ],
+      "deckTop": 903,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 725,
+        "client": 725,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-plain attack": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        554
+      ],
+      "log": [
+        414,
+        554,
+        1
+      ],
+      "deckTop": 570,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 391,
+        "client": 391,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-plain skill": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        523
+      ],
+      "log": [
+        414,
+        523,
+        1
+      ],
+      "deckTop": 539,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 360,
+        "client": 360,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-plain item": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        544
+      ],
+      "log": [
+        414,
+        544,
+        1
+      ],
+      "deckTop": 560,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 381,
+        "client": 381,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-plain tactics": {
+      "enemies": [
+        [
+          162,
+          402,
+          96
+        ],
+        [
+          162,
+          402,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        414,
+        564,
+        1
+      ],
+      "deckTop": 580,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 402,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-statuses attack": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        554
+      ],
+      "log": [
+        446,
+        554,
+        2
+      ],
+      "deckTop": 570,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 391,
+        "client": 391,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-statuses skill": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        546
+      ],
+      "log": [
+        446,
+        546,
+        2
+      ],
+      "deckTop": 539,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 383,
+        "client": 360,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-statuses item": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        546
+      ],
+      "log": [
+        446,
+        546,
+        2
+      ],
+      "deckTop": 560,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 383,
+        "client": 381,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-statuses tactics": {
+      "enemies": [
+        [
+          162,
+          434,
+          96
+        ],
+        [
+          162,
+          434,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        446,
+        564,
+        2
+      ],
+      "deckTop": 580,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 402,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-charging attack": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        464,
+        564,
+        2
+      ],
+      "deckTop": 570,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 391,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-charging skill": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        464,
+        564,
+        2
+      ],
+      "deckTop": 553,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 374,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-charging item": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        464,
+        564,
+        2
+      ],
+      "deckTop": 560,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 381,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 2-charging tactics": {
+      "enemies": [
+        [
+          162,
+          452,
+          96
+        ],
+        [
+          162,
+          452,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        464,
+        564,
+        2
+      ],
+      "deckTop": 580,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 402,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-plain attack": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        554
+      ],
+      "log": [
+        350,
+        554,
+        1
+      ],
+      "deckTop": 570,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 391,
+        "client": 391,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-plain skill": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        523
+      ],
+      "log": [
+        350,
+        523,
+        1
+      ],
+      "deckTop": 539,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 360,
+        "client": 360,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-plain item": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        544
+      ],
+      "log": [
+        350,
+        544,
+        1
+      ],
+      "deckTop": 560,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 381,
+        "client": 381,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-plain tactics": {
+      "enemies": [
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ],
+        [
+          162,
+          338,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        350,
+        564,
+        1
+      ],
+      "deckTop": 580,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 402,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-busy attack": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        554
+      ],
+      "log": [
+        457,
+        554,
+        2
+      ],
+      "deckTop": 570,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 391,
+        "client": 391,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-busy skill": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        529
+      ],
+      "log": [
+        457,
+        529,
+        1
+      ],
+      "deckTop": 539,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 366,
+        "client": 360,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-busy item": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        544
+      ],
+      "log": [
+        457,
+        544,
+        1
+      ],
+      "deckTop": 560,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 381,
+        "client": 381,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 3-busy tactics": {
+      "enemies": [
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ],
+        [
+          162,
+          445,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        457,
+        564,
+        2
+      ],
+      "deckTop": 580,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 402,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-plain attack": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        554
+      ],
+      "log": [
+        375,
+        554,
+        1
+      ],
+      "deckTop": 570,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 391,
+        "client": 391,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-plain skill": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        523
+      ],
+      "log": [
+        375,
+        523,
+        1
+      ],
+      "deckTop": 539,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 360,
+        "client": 360,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-plain item": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        544
+      ],
+      "log": [
+        375,
+        544,
+        1
+      ],
+      "deckTop": 560,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 381,
+        "client": 381,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-plain tactics": {
+      "enemies": [
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ],
+        [
+          162,
+          363,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        375,
+        564,
+        1
+      ],
+      "deckTop": 580,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 402,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-busy attack": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        554
+      ],
+      "log": [
+        475,
+        554,
+        1
+      ],
+      "deckTop": 570,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 391,
+        "client": 391,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-busy skill": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        547
+      ],
+      "log": [
+        475,
+        547,
+        1
+      ],
+      "deckTop": 539,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 385,
+        "client": 360,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-busy item": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        547
+      ],
+      "log": [
+        475,
+        547,
+        1
+      ],
+      "deckTop": 560,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 385,
+        "client": 381,
+        "overflowY": "auto"
+      }
+    },
+    "B2 1024x768 4-busy tactics": {
+      "enemies": [
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ],
+        [
+          162,
+          463,
+          96
+        ]
+      ],
+      "player": [
+        162,
+        564
+      ],
+      "log": [
+        475,
+        564,
+        2
+      ],
+      "deckTop": 580,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 402,
+        "client": 402,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 2-plain attack": {
+      "enemies": [
+        [
+          104,
+          406,
+          227
+        ],
+        [
+          104,
+          406,
+          227
+        ]
+      ],
+      "player": [
+        412,
+        466
+      ],
+      "log": [
+        500,
+        537,
+        1
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 529,
+        "client": 529,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 2-plain skill": {
+      "enemies": [
+        [
+          104,
+          406,
+          227
+        ],
+        [
+          104,
+          406,
+          227
+        ]
+      ],
+      "player": [
+        412,
+        466
+      ],
+      "log": [
+        500,
+        530,
+        0
+      ],
+      "deckTop": 536,
+      "actionRows": 2,
+      "arenaScroll": {
+        "scroll": 426,
+        "client": 426,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 2-statuses attack": {
+      "enemies": [
+        [
+          104,
+          432,
+          227
+        ],
+        [
+          104,
+          432,
+          227
+        ]
+      ],
+      "player": [
+        438,
+        504
+      ],
+      "log": [
+        539,
+        631,
+        3
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 529,
+        "client": 529,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 2-statuses skill": {
+      "enemies": [
+        [
+          104,
+          432,
+          227
+        ],
+        [
+          104,
+          432,
+          227
+        ]
+      ],
+      "player": [
+        432,
+        498
+      ],
+      "log": [
+        533,
+        543,
+        0
+      ],
+      "deckTop": 536,
+      "actionRows": 2,
+      "arenaScroll": {
+        "scroll": 426,
+        "client": 426,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 2-charging attack": {
+      "enemies": [
+        [
+          104,
+          474,
+          227
+        ],
+        [
+          104,
+          474,
+          227
+        ]
+      ],
+      "player": [
+        480,
+        534
+      ],
+      "log": [
+        569,
+        633,
+        2
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 529,
+        "client": 529,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 2-charging skill": {
+      "enemies": [
+        [
+          104,
+          474,
+          227
+        ],
+        [
+          104,
+          474,
+          227
+        ]
+      ],
+      "player": [
+        480,
+        534
+      ],
+      "log": [
+        569,
+        633,
+        2
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 529,
+        "client": 529,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 3-plain attack": {
+      "enemies": [
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          203,
+          267,
+          48
+        ]
+      ],
+      "player": [
+        273,
+        327
+      ],
+      "log": [
+        362,
+        399,
+        1
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 503,
+        "client": 503,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 3-plain skill": {
+      "enemies": [
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          203,
+          267,
+          48
+        ]
+      ],
+      "player": [
+        273,
+        327
+      ],
+      "log": [
+        362,
+        399,
+        1
+      ],
+      "deckTop": 630,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 495,
+        "client": 495,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 3-busy attack": {
+      "enemies": [
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          294,
+          448,
+          48
+        ]
+      ],
+      "player": [
+        454,
+        521
+      ],
+      "log": [
+        555,
+        633,
+        2
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 503,
+        "client": 503,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 3-busy skill": {
+      "enemies": [
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          294,
+          448,
+          48
+        ]
+      ],
+      "player": [
+        454,
+        521
+      ],
+      "log": [
+        555,
+        624,
+        2
+      ],
+      "deckTop": 630,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 495,
+        "client": 495,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 4-plain attack": {
+      "enemies": [
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          203,
+          267,
+          48
+        ],
+        [
+          203,
+          267,
+          48
+        ]
+      ],
+      "player": [
+        273,
+        327
+      ],
+      "log": [
+        362,
+        399,
+        1
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 503,
+        "client": 503,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 4-plain skill": {
+      "enemies": [
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          129,
+          193,
+          48
+        ],
+        [
+          203,
+          267,
+          48
+        ],
+        [
+          203,
+          267,
+          48
+        ]
+      ],
+      "player": [
+        273,
+        327
+      ],
+      "log": [
+        362,
+        399,
+        1
+      ],
+      "deckTop": 630,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 495,
+        "client": 495,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 4-busy attack": {
+      "enemies": [
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          294,
+          384,
+          48
+        ],
+        [
+          294,
+          384,
+          48
+        ]
+      ],
+      "player": [
+        390,
+        456
+      ],
+      "log": [
+        491,
+        583,
+        3
+      ],
+      "deckTop": 639,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 503,
+        "client": 503,
+        "overflowY": "auto"
+      }
+    },
+    "B3 375x812 4-busy skill": {
+      "enemies": [
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          129,
+          284,
+          48
+        ],
+        [
+          294,
+          384,
+          48
+        ],
+        [
+          294,
+          384,
+          48
+        ]
+      ],
+      "player": [
+        390,
+        456
+      ],
+      "log": [
+        491,
+        583,
+        3
+      ],
+      "deckTop": 630,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 495,
+        "client": 495,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 2-plain attack": {
+      "enemies": [
+        [
+          104,
+          255,
+          77
+        ],
+        [
+          104,
+          255,
+          77
+        ]
+      ],
+      "player": [
+        261,
+        315
+      ],
+      "log": [
+        350,
+        387,
+        1
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 357,
+        "client": 357,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 2-plain skill": {
+      "enemies": [
+        [
+          104,
+          255,
+          77
+        ],
+        [
+          104,
+          255,
+          77
+        ]
+      ],
+      "player": [
+        261,
+        315
+      ],
+      "log": [
+        350,
+        387,
+        1
+      ],
+      "deckTop": 410,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 301,
+        "client": 301,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 2-statuses attack": {
+      "enemies": [
+        [
+          104,
+          281,
+          77
+        ],
+        [
+          104,
+          281,
+          77
+        ]
+      ],
+      "player": [
+        287,
+        353
+      ],
+      "log": [
+        388,
+        461,
+        2
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 357,
+        "client": 357,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 2-statuses skill": {
+      "enemies": [
+        [
+          104,
+          281,
+          77
+        ],
+        [
+          104,
+          281,
+          77
+        ]
+      ],
+      "player": [
+        287,
+        353
+      ],
+      "log": [
+        388,
+        404,
+        0
+      ],
+      "deckTop": 410,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 301,
+        "client": 301,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 2-charging attack": {
+      "enemies": [
+        [
+          104,
+          340,
+          77
+        ],
+        [
+          104,
+          340,
+          77
+        ]
+      ],
+      "player": [
+        346,
+        400
+      ],
+      "log": [
+        435,
+        461,
+        0
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 357,
+        "client": 357,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 2-charging skill": {
+      "enemies": [
+        [
+          104,
+          340,
+          77
+        ],
+        [
+          104,
+          340,
+          77
+        ]
+      ],
+      "player": [
+        346,
+        400
+      ],
+      "log": [
+        435,
+        461,
+        0
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 357,
+        "client": 357,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 3-plain attack": {
+      "enemies": [
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          217,
+          294,
+          48
+        ]
+      ],
+      "player": [
+        300,
+        354
+      ],
+      "log": [
+        388,
+        425,
+        1
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 331,
+        "client": 331,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 3-plain skill": {
+      "enemies": [
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          217,
+          294,
+          48
+        ]
+      ],
+      "player": [
+        300,
+        354
+      ],
+      "log": [
+        388,
+        425,
+        1
+      ],
+      "deckTop": 458,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 323,
+        "client": 323,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 3-busy attack": {
+      "enemies": [
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          324,
+          508,
+          48
+        ]
+      ],
+      "player": [
+        362,
+        429
+      ],
+      "log": [
+        463,
+        473,
+        0
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 331,
+        "client": 331,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 3-busy skill": {
+      "enemies": [
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          324,
+          508,
+          48
+        ]
+      ],
+      "player": [
+        354,
+        420
+      ],
+      "log": [
+        455,
+        465,
+        0
+      ],
+      "deckTop": 458,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 323,
+        "client": 323,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 4-plain attack": {
+      "enemies": [
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          217,
+          281,
+          48
+        ],
+        [
+          217,
+          281,
+          48
+        ]
+      ],
+      "player": [
+        287,
+        341
+      ],
+      "log": [
+        375,
+        412,
+        1
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 331,
+        "client": 331,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 4-plain skill": {
+      "enemies": [
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          129,
+          207,
+          48
+        ],
+        [
+          217,
+          281,
+          48
+        ],
+        [
+          217,
+          281,
+          48
+        ]
+      ],
+      "player": [
+        287,
+        341
+      ],
+      "log": [
+        375,
+        412,
+        1
+      ],
+      "deckTop": 458,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 323,
+        "client": 323,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 4-busy attack": {
+      "enemies": [
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          324,
+          414,
+          48
+        ],
+        [
+          324,
+          414,
+          48
+        ]
+      ],
+      "player": [
+        362,
+        429
+      ],
+      "log": [
+        463,
+        473,
+        0
+      ],
+      "deckTop": 467,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 331,
+        "client": 331,
+        "overflowY": "auto"
+      }
+    },
+    "B3 320x640 4-busy skill": {
+      "enemies": [
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          129,
+          314,
+          48
+        ],
+        [
+          324,
+          414,
+          48
+        ],
+        [
+          324,
+          414,
+          48
+        ]
+      ],
+      "player": [
+        354,
+        420
+      ],
+      "log": [
+        455,
+        465,
+        0
+      ],
+      "deckTop": 458,
+      "actionRows": 1,
+      "arenaScroll": {
+        "scroll": 323,
+        "client": 323,
+        "overflowY": "auto"
+      }
+    },
+    "B4 fx.skill_row": [
+      {
+        "id": "goblin_king:1",
+        "skills": [
+          {
+            "name": "王の大断ち",
+            "accuracy": 98,
+            "element": "物理",
+            "description": ""
+          }
+        ],
+        "names": [
+          "王の大断ち"
+        ],
+        "titles": [
+          "命中 98% / 物理"
+        ],
+        "more": 0,
+        "others": [
+          "命中 98%",
+          "物理"
+        ]
+      },
+      {
+        "id": "goblin_archer:2",
+        "skills": [
+          {
+            "name": "炎の息",
+            "accuracy": 55,
+            "element": "炎",
+            "description": "灼熱の炎を広範囲に吐き出す。"
+          },
+          {
+            "name": "尻尾攻撃",
+            "accuracy": 55,
+            "element": "物理",
+            "description": "巨大な尾で薙ぎ払う。"
+          },
+          {
+            "name": "狂乱の劫火",
+            "accuracy": 100,
+            "element": "炎",
+            "description": ""
+          }
+        ],
+        "names": [
+          "炎の息",
+          "尻尾攻撃",
+          "狂乱の劫火"
+        ],
+        "titles": [
+          "灼熱の炎を広範囲に吐き出す。 / 威力 2d4+17 / 命中 55% / 炎",
+          "巨大な尾で薙ぎ払う。 / 威力 2d4+8 / 命中 55% / 物理",
+          "威力 2d4+10 / 命中 100% / 炎"
+        ],
+        "more": 0,
+        "others": []
+      },
+      {
+        "id": "goblin_archer:2x",
+        "skills": [
+          {
+            "name": "脳天砕き",
+            "accuracy": 100,
+            "element": "物理",
+            "description": ""
+          },
+          {
+            "name": "猛り噛み砕き",
+            "accuracy": 100,
+            "element": "物理",
+            "description": ""
+          },
+          {
+            "name": "威嚇の遠吠え",
+            "accuracy": 75,
+            "element": "物理",
+            "description": ""
+          },
+          {
+            "name": "喉笛喰らい",
+            "accuracy": 100,
+            "element": "物理",
+            "description": ""
+          },
+          {
+            "name": "大王の巨体潰し",
+            "accuracy": 100,
+            "element": "物理",
+            "description": ""
+          },
+          {
+            "name": "腐食の粘液",
+            "accuracy": 100,
+            "element": "物理",
+            "description": ""
+          }
+        ],
+        "names": [
+          "脳天砕き",
+          "猛り噛み砕き",
+          "威嚇の遠吠え",
+          "喉笛喰らい"
+        ],
+        "titles": [
+          "命中 100% / 物理",
+          "命中 100% / 物理",
+          "威力 0 / 命中 75% / 物理",
+          "命中 100% / 物理"
+        ],
+        "more": 2,
+        "others": []
+      }
+    ],
+    "B4 fx.crowd4.busy": [
+      {
+        "id": "ruby_golem:1",
+        "skills": [
+          {
+            "name": "紅晶の拳",
+            "accuracy": 98,
+            "element": "物理",
+            "description": ""
+          },
+          {
+            "name": "熱線",
+            "accuracy": 98,
+            "element": "炎",
+            "description": ""
+          },
+          {
+            "name": "王の大断ち",
+            "accuracy": 98,
+            "element": "物理",
+            "description": ""
+          }
+        ],
+        "names": [
+          "紅晶の拳",
+          "熱線",
+          "王の大断ち"
+        ],
+        "titles": [
+          "威力 1d2+5 / 命中 98% / 物理",
+          "威力 1d12 / 命中 98% / 炎",
+          "命中 98% / 物理"
+        ],
+        "more": 0,
+        "others": []
+      },
+      {
+        "id": "sapphire_moth:2",
+        "skills": [],
+        "names": [],
+        "titles": [],
+        "more": 0,
+        "others": []
+      },
+      {
+        "id": "sapphire_moth:3",
+        "skills": [],
+        "names": [],
+        "titles": [],
+        "more": 0,
+        "others": []
+      },
+      {
+        "id": "emerald_spider:4",
+        "skills": [],
+        "names": [],
+        "titles": [],
+        "more": 0,
+        "others": []
+      }
+    ]
   },
   "errors": []
 }

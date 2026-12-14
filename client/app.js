@@ -249,6 +249,8 @@ function ensureDiceBannerElement() {
 async function init() {
   ensureDiceBannerElement();
   window.addEventListener("resize", () => fitStatusRows(els.combatScreen));
+  // Web fonts change badge widths once they arrive.
+  document.fonts?.ready.then(() => fitStatusRows(els.combatScreen));
   restoreGmMode();
   await loadConfig();
   await loadScenarios();
@@ -1815,7 +1817,6 @@ function renderCombat(session) {
 
   els.combatEnemies.classList.toggle("many-enemies", enemies.length >= 3);
   els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id], combat.round)).join("");
-  fitStatusRows(els.combatScreen);
 
   const logs = Array.isArray(combat.log) ? combat.log : [];
   els.combatLog.innerHTML = logs.length
@@ -1841,6 +1842,8 @@ function renderCombat(session) {
     state.combatActions = Array.isArray(combat.actions) ? combat.actions : [];
     renderCombatActions(state.combatActions);
   }
+  // Status rows fold against the final layout, so they are fitted only once everything else is in place.
+  fitStatusRows(els.combatScreen);
 }
 
 function renderCombatLogToggle() {
@@ -1903,7 +1906,7 @@ function combatEnemyMarkup(enemy, resources, round = state.session?.combat?.roun
       <span class="combat-statuses">${combatStatusMarkup(enemy.statuses || [])}</span>
       ${defeated ? "" : combatChargeMarkup(enemy, round)}
       ${enemy.description ? `<p>${rubyHtml(enemy.description)}</p>` : ""}
-      ${renderAbilityTags(enemy.skills || [], true)}
+      ${renderEnemySkillTags(enemy.skills || [])}
     </button>`;
 }
 
@@ -1999,10 +2002,11 @@ function renderCombatActions(actions) {
       accuracy: action.hit_chance_by_target?.[state.combatTargetId] ?? action.accuracy };
     const cost = action.costs ? Object.entries(action.costs).filter(([, n]) => n > 0).map(([key, n]) => `${key.toUpperCase()} ${n}`).join(" + ")
       : action.cost ? `${String(action.cost_item_name || action.cost_type || "").toUpperCase()} ${action.cost}` : "";
-    const description = action.enabled === false ? (action.disabled_reason || "使用できません") : (action.description || "");
-    const label = [action.name || action.id || "行動", ...abilityTagTexts([action]), cost, description].filter(Boolean).join(" ");
+    const description = displayText(action.enabled === false ? (action.disabled_reason || "使用できません") : (action.description || ""));
+    const name = displayText(action.name || action.id || "行動");
+    const label = [name, ...abilityTagTexts([action]), cost, description].filter(Boolean).join(" ");
     return `<button type="button" class="combat-action${coolingDown ? " on-cooldown" : ""}" aria-label="${escapeAttr(label)}" data-combat-action-type="${escapeAttr(action.type || "")}" data-combat-action-id="${escapeAttr(action.id || "")}" ${action.enabled === false ? "disabled" : ""}>
-      <strong>${escapeHtml(action.name || action.id || "行動")}</strong>
+      <strong>${escapeHtml(name)}</strong>
       ${cost ? `<em>${escapeHtml(cost)}</em>` : ""}
       ${renderAbilityTags([action])}
       <span>${escapeHtml(description)}</span>
@@ -2012,6 +2016,8 @@ function renderCombatActions(actions) {
     if (action.type === "item") prependItemIcon(els.combatActions.children[index].querySelector("strong"), action);
   });
   renderCombatTutorial();
+  // The command deck's height moves the arena's lower edge; refit after every tab or target change.
+  fitStatusRows(els.combatScreen);
 }
 
 // The first fight teaches attack -> heal after the slime's acid -> skill. Hints never block other actions.
@@ -2060,8 +2066,7 @@ function renderCombatIntro(combat) {
   els.combatScreen.classList.toggle("intro-active", visible);
 }
 
-// Compact (enemy) lists put each skill's name directly before its own tags so every number has a visible owner.
-function abilityTagTexts(abilities, compact = false) {
+function abilityTagTexts(abilities) {
   const all = [];
   for (const ability of abilities || []) {
     if (!ability || typeof ability !== "object") continue;
@@ -2079,8 +2084,7 @@ function abilityTagTexts(abilities, compact = false) {
       if (followup?.damage) tags.push(`追撃 ${followup.damage}`);
       if (followup?.element) tags.push(`追撃 ${elementLabel(followup.element)}`);
     }
-    if (compact && ability.name) tags.unshift(ability.name);
-    all.push(...tags);
+    all.push(...tags.map(displayText));
   }
   return all;
 }
@@ -2092,19 +2096,39 @@ function limitTags(tags, limit) {
   return cooldown < limit ? tags.slice(0, limit) : [...tags.slice(0, limit - 1), tags[cooldown]];
 }
 
-function renderAbilityTags(abilities, compact = false) {
-  const tags = abilityTagTexts(abilities, compact);
+function renderAbilityTags(abilities) {
+  const tags = abilityTagTexts(abilities);
   if (!tags.length) return "";
-  const titles = new Map();
-  if (compact) {
-    for (const ability of abilities || []) {
-      if (ability?.name && !titles.has(ability.name)) titles.set(ability.name, displayText(ability.description || ""));
+  return `<div class="combat-effect-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>`;
+}
+
+// What an enemy skill's name tag says on hover: its description, then every tag (hit chance and element included).
+function enemySkillTitle(skill) {
+  return [displayText(skill.description || ""), ...abilityTagTexts([skill])].filter(Boolean).join(" / ");
+}
+
+// One name tag per enemy skill. A lone skill keeps its hit chance and element beside the name;
+// several show names only, at most four, with the rest folded into "+N".
+const ENEMY_SKILL_LIMIT = 4;
+function renderEnemySkillTags(skills) {
+  const named = (skills || []).filter((skill) => skill && typeof skill === "object" && (skill.name || skill.id));
+  if (!named.length) return "";
+  const nameTag = (skill) => `<i class="skill-name" title="${escapeAttr(enemySkillTitle(skill))}">${escapeHtml(displayText(skill.name || skill.id))}</i>`;
+  let tags;
+  if (named.length === 1) {
+    const skill = named[0];
+    const own = [skill.accuracy !== undefined ? `命中 ${skill.accuracy}%` : "", skill.element ? elementLabel(skill.element) : ""].filter(Boolean);
+    tags = [nameTag(skill), ...own.map((tag) => `<i>${escapeHtml(tag)}</i>`)];
+  } else {
+    const shown = named.slice(0, ENEMY_SKILL_LIMIT);
+    const rest = named.slice(ENEMY_SKILL_LIMIT);
+    tags = shown.map(nameTag);
+    if (rest.length) {
+      const title = rest.map((skill) => `${displayText(skill.name || skill.id)}: ${enemySkillTitle(skill)}`).join("\n");
+      tags.push(`<i class="skill-more" title="${escapeAttr(title)}">+${rest.length}</i>`);
     }
   }
-  return `<div class="combat-effect-tags">${limitTags(tags, compact ? 4 : 6).map((tag) => {
-    const title = titles.get(tag);
-    return `<i${title ? ` class="skill-name" title="${escapeAttr(title)}"` : ""}>${escapeHtml(tag)}</i>`;
-  }).join("")}</div>`;
+  return `<div class="combat-effect-tags enemy-skill-tags">${tags.join("")}</div>`;
 }
 
 async function submitCombatAction(actionType, actionId) {
@@ -2422,6 +2446,7 @@ if (els.combatLogToggle) {
     if (!window.matchMedia("(width < 768px)").matches) return;
     state.combatLogExpanded = !state.combatLogExpanded;
     renderCombatLogToggle();
+    fitStatusRows(els.combatScreen);
     els.combatLog.scrollTop = state.combatLogExpanded ? 0 : els.combatLog.scrollHeight;
     if (state.combatLogExpanded) els.combatLogToggle.scrollIntoView({ block: "start" });
   });
