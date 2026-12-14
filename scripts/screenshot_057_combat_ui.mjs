@@ -452,7 +452,8 @@ async function run057d() {
 }
 
 // 057e A: narrow screens show every charge warning without scrolling the enemy area.
-const H1_VIEWS = [[375, 812], [390, 844], [360, 640], [320, 640], [320, 568]];
+// 320x568 is a known limit (057e ruling): reported with the clipped pixels, not required.
+const H1_VIEWS = [[375, 812], [390, 844], [375, 635], [390, 664], [360, 640], [320, 640], [320, 568]];
 async function run057e() {
   await evaluate(`(() => {
     const src = fx.charge.steps[0].session;
@@ -478,7 +479,8 @@ async function run057e() {
       const chargers = cards.filter(c => c.querySelector('.combat-charge'));
       const hint = chargers[0]?.querySelector('.combat-charge')?.getBoundingClientRect();
       // Names and HP are checked on the charging cards (other cards of a 3-4 enemy fight may scroll, per 057b F3).
-      return { charge: chargers.map(c => within(c.querySelector('.combat-charge'))), names: chargers.map(c => within(c.querySelector('h3'))), hp: chargers.map(c => within(c.querySelector('.combat-resource.hp'))),
+      const clip = Math.max(0, ...chargers.map(c => { const r = c.querySelector('.combat-charge').getBoundingClientRect(); return Math.max(r.bottom - box.bottom, box.top - r.top); }));
+      return { clip: Math.round(clip), charge: chargers.map(c => within(c.querySelector('.combat-charge'))), names: chargers.map(c => within(c.querySelector('h3'))), hp: chargers.map(c => within(c.querySelector('.combat-resource.hp'))),
         detail: { box: [Math.round(box.top), Math.round(box.bottom)], hint: hint && [Math.round(hint.top), Math.round(hint.bottom)], cls: els.combatEnemies.className, deck: Math.round(document.querySelector('.combat-command-deck').getBoundingClientRect().height), player: Math.round(document.querySelector('.player-combatant').getBoundingClientRect().height) },
         overflow: els.combatEnemies.scrollHeight - els.combatEnemies.clientHeight, portraits: cards.map(c => c.querySelector('.combat-enemy-image')?.getBoundingClientRect().height || 0) };
     };
@@ -495,9 +497,9 @@ async function run057e() {
       combos++;
       const label = `${width}x${height} n${n} ${charger} st${st} ${tab}`;
       const fails = [];
-      if (!m.charge.length || !m.charge.every(Boolean)) fails.push("charge");
+      if (!m.charge.length || !m.charge.every(Boolean)) fails.push(`charge clipped ${m.clip}px`);
       if (!m.names.every(Boolean) || !m.hp.every(Boolean)) fails.push("name/hp");
-      if (n <= 2 && (width === 375 || width === 390) && m.overflow > 1) fails.push(`H2 overflow ${m.overflow}`);
+      if (n <= 2 && (width === 375 && height === 812 || width === 390 && height === 844) && m.overflow > 1) fails.push(`H2 overflow ${m.overflow}`);
       if (n <= 2 && Math.min(...m.portraits) < 64) fails.push(`H3 portrait ${Math.min(...m.portraits).toFixed(1)}`);
       if (fails.length) bad.push(`${label}: ${fails.join(", ")} ${JSON.stringify(m.detail)}`);
     }
@@ -505,14 +507,12 @@ async function run057e() {
   measurements["H1 failing combinations"] = bad;
   console.log(`H1/H2: ${combos} combinations, ${bad.length} failing`);
   for (const line of bad) console.log(`  ${line}`);
-  // 375x812 and 390x844 must pass outright. On 360x640, 320x640 and 320x568 the three room-making steps of the
-  // spec are not always enough; those combinations are listed in checks.json pending a design decision.
-  const tall = bad.filter(line => line.startsWith("375x812") || line.startsWith("390x844"));
-  check(tall.length === 0, `H1/H2/H3: every 375x812 and 390x844 charge combination passes (${tall.length} failing)`);
-  measurements["H1 open on short screens"] = bad.length - tall.length;
+  const required = bad.filter(line => !line.startsWith("320x568"));
+  check(required.length === 0, `H1/H2/H3: every charge combination passes on ${H1_VIEWS.length - 1} required viewports (${required.length} failing)`);
+  measurements["H1 known limit at 320x568"] = bad.length - required.length;
   // H8 review captures, next to the 057 folder.
   await mkdir(join(output, "..", "057e"), { recursive: true });
-  for (const [width, height, n, name] of [[375, 812, 1, "a-charge-1enemy-375x812"], [375, 812, 2, "a-charge-2enemies-375x812"], [320, 568, 2, "a-charge-2enemies-320x568"]]) {
+  for (const [width, height, n, name] of [[375, 812, 1, "a-charge-1enemy-375x812"], [375, 812, 2, "a-charge-2enemies-375x812"], [320, 568, 2, "a-charge-2enemies-320x568"], [360, 640, 2, "a-charge-2enemies-360x640-skill"]]) {
     await viewport(width, height);
     await evaluate(`show(h1(${n}, 'golem', 3), 'skill'); els.combatEnemies.scrollTop = 0`);
     await screenshot(`../057e/${name}`);
@@ -567,7 +567,7 @@ async function run057eStatus() {
         expanded: document.querySelectorAll('[data-skill-detail][aria-expanded=true], [data-status-detail][aria-expanded=true]').length,
         target: state.combatTargetId, selected: document.querySelector('.combat-enemy.selected')?.dataset.combatTarget || '', requests: window.requests, actions: window.actions }; };
     // What the panel should say, straight from the session data.
-    window.statusExpect = list => list.map(st => ({ title: (st.icon || '◇') + ' ' + displayText(st.name || st.id),
+    window.statusExpect = list => list.map(st => ({ title: displayText(st.name || st.id),
       tags: [STATUS_CATEGORY_LABELS[statusCategory(st)] || '', st.remaining_rounds != null ? '残り' + st.remaining_rounds + 'ターン' : '', Number(st.stacks || 1) > 1 ? st.stacks + '層' : ''].filter(Boolean),
       text: displayText(st.description || '') || '説明はありません。' }));
     window.statusTriggers = () => ({

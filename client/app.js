@@ -1962,13 +1962,16 @@ function refitCombat() {
 
 // Narrow screens: a charge warning must be seen without scrolling the enemy area. Two-card layouts first give up
 // portrait height (never below 64px, the same for every card); if a warning is still cut off, it moves up to sit
-// right under its enemy's name and HP so the status row and skill tags are what falls out of view instead.
+// right under its enemy's name and HP so the status row and skill tags are what falls out of view instead. Last, the
+// command deck gives up height, keeping its tabs and one full row of buttons (the rest scrolls inside the deck).
 const CHARGE_PORTRAIT_MIN = 64;
 function fitChargeRoom() {
   const box = els.combatEnemies;
   if (!box) return;
+  const deck = document.querySelector(".combat-command-deck");
   box.classList.remove("portrait-fit", "charge-first");
   box.style.removeProperty("--enemy-portrait");
+  deck?.style.removeProperty("max-height");
   const hints = [...box.querySelectorAll(".combat-charge")];
   if (!hints.length || !matchMedia("(width < 768px)").matches || !box.getClientRects().length) return;
   const cut = () => Math.max(0, ...hints.map((hint) => hint.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom));
@@ -1982,6 +1985,15 @@ function fitChargeRoom() {
     }
   }
   if (cut() > 0.5) box.classList.add("charge-first");
+  const firstAction = deck?.querySelector("#combatActions > *");
+  for (let pass = 0; pass < 2 && cut() > 0.5 && firstAction; pass++) {
+    const rect = deck.getBoundingClientRect();
+    const style = getComputedStyle(deck);
+    const floor = firstAction.getBoundingClientRect().bottom - rect.top + deck.scrollTop + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+    const height = Math.max(Math.ceil(floor), Math.floor(rect.height - cut() - 1));
+    if (height >= rect.height - 0.5) break;
+    deck.style.maxHeight = `${height}px`;
+  }
 }
 
 // Narrow screens: a collapsed log squeezed below one whole entry is hidden instead of showing a sliver.
@@ -2212,9 +2224,9 @@ function enemySkillDetailMarkup(enemy, skill) {
     + `${lines.join("")}</section>`;
 }
 
-const STATUS_CATEGORY_LABELS = { buff: "強化", debuff: "弱体", dot: "継続ダメージ" };
+const STATUS_CATEGORY_LABELS = { buff: "強化効果", debuff: "弱体効果", dot: "継続ダメージ" };
 
-// Read-only detail for one status: icon and name, category / remaining rounds / stacks, and the full description.
+// Read-only detail for one status: name (the icon is itself a kanji, so it is left out), category / remaining rounds / stacks, and the full description.
 function statusDetailMarkup(status) {
   const rounds = status.remaining_rounds;
   const stacks = Number(status.stacks || 1);
@@ -2224,7 +2236,7 @@ function statusDetailMarkup(status) {
     stacks > 1 ? `${stacks}層` : "",
   ].filter(Boolean);
   const description = displayText(status.description || "");
-  return `<section class="skill-detail-item status-detail-item"><h4>${escapeHtml(status.icon || "◇")} ${escapeHtml(displayText(status.name || status.id))}</h4>`
+  return `<section class="skill-detail-item status-detail-item"><h4>${escapeHtml(displayText(status.name || status.id))}</h4>`
     + `${tags.length ? `<div class="skill-detail-tags">${tags.map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>` : ""}`
     + `<p>${escapeHtml(description || "説明はありません。")}</p></section>`;
 }

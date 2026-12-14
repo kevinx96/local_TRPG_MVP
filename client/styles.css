@@ -2201,6 +2201,8 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
   .combat-enemies.portrait-fit .combat-enemy-image { height: var(--enemy-portrait); min-height: var(--enemy-portrait); }
   .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .combat-statuses { order: 1; }
   .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .enemy-skill-tags { order: 2; }
+  /* The charging move is the enemy's only move: its tag row repeats the charge box (as on compact desktop, 057d). */
+  .combat-enemy .enemy-skill-tags.repeats-charge { display: none; }
 }
 /* 057e status detail: badges and "+N" open the shared detail panel. */
 .combat-status[data-status-detail], .status-more[data-status-detail] { cursor: pointer; }

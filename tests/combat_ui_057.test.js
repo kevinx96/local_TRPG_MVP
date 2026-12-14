@@ -99,13 +99,14 @@ const detailOf = (html) => ({
   text: html.match(/<p>([^<]*)<\/p>/)[1],
 });
 assert.deepEqual(detailOf(api.statusDetailMarkup({ id: "poison", name: "毒", icon: "✹", stacks: 2, remaining_rounds: 3, description: `${mark}層の数だけ毎ラウンドダメージを受ける。` })),
-  { title: "✹ 毒", tags: ["継続ダメージ", "残り3ターン", "2層"], text: "層の数だけ毎ラウンドダメージを受ける。" });
+  { title: "毒", tags: ["継続ダメージ", "残り3ターン", "2層"], text: "層の数だけ毎ラウンドダメージを受ける。" });
 assert.deepEqual(detailOf(api.statusDetailMarkup({ id: "guarded", name: "守り", icon: "盾", tags: ["buff"], description: "被ダメージ半減。" })),
-  { title: "盾 守り", tags: ["強化"], text: "被ダメージ半減。" }, "no remaining rounds: no rounds tag");
+  { title: "守り", tags: ["強化効果"], text: "被ダメージ半減。" }, "no remaining rounds: no rounds tag");
 assert.deepEqual(detailOf(api.statusDetailMarkup({ id: "mystery", name: "謎", remaining_rounds: 0 })),
-  { title: "◇ 謎", tags: ["残り0ターン"], text: "説明はありません。" }, "no category and no description");
+  { title: "謎", tags: ["残り0ターン"], text: "説明はありません。" }, "no category and no description");
 const folded = [{ id: "poison", name: "毒" }, { id: "haste", name: "神速" }, { id: "weak", name: "弱体", tags: ["debuff"] }];
 const list = folded.map(api.statusDetailMarkup).join("");
-assert.deepEqual([...list.matchAll(/<h4>([^<]*)<\/h4>/g)].map((match) => match[1]), ["◇ 毒", "◇ 神速", "◇ 弱体"], "a +N list keeps the original order, one section each");
+assert.deepEqual([...list.matchAll(/<h4>([^<]*)<\/h4>/g)].map((match) => match[1]), ["毒", "神速", "弱体"], "a +N list keeps the original order, one section each");
 assert.equal((list.match(/<section /g) || []).length, 3);
+assert.deepEqual(detailOf(list.split("</section>")[2]).tags, ["弱体効果"], "a status named 弱体 gets the 弱体効果 category tag");
 console.log(`combat ui 057: ${steps.length} engine charge steps and helper cases passed`);

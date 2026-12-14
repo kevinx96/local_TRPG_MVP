@@ -893,7 +893,7 @@
     "D4 375x812 2-charging skill: collapsed log visible 45.5px (0 or >= 34.7)",
     "D4 375x812 3-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
     "D4 375x812 3-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
-    "D4 375x812 3-busy attack: collapsed log visible 0.0px (0 or >= 0.0)",
+    "D4 375x812 3-busy attack: collapsed log visible 40.9px (0 or >= 34.7)",
     "D4 375x812 3-busy skill: collapsed log visible 0.0px (0 or >= 0.0)",
     "D4 375x812 4-plain attack: collapsed log visible 36.7px (0 or >= 34.7)",
     "D4 375x812 4-plain skill: collapsed log visible 36.7px (0 or >= 34.7)",
@@ -975,7 +975,7 @@
     "F1 1280x800 fxLoneCharge skill: player statuses visible",
     "F1 1280x800 fxLoneCharge skill: 3 whole log entries",
     "F3 1280x800: enemy description title is the full text [false,true]",
-    "H1/H2/H3: every 375x812 and 390x844 charge combination passes (0 failing)",
+    "H1/H2/H3: every charge combination passes on 6 required viewports (0 failing)",
     "H3 375x812 n1 golem: layout returns to the pre-charge state",
     "H3 375x812 n2 moth: layout returns to the pre-charge state",
     "H3 375x812 n2 goblin: layout returns to the pre-charge state",
@@ -984,6 +984,14 @@
     "H3 390x844 n2 moth: layout returns to the pre-charge state",
     "H3 390x844 n2 goblin: layout returns to the pre-charge state",
     "H3 390x844 n4 golem: layout returns to the pre-charge state",
+    "H3 375x635 n1 golem: layout returns to the pre-charge state",
+    "H3 375x635 n2 moth: layout returns to the pre-charge state",
+    "H3 375x635 n2 goblin: layout returns to the pre-charge state",
+    "H3 375x635 n4 golem: layout returns to the pre-charge state",
+    "H3 390x664 n1 golem: layout returns to the pre-charge state",
+    "H3 390x664 n2 moth: layout returns to the pre-charge state",
+    "H3 390x664 n2 goblin: layout returns to the pre-charge state",
+    "H3 390x664 n4 golem: layout returns to the pre-charge state",
     "H3 360x640 n1 golem: layout returns to the pre-charge state",
     "H3 360x640 n2 moth: layout returns to the pre-charge state",
     "H3 360x640 n2 goblin: layout returns to the pre-charge state",
@@ -5611,28 +5619,28 @@
       "enemies": [
         [
           129,
-          344,
+          302,
           48
         ],
         [
           129,
-          344,
+          302,
           48
         ],
         [
-          354,
-          568,
+          312,
+          485,
           48
         ]
       ],
       "player": [
-        534,
-        601
+        491,
+        557
       ],
       "log": [
-        0,
-        0,
-        0
+        592,
+        633,
+        1
       ],
       "deckTop": 639,
       "actionRows": 1,
@@ -5646,23 +5654,23 @@
       "enemies": [
         [
           129,
-          344,
+          302,
           48
         ],
         [
           129,
-          344,
+          302,
           48
         ],
         [
-          354,
-          568,
+          312,
+          485,
           48
         ]
       ],
       "player": [
-        526,
-        592
+        491,
+        557
       ],
       "log": [
         0,
@@ -6091,17 +6099,17 @@
       "enemies": [
         [
           129,
-          394,
+          332,
           48
         ],
         [
           129,
-          394,
+          332,
           48
         ],
         [
-          404,
-          668,
+          342,
+          545,
           48
         ]
       ],
@@ -6126,34 +6134,34 @@
       "enemies": [
         [
           129,
-          394,
+          332,
           48
         ],
         [
           129,
-          394,
+          332,
           48
         ],
         [
-          404,
-          668,
+          342,
+          545,
           48
         ]
       ],
       "player": [
-        354,
-        420
+        362,
+        428
       ],
       "log": [
         0,
         0,
         0
       ],
-      "deckTop": 458,
+      "deckTop": 466,
       "actionRows": 1,
       "arenaScroll": {
-        "scroll": 323,
-        "client": 323,
+        "scroll": 331,
+        "client": 331,
         "overflowY": "auto"
       }
     },
@@ -6936,8 +6944,8 @@
       "one": 34.6875
     },
     "D4 375x812 3-busy attack": {
-      "visible": 0,
-      "one": 0
+      "visible": 40.875,
+      "one": 34.6875
     },
     "D4 375x812 3-busy skill": {
       "visible": 0,
@@ -7275,80 +7283,65 @@
       }
     ],
     "H1 failing combinations": [
-      "360x640 n2 golem st0 skill: charge {\"box\":[104,312],\"hint\":[241,322],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":54}",
-      "360x640 n2 golem st3 skill: charge {\"box\":[104,300],\"hint\":[241,322],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "360x640 n2 moth st0 skill: charge {\"box\":[104,312],\"hint\":[241,322],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":54}",
-      "360x640 n2 moth st3 skill: charge {\"box\":[104,300],\"hint\":[241,322],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "360x640 n2 goblin st0 skill: charge {\"box\":[104,312],\"hint\":[241,322],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":54}",
-      "360x640 n2 goblin st3 skill: charge {\"box\":[104,300],\"hint\":[241,322],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "320x640 n1 golem st3 skill: charge {\"box\":[104,300],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "320x640 n1 moth st3 skill: charge {\"box\":[104,300],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "320x640 n1 goblin st3 skill: charge {\"box\":[104,300],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "320x640 n2 golem st0 skill: charge {\"box\":[104,312],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":54}",
-      "320x640 n2 golem st3 skill: charge {\"box\":[104,300],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "320x640 n2 moth st0 skill: charge {\"box\":[104,312],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":54}",
-      "320x640 n2 moth st3 skill: charge {\"box\":[104,300],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "320x640 n2 goblin st0 skill: charge {\"box\":[104,312],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":54}",
-      "320x640 n2 goblin st3 skill: charge {\"box\":[104,300],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":218,\"player\":66}",
-      "320x568 n1 golem st0 attack: charge {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n1 golem st0 skill: charge {\"box\":[104,265],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":54}",
-      "320x568 n1 golem st3 attack: charge {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n1 golem st3 skill: charge {\"box\":[104,253],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":66}",
-      "320x568 n1 golem st3 item: charge {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n1 moth st0 attack: charge {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n1 moth st0 skill: charge {\"box\":[104,265],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":54}",
-      "320x568 n1 moth st3 attack: charge {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n1 moth st3 skill: charge {\"box\":[104,253],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":66}",
-      "320x568 n1 moth st3 item: charge {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n1 goblin st0 attack: charge {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n1 goblin st0 skill: charge {\"box\":[104,265],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":54}",
-      "320x568 n1 goblin st3 attack: charge {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n1 goblin st3 skill: charge {\"box\":[104,253],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":66}",
-      "320x568 n1 goblin st3 item: charge {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n2 golem st0 attack: charge {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n2 golem st0 skill: charge {\"box\":[104,265],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":54}",
-      "320x568 n2 golem st0 item: charge {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
-      "320x568 n2 golem st3 attack: charge {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n2 golem st3 skill: charge {\"box\":[104,253],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":66}",
-      "320x568 n2 golem st3 item: charge {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n2 moth st0 attack: charge {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n2 moth st0 skill: charge {\"box\":[104,265],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":54}",
-      "320x568 n2 moth st0 item: charge {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
-      "320x568 n2 moth st3 attack: charge {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n2 moth st3 skill: charge {\"box\":[104,253],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":66}",
-      "320x568 n2 moth st3 item: charge {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n2 goblin st0 attack: charge {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n2 goblin st0 skill: charge {\"box\":[104,265],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":54}",
-      "320x568 n2 goblin st0 item: charge {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
-      "320x568 n2 goblin st3 attack: charge {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n2 goblin st3 skill: charge {\"box\":[104,253],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":193,\"player\":66}",
-      "320x568 n2 goblin st3 item: charge {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n3 golem st0 attack: charge {\"box\":[129,297],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n3 golem st0 skill: charge {\"box\":[129,288],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":54}",
-      "320x568 n3 golem st3 attack: charge {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n3 golem st3 skill: charge {\"box\":[129,276],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":66}",
-      "320x568 n3 golem st3 item: charge {\"box\":[129,295],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n3 moth st3 attack: charge {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n3 moth st3 skill: charge {\"box\":[129,276],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":66}",
-      "320x568 n3 goblin st3 attack: charge {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n3 goblin st3 skill: charge {\"box\":[129,276],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":66}",
-      "320x568 n4 golem st0 attack: charge {\"box\":[129,297],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":54}",
-      "320x568 n4 golem st0 skill: charge {\"box\":[129,288],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":54}",
-      "320x568 n4 golem st3 attack: charge {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n4 golem st3 skill: charge {\"box\":[129,276],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":66}",
-      "320x568 n4 golem st3 item: charge {\"box\":[129,295],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":151,\"player\":66}",
-      "320x568 n4 moth st3 attack: charge {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n4 moth st3 skill: charge {\"box\":[129,276],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":66}",
-      "320x568 n4 goblin st3 attack: charge {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
-      "320x568 n4 goblin st3 skill: charge {\"box\":[129,276],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":170,\"player\":66}"
+      "320x568 n1 golem st0 attack: charge clipped 7px {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n1 golem st0 skill: charge clipped 8px {\"box\":[104,296],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n1 golem st3 attack: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n1 golem st3 skill: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n1 golem st3 item: charge clipped 9px {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n1 moth st0 attack: charge clipped 7px {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n1 moth st0 skill: charge clipped 8px {\"box\":[104,296],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n1 moth st3 attack: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n1 moth st3 skill: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n1 moth st3 item: charge clipped 9px {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n1 goblin st0 attack: charge clipped 7px {\"box\":[104,297],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n1 goblin st0 skill: charge clipped 8px {\"box\":[104,296],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n1 goblin st3 attack: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n1 goblin st3 skill: charge clipped 20px {\"box\":[104,284],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n1 goblin st3 item: charge clipped 9px {\"box\":[104,295],\"hint\":[241,304],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n2 golem st0 attack: charge clipped 42px {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n2 golem st0 skill: charge clipped 43px {\"box\":[104,296],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n2 golem st0 item: charge clipped 32px {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
+      "320x568 n2 golem st3 attack: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n2 golem st3 skill: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n2 golem st3 item: charge clipped 44px {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n2 moth st0 attack: charge clipped 42px {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n2 moth st0 skill: charge clipped 43px {\"box\":[104,296],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n2 moth st0 item: charge clipped 32px {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
+      "320x568 n2 moth st3 attack: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n2 moth st3 skill: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n2 moth st3 item: charge clipped 44px {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n2 goblin st0 attack: charge clipped 42px {\"box\":[104,297],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n2 goblin st0 skill: charge clipped 43px {\"box\":[104,296],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n2 goblin st0 item: charge clipped 32px {\"box\":[104,307],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":54}",
+      "320x568 n2 goblin st3 attack: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n2 goblin st3 skill: charge clipped 55px {\"box\":[104,284],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n2 goblin st3 item: charge clipped 44px {\"box\":[104,295],\"hint\":[241,339],\"cls\":\"combat-enemies portrait-fit charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n3 golem st0 attack: charge clipped 2px {\"box\":[129,297],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n3 golem st0 skill: charge clipped 3px {\"box\":[129,296],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n3 golem st3 attack: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n3 golem st3 skill: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n3 golem st3 item: charge clipped 4px {\"box\":[129,295],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n3 moth st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n3 moth st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n3 goblin st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n3 goblin st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n4 golem st0 attack: charge clipped 2px {\"box\":[129,297],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":54}",
+      "320x568 n4 golem st0 skill: charge clipped 3px {\"box\":[129,296],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":54}",
+      "320x568 n4 golem st3 attack: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n4 golem st3 skill: charge clipped 15px {\"box\":[129,284],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n4 golem st3 item: charge clipped 4px {\"box\":[129,295],\"hint\":[204,299],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":151,\"player\":66}",
+      "320x568 n4 moth st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n4 moth st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}",
+      "320x568 n4 goblin st3 attack: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":161,\"player\":66}",
+      "320x568 n4 goblin st3 skill: charge clipped 2px {\"box\":[129,284],\"hint\":[190,286],\"cls\":\"combat-enemies many-enemies charge-first\",\"deck\":162,\"player\":66}"
     ],
-    "H1 open on short screens": 66,
+    "H1 known limit at 320x568": 51,
     "H4 differing desktop states": [],
     "H5 375x812 player": {
       "open": true,
       "sections": [
         {
-          "title": "毒 毒",
+          "title": "毒",
           "tags": [
             "継続ダメージ",
             "残り3ターン",
@@ -7402,7 +7395,7 @@
       "open": true,
       "sections": [
         {
-          "title": "毒 毒",
+          "title": "毒",
           "tags": [
             "継続ダメージ",
             "残り3ターン",
@@ -7456,39 +7449,39 @@
       "open": true,
       "sections": [
         {
-          "title": "弱 弱体",
+          "title": "弱体",
           "tags": [
-            "弱体",
+            "弱体効果",
             "残り2ターン"
           ],
           "text": "与えるダメージが0.75倍になる。"
         },
         {
-          "title": "弱 萎縮",
+          "title": "萎縮",
           "tags": [
-            "弱体",
+            "弱体効果",
             "残り2ターン"
           ],
           "text": "与えるダメージが0.75倍になる。"
         },
         {
-          "title": "神 神速",
+          "title": "神速",
           "tags": [
-            "強化",
+            "強化効果",
             "残り3ターン"
           ],
           "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
         },
         {
-          "title": "神 加速",
+          "title": "加速",
           "tags": [
-            "強化",
+            "強化効果",
             "残り3ターン"
           ],
           "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
         },
         {
-          "title": "？ 謎の印",
+          "title": "謎の印",
           "tags": [],
           "text": "説明はありません。"
         }
@@ -7538,7 +7531,7 @@
       "open": true,
       "sections": [
         {
-          "title": "毒 毒",
+          "title": "毒",
           "tags": [
             "継続ダメージ",
             "残り3ターン",
@@ -7592,7 +7585,7 @@
       "open": true,
       "sections": [
         {
-          "title": "毒 毒",
+          "title": "毒",
           "tags": [
             "継続ダメージ",
             "残り3ターン",
@@ -7646,39 +7639,39 @@
       "open": true,
       "sections": [
         {
-          "title": "弱 弱体",
+          "title": "弱体",
           "tags": [
-            "弱体",
+            "弱体効果",
             "残り2ターン"
           ],
           "text": "与えるダメージが0.75倍になる。"
         },
         {
-          "title": "弱 萎縮",
+          "title": "萎縮",
           "tags": [
-            "弱体",
+            "弱体効果",
             "残り2ターン"
           ],
           "text": "与えるダメージが0.75倍になる。"
         },
         {
-          "title": "神 神速",
+          "title": "神速",
           "tags": [
-            "強化",
+            "強化効果",
             "残り3ターン"
           ],
           "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
         },
         {
-          "title": "神 加速",
+          "title": "加速",
           "tags": [
-            "強化",
+            "強化効果",
             "残り3ターン"
           ],
           "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
         },
         {
-          "title": "？ 謎の印",
+          "title": "謎の印",
           "tags": [],
           "text": "説明はありません。"
         }
@@ -7728,7 +7721,7 @@
       "open": true,
       "sections": [
         {
-          "title": "毒 毒",
+          "title": "毒",
           "tags": [
             "継続ダメージ",
             "残り3ターン",
@@ -7782,7 +7775,7 @@
       "open": true,
       "sections": [
         {
-          "title": "毒 毒",
+          "title": "毒",
           "tags": [
             "継続ダメージ",
             "残り3ターン",
@@ -7836,31 +7829,31 @@
       "open": true,
       "sections": [
         {
-          "title": "弱 萎縮",
+          "title": "萎縮",
           "tags": [
-            "弱体",
+            "弱体効果",
             "残り2ターン"
           ],
           "text": "与えるダメージが0.75倍になる。"
         },
         {
-          "title": "神 神速",
+          "title": "神速",
           "tags": [
-            "強化",
+            "強化効果",
             "残り3ターン"
           ],
           "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
         },
         {
-          "title": "神 加速",
+          "title": "加速",
           "tags": [
-            "強化",
+            "強化効果",
             "残り3ターン"
           ],
           "text": "毎ラウンドの行動が1回増える。効果中は掛け直せない。"
         },
         {
-          "title": "？ 謎の印",
+          "title": "謎の印",
           "tags": [],
           "text": "説明はありません。"
         }
