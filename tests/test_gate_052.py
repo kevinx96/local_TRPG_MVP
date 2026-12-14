@@ -23,7 +23,7 @@ def fake() -> dict:
             {"id": "M4", "value": [
                 {"archetype": "P2", "character": "hero", "encounter": "frost_wolf_battle", "policy": "heuristic_v3", "median": 10},
                 {"archetype": "P2", "character": "hero", "encounter": "frost_wolf_battle", "policy": "attack_only", "median": 40},
-                {"archetype": "P2", "character": "hero", "encounter": "draco_battle", "policy": "heuristic_v3", "median": 29}]},
+                {"archetype": "checkpoint", "character": "hero", "encounter": "draco_battle", "policy": "heuristic_v3", "median": 29}]},
             {"id": "M9", "value": [m9("forest_wolves", "elite", .2), m9("bone_field", "trash", .12),
                                    m9("xanxus_phantom_battle", "boss", .09, 1), m9("dark_forest_loc", "trash", .52)]},
         ]}
@@ -31,7 +31,7 @@ def fake() -> dict:
 
 def cov_of(d: dict) -> dict:
     groups, _ = gate_052.collect(d)
-    return {"M1": list(gate_052.M1_REQUIRED), **{g: sorted({e["cov"] for e in groups[g]}) for g in ("M3", "M4", "M9")}}
+    return {"M1": list(gate_052.M1_REQUIRED), **gate_052.coverage_keys(groups)}
 
 
 COV = cov_of(fake())
@@ -131,14 +131,14 @@ class Gate052Test(unittest.TestCase):
         m(d, "M1")[0]["value"] = .5            # failure plus partial: failure wins
         self.assertEqual(gate_052_run(d, allow_empty=True)[0], 1)
         d = fake()
-        m(d, "M4").pop(0)
+        m(d, "M4").pop(2)
         with self.assertRaises(gate_052.GateError):
             gate_052_run(d)
         d = fake()
         m(d, "M9").append({"encounter": "brand_new", "encounter_class": "trash", "ratio": .12, "characters": []})
         code, lines = gate_052_run(d)          # unseen keys are judged and counted, not required
         self.assertEqual(code, 3 - 3)
-        self.assertIn("new keys 1", "\n".join(lines))
+        self.assertIn("keys not in coverage list 1", "\n".join(lines))
 
     def test_all_gates_empty_is_error_even_if_allowed(self):
         d = {"difficulty": "normal", "measurement_scope": "052", "metrics": []}

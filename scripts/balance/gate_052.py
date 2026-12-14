@@ -267,7 +267,7 @@ def run(data: Any, allow_empty: bool = False, coverage: dict[str, list[str]] | N
             raise GateError(f"{gate}: no entries checked")
         lines.append(f"== {gate}: checked {len(counted)}, pass {sum(e['status'] == PASS for e in counted)}, "
                      f"exception {sum(e['status'] == EXC for e in counted)}, fail {sum(e['status'] == FAIL for e in counted)}"
-                     f", missing required {len(missing[gate])}, new keys {new_keys[gate]}"
+                     f", missing required {len(missing[gate])}, keys not in coverage list {new_keys[gate]}"
                      + (f", probe rows only reported {probes}" if gate == "M4" else ""))
         for e in entries:
             if e["status"] != PASS or gate in {"M1", "M9"}:
@@ -287,16 +287,24 @@ def run(data: Any, allow_empty: bool = False, coverage: dict[str, list[str]] | N
     return code, lines
 
 
+def coverage_keys(groups: dict[str, list[dict[str, Any]]]) -> dict[str, list[str]]:
+    """Keys that every full run must contain. Route-archetype M4 rows depend on which branches the
+    sampled trials took (e.g. P3 merchant_battle needs the betrayal branch), so only the
+    checkpoint probe rows, which exist for every boss and class, are required."""
+    return {"M3": sorted({e["cov"] for e in groups["M3"]}),
+            "M4": sorted({e["cov"] for e in groups["M4"] if e["cov"].startswith("checkpoint/")}),
+            "M9": sorted({e["cov"] for e in groups["M9"]})}
+
+
 def write_coverage(data: Any, path: Path, source: str) -> dict[str, int]:
     groups, _ = collect(data)
-    rows = data["rows"] if isinstance(data.get("rows"), list) else []
     n = data.get("n")
     cov = {"_note": "Required-key list for gate_052.py; regenerate from a full-size measurement with "
                     "`gate_052 --write-coverage <measurement.json>`. M3 keys are character/encounter "
-                    "(any companion); M4 keys are heuristic_v3 rows only; M9 keys are encounters. M1 is fixed "
+                    "(any companion); M4 keys are heuristic_v3 checkpoint rows only (route-archetype rows are path-dependent); M9 keys are encounters. M1 is fixed "
                     "(P0a, P0b x 4 classes) and not listed.",
            "source": source, "n": n, "probe_n": data.get("probe_n"), "passive_n": data.get("passive_n"), "seed": data.get("seed"),
-           **{g: sorted({e["cov"] for e in groups[g]}) for g in ("M3", "M4", "M9")}}
+           **coverage_keys(groups)}
     path.write_text(json.dumps(cov, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return {g: len(cov[g]) for g in ("M3", "M4", "M9")}
 
