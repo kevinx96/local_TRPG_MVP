@@ -214,12 +214,13 @@ async function pointerClick(expression) {
   await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", ...p, button: "left", clickCount: 1 });
   await frame();
 }
-const KEYS = { Tab: 9, Enter: 13, Escape: 27 };
+const KEYS = { Tab: 9, Enter: 13, Escape: 27, " ": 32 };
 async function press(key) {
   const code = KEYS[key];
-  await cdp("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
-  if (key === "Enter") await cdp("Input.dispatchKeyEvent", { type: "char", key, text: "\r" });
-  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
+  const name = key === " " ? "Space" : key;
+  await cdp("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
+  if (key === "Enter" || key === " ") await cdp("Input.dispatchKeyEvent", { type: "char", key, text: key === "Enter" ? "\r" : " " });
+  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
   await frame();
 }
 
@@ -545,6 +546,111 @@ async function run057e() {
   }
 }
 
+// 057e B: status badges and "+N" open a read-only detail in the shared panel.
+async function run057eStatus() {
+  await evaluate(`(() => {
+    const s = h1(2, 'golem', 3, false);
+    const base = s.combat.enemies[0].statuses;
+    // Extra in-memory statuses so the enemy row folds into "+N"; one has neither rounds nor a description.
+    s.combat.enemies[0].statuses = [...base, { id: 'mark', name: '謎の印', icon: '？' }, { ...structuredClone(base[0]), id: 'haste2', name: '加速' }, { ...structuredClone(base[1]), id: 'weaken2', name: '萎縮' }];
+    window.fxStatus = s;
+    // A spot of the battle screen that the open panel does not cover.
+    window.outsideDetail = () => [els.combatTitle, els.combatRound, document.querySelector('.player-combatant')].find(n => { const r = n.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return hit && !hit.closest('#combatSkillDetail'); });
+    window.statusState = () => { const p = document.querySelector('#combatSkillDetail'); const open = !!p && !p.hidden; const r = open ? p.getBoundingClientRect() : null;
+      // Four corners plus a 5x5 grid over the panel, 4px in so the 6px rounded corners count: nothing (MAP / MENU included) may sit on top of it.
+      const grid = r ? [0, .25, .5, .75, 1].flatMap(fx => [0, .25, .5, .75, 1].map(fy => [r.left + 4 + fx * (r.width - 8), r.top + 4 + fy * (r.height - 8)])) : [];
+      const corners = grid.map(([x, y]) => p.contains(document.elementFromPoint(x, y)));
+      const blockers = grid.filter((_, i) => !corners[i]).map(([x, y]) => { const n = document.elementFromPoint(x, y); return [Math.round(x), Math.round(y), n ? n.tagName + '.' + n.className : null]; });
+      return { open, sections: open ? [...p.querySelectorAll('.skill-detail-item')].map(sec => ({ title: sec.querySelector('h4').textContent, tags: [...sec.querySelectorAll('i')].map(i => i.textContent), text: sec.querySelector('p').textContent })) : [],
+        inView: !!r && r.left >= -.5 && r.top >= -.5 && r.right <= innerWidth + .5 && r.bottom <= innerHeight + .5, corners, blockers, rect: r && [r.left, r.top, r.right, r.bottom].map(Math.round),
+        expanded: document.querySelectorAll('[data-skill-detail][aria-expanded=true], [data-status-detail][aria-expanded=true]').length,
+        target: state.combatTargetId, selected: document.querySelector('.combat-enemy.selected')?.dataset.combatTarget || '', requests: window.requests, actions: window.actions }; };
+    // What the panel should say, straight from the session data.
+    window.statusExpect = list => list.map(st => ({ title: (st.icon || '◇') + ' ' + displayText(st.name || st.id),
+      tags: [STATUS_CATEGORY_LABELS[statusCategory(st)] || '', st.remaining_rounds != null ? '残り' + st.remaining_rounds + 'ターン' : '', Number(st.stacks || 1) > 1 ? st.stacks + '層' : ''].filter(Boolean),
+      text: displayText(st.description || '') || '説明はありません。' }));
+    window.statusTriggers = () => ({
+      player: '#combatPlayerStatuses .combat-status:not([hidden])',
+      enemy: '#combatEnemies .combat-enemy:first-child .combat-status:not([hidden])',
+      more: '#combatEnemies .combat-enemy:first-child .status-more' });
+    window.expectFor = sel => { const n = document.querySelector(sel); const combat = state.session.combat;
+      const owner = n.closest('#combatPlayerStatuses') ? combat.player_statuses : combat.enemies.find(e => e.id === n.closest('[data-combat-target]').dataset.combatTarget).statuses;
+      const sorted = sortStatuses(owner);
+      const picked = n.classList.contains('status-more') ? [...n.parentElement.querySelectorAll('.combat-status[hidden]')].map(b => sorted[Number(b.dataset.statusDetail)]) : [sorted[Number(n.dataset.statusDetail)]];
+      return { list: statusExpect(picked), count: n.classList.contains('status-more') ? Number(n.textContent.slice(1)) : 1 }; };
+  })()`);
+  const triggers = await evaluate("statusTriggers()");
+  for (const [width, height] of [[375, 812], [320, 568], [1280, 800]]) {
+    await viewport(width, height);
+    await evaluate(`show(fxStatus, 'skill'); window.requests = 0; window.actions = 0; window.realFetch ??= window.fetch; window.fetch = (...a) => { window.requests++; return window.realFetch(...a); };
+      window.realSubmit ??= submitCombatAction; submitCombatAction = (...a) => { window.actions++; }`);
+    const before = await evaluate("statusState()");
+    check(await evaluate(`!!document.querySelector(${JSON.stringify(triggers.more)})`), `H5 ${width}x${height}: the enemy status row folds into "+N"`);
+    for (const [kind, sel] of Object.entries(triggers)) {
+      const label = `H5 ${width}x${height} ${kind}`;
+      const node = `document.querySelector(${JSON.stringify(sel)})`;
+      await evaluate("closeSkillDetail()");
+      const want = await evaluate(`expectFor(${JSON.stringify(sel)})`);
+      await pointerClick(node);
+      const d = await evaluate("statusState()");
+      measurements[label] = d;
+      check(d.open && d.expanded === 1 && await evaluate(`${node}.getAttribute('aria-expanded') === 'true'`), `${label}: tapping opens the detail`);
+      check(JSON.stringify(d.sections) === JSON.stringify(want.list) && d.sections.length === want.count, `${label}: name, category, rounds, stacks and description match the data (${d.sections.length} sections)`);
+      check(d.inView && d.corners.length === 25 && d.corners.every(Boolean), `${label}: detail inside the viewport and not covered at its corners or anywhere on a 5x5 grid`);
+      check(await evaluate(`(() => { const r = ${node}.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return hit === ${node} || ${node}.contains(hit); })()`), `${label}: the detail leaves its trigger uncovered`);
+      check(d.target === before.target && d.selected === before.selected && d.requests === 0 && d.actions === 0, `${label}: no request, no action, target unchanged`);
+      if (width === 375 && kind !== "more" || kind === "more" && width === 375) await screenshot(`../057e/b-${kind}-375x812`);
+      if (width === 1280 && kind === "enemy") await screenshot("../057e/b-enemy-1280x800");
+      await pointerClick(node);
+      check(!(await evaluate("statusState()")).open && await evaluate(`${node}.getAttribute('aria-expanded') === 'false'`), `${label}: tapping again closes it`);
+      await pointerClick(node);
+      await pointerClick("outsideDetail()");
+      check(!(await evaluate("statusState()")).open, `${label}: tapping elsewhere closes it`);
+      await pointerClick(node);
+      await press("Escape");
+      check(!(await evaluate("statusState()")).open && await evaluate(`document.activeElement === ${node}`), `${label}: Escape closes it and focus returns`);
+    }
+    // One panel at a time: skill tag and status detail replace each other (the open panel may cover the other trigger, so click it directly).
+    await evaluate("closeSkillDetail(); document.querySelector('#combatEnemies .combat-enemy:first-child [data-skill-detail]').click()");
+    await evaluate(`document.querySelector(${JSON.stringify(triggers.enemy)}).click()`);
+    let d = await evaluate("statusState()");
+    check(d.open && d.expanded === 1 && d.sections[0]?.title === (await evaluate(`expectFor(${JSON.stringify(triggers.enemy)})`)).list[0].title, `H5 ${width}x${height}: opening a status closes the skill detail`);
+    await evaluate("document.querySelector('#combatEnemies .combat-enemy:first-child [data-skill-detail]').click()");
+    d = await evaluate("statusState()");
+    check(d.open && d.expanded === 1 && await evaluate("!!document.querySelector('[data-skill-detail][aria-expanded=true]') && !document.querySelector('.status-detail-item')"), `H5 ${width}x${height}: opening a skill closes the status detail`);
+    // Re-render and refit close the panel.
+    await evaluate("closeSkillDetail()");
+    await pointerClick(`document.querySelector(${JSON.stringify(triggers.more)})`);
+    check((await evaluate("statusState()")).open, `H5 ${width}x${height}: "+N" detail open before the refit`);
+    await evaluate("refitCombat()");
+    d = await evaluate("statusState()");
+    check(!d.open && d.expanded === 0, `H5 ${width}x${height}: a status-row refit closes the detail`);
+    await pointerClick(`document.querySelector(${JSON.stringify(triggers.player)})`);
+    await evaluate("show(fxStatus, 'skill')");
+    d = await evaluate("statusState()");
+    check(!d.open && d.expanded === 0, `H5 ${width}x${height}: a re-render closes the detail`);
+
+    // H6 keyboard: Tab reaches every visible badge and "+N"; Enter and Space open; Escape closes and returns focus.
+    await evaluate("document.activeElement?.blur(); window.seen = new Set()");
+    for (let i = 0; i < 80; i++) { await press("Tab"); await evaluate("document.activeElement?.matches?.('[data-status-detail]') && seen.add(document.activeElement)"); }
+    const reach = await evaluate("(() => { const all = [...document.querySelectorAll('#combatScreen [data-status-detail]')].filter(n => !n.hidden); return [all.filter(n => seen.has(n)).length, all.length]; })()");
+    check(reach[1] > 0 && reach[0] === reach[1], `H6 ${width}x${height}: Tab reaches ${reach[0]}/${reach[1]} status badges and "+N"`);
+    for (const [kind, sel] of Object.entries(triggers)) for (const key of ["Enter", " "]) {
+      const node = `document.querySelector(${JSON.stringify(sel)})`;
+      await evaluate(`closeSkillDetail(); ${node}.focus()`);
+      check(await evaluate(`getComputedStyle(${node}, '::after').content`) === "none", `H6 ${width}x${height} ${kind}: no focus bubble`);
+      await press(key);
+      const open = await evaluate("statusState()");
+      check(open.open && await evaluate(`${node}.getAttribute('aria-expanded') === 'true'`), `H6 ${width}x${height} ${kind}: ${key === " " ? "Space" : key} opens the detail`);
+      await press("Escape");
+      check(!(await evaluate("statusState()")).open && await evaluate(`document.activeElement === ${node} && ${node}.getAttribute('aria-expanded') === 'false'`), `H6 ${width}x${height} ${kind}: Escape closes and returns focus`);
+    }
+    check((await evaluate("statusState()")).requests === 0 && await evaluate("window.actions === 0"), `H6 ${width}x${height}: no request or action from the keyboard`);
+    await evaluate("window.fetch = window.realFetch; submitCombatAction = window.realSubmit; closeSkillDetail()");
+  }
+}
+
 async function fullRun() {
   // A1: charge warning, timing wording vs. the engine's actual release round.
   const expected = turns => turns <= 1 ? "次の敵の行動で発動" : `発動まであと${turns}ターン`;
@@ -833,8 +939,8 @@ try {
   })()`);
 
   if (mode === "baseline") await baselineRun();
-  else if (mode === "057b") { await run057b(); await run057c(); await run057d(); await run057e(); }
-  else { await fullRun(); await run057b(); await run057c(); await run057d(); await run057e(); }
+  else if (mode === "057b") { await run057b(); await run057c(); await run057d(); await run057e(); await run057eStatus(); }
+  else { await fullRun(); await run057b(); await run057c(); await run057d(); await run057e(); await run057eStatus(); }
   if (failures.length) throw new Error(`${failures.length} checks failed`);
   check(errors.length === 0, "no browser exceptions");
   console.log(`${checks.length} browser checks passed`);
