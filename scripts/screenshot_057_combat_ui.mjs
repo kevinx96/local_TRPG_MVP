@@ -176,7 +176,7 @@ async function run057b() {
     await evaluate(`show(${source})`);
     const rows = await evaluate(`${source}.combat.enemies.map(e => { const c=enemyCard(e.id); const row=c.querySelector('.enemy-skill-tags');
       const tags=row ? [...row.children] : []; const names=tags.filter(t=>t.classList.contains('skill-name')); const more=tags.find(t=>t.classList.contains('skill-more'));
-      return {id:e.id, skills:(e.skills||[]).map(s=>({name:s.name, damage:s.damage, accuracy:s.accuracy, element:s.element ? elementLabel(s.element) : '', description:displayText(s.description||'')})),
+      return {id:e.id, skills:(e.skills||[]).map(s=>({name:s.name, damage:s.damage, ratio:s.damage_max_hp_ratio, accuracy:s.accuracy, element:s.element ? elementLabel(s.element) : '', description:displayText(s.description||'')})),
         names:names.map(n=>n.textContent), titles:names.map(n=>n.title), more:more ? Number(more.textContent.slice(1)) : 0, others:tags.filter(t=>!t.classList.contains('skill-name') && t!==more).map(t=>t.textContent)}; })`);
     measurements[`B4 ${source}`] = rows;
     for (const row of rows) {
@@ -187,7 +187,8 @@ async function run057b() {
         `${label}: every name tag's title has description, hit chance and element`);
       if (row.skills.length === 1) {
         const s = row.skills[0];
-        const expect = [s.damage ? `威力 ${s.damage}` : "", s.accuracy !== undefined ? `命中 ${s.accuracy}%` : "", s.element].filter(Boolean);
+        const power = s.damage && String(s.damage) !== "0" ? `威力 ${s.damage}` : !s.damage && Number(s.ratio) > 0 ? `威力 最大HPの${Math.round(s.ratio * 100)}%` : "";
+        const expect = [power, s.accuracy !== undefined ? `命中 ${s.accuracy}%` : "", s.element].filter(Boolean);
         check(JSON.stringify(row.others) === JSON.stringify(expect), `${label}: lone skill shows name, power, hit and element ${JSON.stringify(row.others)}`);
       } else check(row.others.length === 0, `${label}: several skills show names only`);
     }
@@ -357,6 +358,79 @@ async function run057c() {
       }
     }
   }
+}
+
+async function run057d() {
+  // Skill data comes from the scenario pack as-is; only who carries it (and one charge on a damage skill) is arranged in memory.
+  await evaluate(`(() => {
+    const real = fx.real_enemies;
+    const carry = (session, index, enemy) => { const e = session.combat.enemies[index]; e.name = enemy.name; e.description = enemy.description; e.skills = structuredClone(enemy.skills); return e; };
+    const four = structuredClone(fx.crowd4.busy);
+    carry(four, 1, real.ghoul); carry(four, 2, real.war_hound);
+    window.fxReal4 = four;
+    // The goblin king's engine-recorded charge of royal_cleave (damage_max_hp_ratio), as delivered.
+    window.fxRatioCharge = fx.charge.steps[0].session;
+    const fist = structuredClone(fx.crowd4.plain);
+    const golem = fist.combat.enemies[0]; golem.skills = structuredClone(real.ruby_golem.skills);
+    golem.charging = { ability: structuredClone(real.ruby_golem.skills.find(s => s.damage)), release_round: fist.combat.round + 1 };
+    window.fxDamageCharge = fist;
+    window.power = s => s.damage && String(s.damage) !== '0' ? '威力 ' + s.damage : (!s.damage && Number(s.damage_max_hp_ratio) > 0 ? '威力 最大HPの' + Math.round(s.damage_max_hp_ratio * 100) + '%' : '');
+  })()`);
+
+  // F1 (E1): ratio power on the card, in the detail and in charge warnings; nothing truncated in four cards.
+  for (const [width, height] of [[1280, 800], [375, 812], [320, 640]]) {
+    await viewport(width, height);
+    await evaluate("show(fxReal4, 'skill')");
+    const ghoul = await evaluate(`(() => { const e=fxReal4.combat.enemies[1], s=e.skills[0], c=enemyCard(e.id); const card=c.getBoundingClientRect();
+      const tags=[...c.querySelectorAll('.enemy-skill-tags > *')]; return {expected:power(s), texts:tags.map(t=>t.textContent),
+        whole:tags.every(t=>t.scrollWidth<=t.clientWidth+1 && t.getBoundingClientRect().right<=card.right+.5 && t.getBoundingClientRect().left>=card.left-.5), overflow:noOverflow()}; })()`);
+    measurements[`F1 ${width}x${height} ghoul`] = ghoul;
+    check(ghoul.expected === "威力 最大HPの20%" && ghoul.texts.includes(ghoul.expected), `F1 ${width}x${height}: ghoul card shows ${ghoul.expected} ${JSON.stringify(ghoul.texts)}`);
+    check(ghoul.whole && ghoul.overflow, `F1 ${width}x${height}: ghoul tags whole inside the card, no horizontal overflow`);
+    await pointerClick("enemyCard(fxReal4.combat.enemies[1].id).querySelector('[data-skill-detail=\"0\"]')");
+    const detail = await evaluate("detailState()");
+    check(detail.open && detail.text.includes("威力 最大HPの20%") && detail.inView && detail.clearOfDeck, `F1 ${width}x${height}: ghoul detail shows the ratio power`);
+    if (width === 375) await screenshot("f1-ghoul-detail-375x812");
+    await evaluate("closeSkillDetail()");
+    // F2 (E2): zero damage shows no power, hit and element stay.
+    await pointerClick(`[...enemyCard(fxReal4.combat.enemies[2].id).querySelectorAll('[data-skill-detail]')].find(t=>t.textContent==='威嚇の遠吠え')`);
+    const howl = await evaluate(`(() => { const s=fxReal4.combat.enemies[2].skills.find(x=>x.name==='威嚇の遠吠え'); const p=document.querySelector('#combatSkillDetail');
+      return {damage:s.damage, text:p.hidden ? '' : p.innerText, hit:'命中 '+s.accuracy+'%', element:elementLabel(s.element)}; })()`);
+    check(howl.damage === "0" && howl.text && !howl.text.includes("威力") && howl.text.includes(howl.hit) && howl.text.includes(howl.element), `F2 ${width}x${height}: 威嚇の遠吠え detail has hit and element but no power`);
+    await evaluate("closeSkillDetail()");
+  }
+  // F2 on a card: war hound as a lone-skill enemy carrying only the howl.
+  await viewport(1280, 800);
+  await evaluate(`(() => { const s=structuredClone(fxReal4); s.combat.enemies[2].skills=s.combat.enemies[2].skills.filter(x=>x.name==='威嚇の遠吠え'); window.fxHowl=s; show(s, 'skill'); })()`);
+  const howlCard = await evaluate("[...enemyCard(fxHowl.combat.enemies[2].id).querySelectorAll('.enemy-skill-tags > *')].map(t=>t.textContent)");
+  check(howlCard[0] === "威嚇の遠吠え" && !howlCard.some(t => t.startsWith("威力")) && howlCard.some(t => t.startsWith("命中")), `F2: 威嚇の遠吠え card tags without power ${JSON.stringify(howlCard)}`);
+  for (const [width, height] of [[1280, 800], [375, 812]]) {
+    await viewport(width, height);
+    for (const [name, source] of [["ratio", "fxRatioCharge"], ["damage", "fxDamageCharge"]]) {
+      await evaluate(`show(${source}, 'skill')`);
+      const hint = await evaluate(`(() => { const e=${source}.combat.enemies.find(x=>x.charging); const n=enemyCard(e.id).querySelector('.combat-charge');
+        return {expected:power(e.charging.ability), tags:[...n.querySelectorAll('.combat-charge-tags i')].map(i=>i.textContent)}; })()`);
+      measurements[`F1 ${width}x${height} charge ${name}`] = hint;
+      const powerAt = hint.tags.indexOf(hint.expected), hitAt = hint.tags.findIndex(t => t.startsWith("命中"));
+      check(hint.expected && powerAt >= 0 && (hitAt < 0 || powerAt < hitAt), `F1 ${width}x${height}: ${name} charge warning shows ${hint.expected} before hit ${JSON.stringify(hint.tags)}`);
+      if (width === 1280 && name === "ratio") await screenshot("f1-ratio-charge-1280x800");
+    }
+  }
+  // C3 cases still fit at 1280x800 now that charge warnings carry power.
+  await viewport(1280, 800);
+  for (const source of ["fxDuoBusy", "fxDuoHeavy", "fxDuoLong"]) {
+    for (const tab of ["attack", "skill"]) {
+      await evaluate(`show(${source}, '${tab}')`);
+      await frame();
+      const m = await evaluate("layout()");
+      check(m.arenaScroll.scroll <= m.arenaScroll.client, `F1 1280x800 ${source} ${tab}: no arena scroll ${JSON.stringify(m.arenaScroll)}`);
+    }
+  }
+  // F3 (E3): the one-line enemy description carries its full text as title.
+  await evaluate("show(fxDuoBusy, 'skill')");
+  const descriptions = await evaluate(`fxDuoBusy.combat.enemies.filter(e=>e.description).map(e => { const p=enemyCard(e.id).querySelector('p'); return {title:p.title, full:displayText(e.description), clipped:p.scrollWidth>p.clientWidth}; })`);
+  measurements["F3 1280x800"] = descriptions;
+  check(descriptions.length > 0 && descriptions.every(d => d.title === d.full && !d.title.includes(PLACEHOLDER)), `F3 1280x800: enemy description title is the full text ${JSON.stringify(descriptions.map(d => d.clipped))}`);
 }
 
 async function fullRun() {
@@ -647,8 +721,8 @@ try {
   })()`);
 
   if (mode === "baseline") await baselineRun();
-  else if (mode === "057b") { await run057b(); await run057c(); }
-  else { await fullRun(); await run057b(); await run057c(); }
+  else if (mode === "057b") { await run057b(); await run057c(); await run057d(); }
+  else { await fullRun(); await run057b(); await run057c(); await run057d(); }
   if (failures.length) throw new Error(`${failures.length} checks failed`);
   check(errors.length === 0, "no browser exceptions");
   console.log(`${checks.length} browser checks passed`);
