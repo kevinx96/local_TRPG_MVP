@@ -121,3 +121,10 @@
 - 不改 `host/` 下的 `.py`。`baby_numeric_freeze.json`、normal 覆盖层、`overlay_revision.json` 不应变化；变了就停下来汇报。
 - 新测试用真实引擎确认：A 的四条在对应的 NPC 不在时显示的正是替换文（38、39 要覆盖各种组合；24、39 用 hybrid 剧本在 semi 模式下确认）；B 的两条显示新文本；C 的两个行动在 NPC 不在时不显示、在场时照常显示并照常生效；迁移连跑两遍无变化；之后 `normal_tuning_052` 无变化。
 - 跑新测试、调用 `chain_tail` 的各个测试、`tests/test_npc_combat.py`、`tests/test_attackable_mages.py`、名字以 `test_difficulty` 开头的测试、`node --check client/app.js`。不跑全量 unittest。
+
+## 验证后的补记（2026-12-14）
+
+- 录入提交 `73bb96f`，独立验证通过，已合入 `polish/1214`（`a063eb2`）。
+- 文稿里"72 条玩家看不到"不完全准确。验证方用真实引擎反查后发现：`inn` 的 4 条预制回合（`ask_ian_advice`、`ask_ian_legend_fail`、`invite_robin_success`、`invite_robin_fail`）带有 `trigger_keywords`，semi 模式下玩家自由输入（例如「邪竜を倒すアドバイスを求める」）可以命中，这时占位句会作为草稿交给 LLM。文稿把它们写成了"无 trigger_keywords / source_choice"。
+- 这 4 条这次没有补：占位句在这个场合说的是事实，影响小。以后要补，照 A 的做法再加 4 条替换文即可。
+- 其余抽查的条目（行动结果文本、子行动、战斗胜利文本、地点类）确实到不了。`burning_house` 的两条靠的是剧情顺序（要先击倒長老，而燃える民家回不去），不是显示条件。
