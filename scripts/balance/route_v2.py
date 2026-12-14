@@ -68,6 +68,12 @@ CHECK_PREFERENCES = {
     "cave_heat_corridor": ("pass_heat_corridor", "fight_heat"),
     "cave_crystal_corridor": ("pass_crystal_corridor", "fight_crystal"),
 }
+# 059b: "prepared player" rules, P3 and its two coverage variants on normal only.
+PREPARED_VARIANTS = ("fire_seed", "optional_areas")
+REST_RESERVE_GOLD = max(cost for _, cost in route.REST_ACTIONS.values())
+REST_HP_RATIO = .70
+NONSPECIAL_SPEC_KEYS = {"kind", "name", "defense", "requires_equipped", "description"}
+
 AVOID_PREFERENCES = {
     "forest_wolves": ("pass_cleared_wolves", "sneak_forest_wolves", "distract_forest_wolves", "fight_forest_wolves"),
     "ice_elemental_encounter": ("bypass_ice_elemental", "fight_ice_elemental"),
@@ -186,6 +192,8 @@ class MeasurementRun(class_aware.Run):
         self.spring = spring
         self.measure = measure
         self.branches = branches or {}
+        self.prepared = difficulty == "normal" and (
+            archetype.id == "P3" or self.branches.get("coverage_variant") in PREPARED_VARIANTS)
         self.escort_audit: list[dict[str, Any]] = []
         if difficulty == "normal" and archetype.id in {"P1", "P2", "P3", "P2s"}:
             self.policy = "heuristic_v3"
@@ -262,6 +270,8 @@ class MeasurementRun(class_aware.Run):
                 continue
             if item.get("slot") and item["name"] not in self.seen_equipment:
                 # Acquisition order is the explicit P0 rule; no optimisation against hidden foes.
+                if self.prepared and not self.not_worse(item):
+                    continue
                 try:
                     state._equip_inventory_item(self.session, item.get("id") or item["name"])
                 except ValueError:
@@ -270,6 +280,40 @@ class MeasurementRun(class_aware.Run):
         iron = next((i for i in actor["inventory"] if i.get("id") == "iron_sword"), None)
         if keep_sword and iron and iron["name"] not in actor["equipment"]:
             state._equip_inventory_item(self.session, "iron_sword")
+
+    def not_worse(self, item: dict[str, Any]) -> bool:
+        """059b: a non-weapon swap must keep defense and every special effect kind."""
+        slot = state.item_slot(item)
+        if slot == "weapon":
+            return True
+        current = next((i for i in state.equipped_items(self.session["character"]) if state.item_slot(i) == slot), None)
+        if not current:
+            return True
+        new, old = combat.item_combat_spec(item), combat.item_combat_spec(current)
+        if int(new.get("defense", 0) or 0) < int(old.get("defense", 0) or 0):
+            return False
+        return not (set(old) - NONSPECIAL_SPEC_KEYS) - set(new)
+
+    def paid_rest(self) -> None:
+        """059b: rest at a paid rest point when HP is low and the fee is affordable."""
+        if not self.prepared or self.location not in route.REST_ACTIONS:
+            return
+        identifier, cost = route.REST_ACTIONS[self.location]
+        actor = self.session["character"]
+        if not cost or actor["hp"] >= actor["max_hp"] * REST_HP_RATIO or actor.get("gold", 0) < cost:
+            return
+        before = resources(self.session)
+        if self.try_act(identifier):
+            self.rests.append({"location": self.location, "action": identifier, "cost": cost,
+                               "before": before, "after": resources(self.session)})
+
+    def rest_detour(self, enter: str, back: str, rest_location: str) -> None:
+        """059b: walk to an adjacent paid rest point, rest, and come back."""
+        actor = self.session["character"]
+        if (self.prepared and actor["hp"] < actor["max_hp"] * REST_HP_RATIO
+                and actor.get("gold", 0) >= route.REST_ACTIONS[rest_location][1] and self.try_act(enter)):
+            self.paid_rest()
+            self.act(back)
 
     def act(self, action_id: str, *, settle: bool = True) -> None:
         before = resources(self.session)
@@ -352,6 +396,10 @@ class MeasurementRun(class_aware.Run):
         self.check_probes.append({"action": action["id"], "location": self.location, **values,
                                   "scope": "ordinary_branch_through_forced_combats"})
 
+    def has_healing_companion(self) -> bool:
+        companion = self.session.get("companion") or {}
+        return any(effect.get("kind") == "heal_player" for effect in companion.get("round_start_effects", []))
+
     def try_act(self, action: str) -> bool:
         if action in class_aware.available_actions(self.session):
             self.act(action)
@@ -433,6 +481,11 @@ class MeasurementRun(class_aware.Run):
                 break
 
     def buy(self, shop: str, item: str) -> bool:
+        if self.prepared:
+            record = next((s for s in self.session["scenario_pack"].get("shops", []) if s["id"] == shop), None)
+            offer = next((o for o in (record or {}).get("items", []) if o["item_id"] == item), None)
+            if offer and self.session["character"].get("gold", 0) - shops._price(self.session, record, offer) < REST_RESERVE_GOLD:
+                return False
         before = resources(self.session)
         try:
             trade(self.session, shop, item, 1)
@@ -541,7 +594,9 @@ class MeasurementRun(class_aware.Run):
         # Run.play's final fight uses route.fight; the overridden act/settle records it here instead.
         if self.session.get("difficulty") == "normal" and "robin" in self.quests:
             self.act("go_inn")
-            self.try_act("invite_robin")
+            self.paid_rest()
+            if not (self.prepared and self.has_healing_companion()):
+                self.try_act("invite_robin")
             if self.try_act("accept_robin_goblin_quest"):
                 self.fort()
                 self.act("crossroads_forward")
@@ -605,6 +660,7 @@ class MeasurementRun(class_aware.Run):
         self.decide("village_approach")
         self.decide("burning_house")
         self.act("visit_village")
+        self.paid_rest()
         self.try_act("return_riku") if "riku" in self.quests else None
         if self.session.get("difficulty") == "normal" and "gald" in self.quests:
             self.try_act("open_gald_shop")
@@ -612,6 +668,8 @@ class MeasurementRun(class_aware.Run):
         self.shop_here()
         self.act("return_frozen_clue")
         self.hook("frozen_before")
+        if self.location == "village_frozen_clue":
+            self.rest_detour("visit_village", "return_frozen_clue", "village")
         self.hook("frozen")
         self.act("investigate_frozen_village")
         self.decide("ice_elemental_encounter")
@@ -646,6 +704,8 @@ class MeasurementRun(class_aware.Run):
             self.act("go_inn")
             self.try_act("rest_at_inn")
             self.act("return_castle_from_inn")
+        if self.location == "castle_town":
+            self.rest_detour("go_inn", "return_castle_from_inn", "inn")
         self.act("go_report_hall")
         # Ordinary players do not automatically expose Draco just because a clue exists.
         if "purification" in self.quests and "report_with_evidence" in class_aware.available_actions(self.session):
@@ -727,6 +787,7 @@ class MeasurementRun(class_aware.Run):
                 self.act("return_castle_from_item_shop")
         if self.quests & {"robin", "purification"} and not returning:
             self.act("go_inn")
+            self.paid_rest()
             self.hook("inn")
             self.act("return_castle_from_inn")
 
