@@ -241,7 +241,7 @@ def migrate(pack: dict[str, Any]) -> dict[str, Any]:
     for identifier, name, price, spell in books:
         previous = next((i for i in result["items"] if i["id"] == identifier), {})
         item = {**deepcopy(previous), "id": identifier, "name": name, "description": SPELLBOOK_DESCRIPTIONS[identifier], "category": "spellbook",
-                "icon": "/static/images/icon_magic_scroll.png",
+                "icon": f"/static/images/icon_{identifier}.png",
                 "difficulty_only": ["normal"], "learn_skill": spell, "learnable_by": ["mage"],
                 "consumable": True, "sell_price": price // 2}
         result["items"] = [i for i in result["items"] if i["id"] != identifier] + [item]

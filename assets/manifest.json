@@ -4702,6 +4702,645 @@
       "source_candidate": "assets/candidates/041/icon_grey_dragon_scale/source.png",
       "preview_only": true,
       "selection_reason": "设计负责人定稿（全部采用候选 01；候选 02 站姿的枪头弯曲，不采用）"
+    },
+    {
+      "task": "060",
+      "id": "icon_antidote_herb",
+      "file": "assets/candidates/060/icon_antidote_herb/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small pile of several dark olive-brown medicinal pellets on one or two dried herb leaves. Pellets dominate the silhouette. Slight overhead frontal view, leaves laid mostly across. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_herb.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_antidote_herb",
+      "file": "assets/candidates/060/icon_antidote_herb/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small pile of several dark olive-brown medicinal pellets on one or two dried herb leaves. Pellets dominate the silhouette. Alternate slightly higher front angle, leaves turned diagonally. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_herb.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_burn_salve",
+      "file": "assets/candidates/060/icon_burn_salve/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: Small round open ceramic jar filled with pale cool blue-green ointment, a single small leaf beside its base. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_holy_water.png",
+        "client/images/icon_mp_potion.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_burn_salve",
+      "file": "assets/candidates/060/icon_burn_salve/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: Small round open ceramic jar filled with pale cool blue-green ointment, a single small leaf beside its base. Slight overhead three-quarter view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_holy_water.png",
+        "client/images/icon_mp_potion.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_smelling_salts",
+      "file": "assets/candidates/060/icon_smelling_salts/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small glass vial with a cork and pale yellow-white liquid, one fine faint wisp of scent around the neck, shaped as a simple taper with no glyph. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_mp_potion.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_smelling_salts",
+      "file": "assets/candidates/060/icon_smelling_salts/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small glass vial with a cork and pale yellow-white liquid, one fine faint wisp of scent around the neck, shaped as a simple taper with no glyph. Slight overhead three-quarter view, subtly angled vial. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_mp_potion.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_panacea",
+      "file": "assets/candidates/060/icon_panacea/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A refined slender glass vial holding pale gold-green liquid with tiny points of light within it and a gold-edged stopper. Elegant ornament concentrated at the stopper, pale gold-green dominates. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_dragon_elixir.png",
+        "client/images/icon_elixir_str.png",
+        "client/images/icon_elixir_int.png",
+        "client/images/icon_elixir_dex.png",
+        "client/images/icon_elixir_wis.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_panacea",
+      "file": "assets/candidates/060/icon_panacea/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A refined slender glass vial holding pale gold-green liquid with tiny points of light within it and a gold-edged stopper. Elegant ornament concentrated at the stopper, pale gold-green dominates. Slight overhead three-quarter view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_dragon_elixir.png",
+        "client/images/icon_elixir_str.png",
+        "client/images/icon_elixir_int.png",
+        "client/images/icon_elixir_dex.png",
+        "client/images/icon_elixir_wis.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_blinding_powder",
+      "file": "assets/candidates/060/icon_blinding_powder/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small open cloth pouch with a little mound of spilled gray-green powder at its mouth and a few motes close to the pile. Slight overhead front view, pouch tilted toward lower right. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_ash_essence.png",
+        "client/images/icon_smoke_bomb.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_blinding_powder",
+      "file": "assets/candidates/060/icon_blinding_powder/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small open cloth pouch with a little mound of spilled gray-green powder at its mouth and a few motes close to the pile. Slight overhead three-quarter view, spill toward lower left. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_ash_essence.png",
+        "client/images/icon_smoke_bomb.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_oil_flask",
+      "file": "assets/candidates/060/icon_oil_flask/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A humble small earthenware flask, neck stoppered with a cloth strip, with a little amber oil seeping at the mouth and an oily sheen on its ceramic body. No flames. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_fire_dragon_oil.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_oil_flask",
+      "file": "assets/candidates/060/icon_oil_flask/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A humble small earthenware flask, neck stoppered with a cloth strip, with a little amber oil seeping at the mouth and an oily sheen on its ceramic body. No flames. Slight overhead three-quarter view so the mouth and seep are visible. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_fire_dragon_oil.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_haze_ball",
+      "file": "assets/candidates/060/icon_haze_ball/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A palm-sized, subtly translucent jade-like orb with fine surface cracks. Compact white mist leaks directly from the cracks and curls close to the orb, preserving the ball silhouette. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_smoke_bomb.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_haze_ball",
+      "file": "assets/candidates/060/icon_haze_ball/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A palm-sized, subtly translucent jade-like orb with fine surface cracks. Compact white mist leaks directly from the cracks and curls close to the orb, preserving the ball silhouette. Slight overhead three-quarter view with mist following a different arc. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_smoke_bomb.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_purifying_bell",
+      "file": "assets/candidates/060/icon_purifying_bell/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small plain silver handbell with a short cord and a faint clear gleam. Smooth uninscribed surface. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_holy_water.png",
+        "client/images/icon_ruby_charm.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_purifying_bell",
+      "file": "assets/candidates/060/icon_purifying_bell/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small plain silver handbell with a short cord and a faint clear gleam. Smooth uninscribed surface. Slight overhead three-quarter view showing the bell silhouette. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_holy_water.png",
+        "client/images/icon_ruby_charm.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_trap_probe",
+      "file": "assets/candidates/060/icon_trap_probe/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A slender plain wooden probing rod with a small fitted metal point at one end; entirely a tool. The wood shaft is long and slender, but has substantial clearly visible thickness for 32px legibility: the opaque cylindrical wood is about one-fifteenth of the total length in the image, with no handle guard and no blade. Shallow diagonal lower left to upper right. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_dagger.png",
+        "client/images/icon_thieves_tools.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_trap_probe",
+      "file": "assets/candidates/060/icon_trap_probe/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Image 1 shows the existing candidate tool and defines wood, silhouette and metal fitting for the new candidate. Images 2 and 3 are comparison items to distinguish this rod from blades or a tool roll. Subject: A slender plain wooden probing rod with a small fitted metal point at one end; entirely a tool. The wood shaft is long and slender, but has substantial clearly visible thickness for 32px legibility: the opaque cylindrical wood is about one-fifteenth of the total length in the image, with no handle guard and no blade. Show a diagonal tilt from upper left to lower right with the metal point toward the upper left. Increase the cylindrical shaft thickness about 30% relative to image 1 and keep its length and its small fitted point. Generate one image only.",
+      "reference_images": [
+        "assets/candidates/060/icon_trap_probe/candidate_01.png",
+        "client/images/icon_dagger.png",
+        "client/images/icon_thieves_tools.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_hero_holy_sword",
+      "file": "assets/candidates/060/icon_hero_holy_sword/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Image 1 is the plain sword silhouette reference. Image 2 is a style and distinction reference. Subject: The awakened form of the reference plain iron longsword, retaining its straight blade silhouette, simple crossguard and plain grip. Pure white luminous blade with tight warm golden glow and fine abstract light streaks. No sun design, ornate guard or additional decorations. Diagonal lower left to upper right, showing the face of the blade. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_iron_sword.png",
+        "client/images/icon_dawn_sword.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_hero_holy_sword",
+      "file": "assets/candidates/060/icon_hero_holy_sword/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Image 1 is the plain sword silhouette reference. Image 2 is a style and distinction reference. Subject: The awakened form of the reference plain iron longsword, retaining its straight blade silhouette, simple crossguard and plain grip. Pure white luminous blade with tight warm golden glow and fine abstract light streaks. No sun design, ornate guard or additional decorations. Diagonal lower left to upper right at a slightly steeper angle and modest rotation. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_iron_sword.png",
+        "client/images/icon_dawn_sword.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_lightning",
+      "file": "assets/candidates/060/icon_spellbook_lightning/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference for the existing scroll family silhouette, construction and palette of the parchment. Subject: A beige parchment scroll matching the reference scroll’s single roll, thickness, visible layered end and slightly tilted angle, tied at the middle. Vivid blue wax seal and blue cord, a few fine azure electrical arcs hugging its parchment edges. Plain wax with no glyphs. Follow the angled frontal view in the reference. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_magic_scroll.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_lightning",
+      "file": "assets/candidates/060/icon_spellbook_lightning/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference for the existing scroll family silhouette, construction and palette of the parchment. Subject: A beige parchment scroll matching the reference scroll’s single roll, thickness, visible layered end and slightly tilted angle, tied at the middle. Vivid blue wax seal and blue cord, a few fine azure electrical arcs hugging its parchment edges. Plain wax with no glyphs. Very slightly higher viewing angle, maintaining the same orientation and bulk as the reference. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_magic_scroll.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_arcane_lance",
+      "file": "assets/candidates/060/icon_spellbook_arcane_lance/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference for the existing scroll family silhouette, construction and palette of the parchment. Subject: A beige parchment scroll matching the reference scroll’s single roll, thickness, visible layered end and slightly tilted angle, tied at the middle. Purple wax seal and purple cord, with a single narrow clearly lance-shaped violet-white light hovering immediately above the roll. Plain wax with no glyphs. Follow the angled frontal view in the reference. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_magic_scroll.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_arcane_lance",
+      "file": "assets/candidates/060/icon_spellbook_arcane_lance/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference for the existing scroll family silhouette, construction and palette of the parchment. Subject: A beige parchment scroll matching the reference scroll’s single roll, thickness, visible layered end and slightly tilted angle, tied at the middle. Purple wax seal and purple cord, with a single elongated narrow violet-white lance of light hovering diagonally just above the roll. Give it a distinct pointed head and straight very thin glowing shaft, at least one third of the scroll's width overall, using a clear violet rim so it remains legible at 32px. Plain wax with no glyphs. Very slightly higher viewing angle, maintaining the same orientation and bulk as the reference. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_magic_scroll.png"
+      ],
+      "use_case": "stylized-concept"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_01.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: illustration-story. Asset type: Japanese fantasy visual novel standing NPC sprite. Detailed hand-painted semi-realistic anime fantasy, fine textured brushwork, dimensional light and controlled saturation. Portrait 2:3 composition, centered entire figure from head to both boots with safe margins. Actual transparent background with clean alpha, no ground plane, no shadow rectangle, no scenery, no white matte, no surrounding halo. No text, letters, UI, logo or watermark. Input images: Image 1 is a reference for painterly style, elderly proportions and clean tightly cut alpha only. Image 2 supplies only the oak-leaf and rising-sun motif and white color. Give the priest a new face and new clothes. Subject: An elderly male chapel priest of the Dawn guardians, gentle, slightly tired and serene. Original broad softly lined face, short thinning gray hair, clean-shaven. Simple plain ivory ankle-length priestly robes with modest sleeves and a simple cloth belt. Include one small embroidered gold oak-leaf and rising-sun emblem at the chest only. Garment otherwise plain undyed ivory woven cloth; no cloak, ornamental braid, heavy trims, large clasps or repeated emblems. Standing full body. No armor, weapon or staff. Squarely facing the viewer, both hands cupped together holding several worn soldiers’ badges with no lettering. Generate one image only.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_02.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: illustration-story. Asset type: Japanese fantasy visual novel standing NPC sprite. Detailed hand-painted semi-realistic anime fantasy, fine textured brushwork, dimensional light and controlled saturation. Portrait 2:3 composition, centered entire figure from head to both boots with safe margins. Actual transparent background with clean alpha, no ground plane, no shadow rectangle, no scenery, no white matte, no surrounding halo. No text, letters, UI, logo or watermark. Input images: Use candidate 01 as the reference for the new priest's face, short gray hair, plain ivory robe with one small gold oak-leaf and rising-sun emblem, plain sash and brown boots. Preserve this new character design exactly, changing the hand gesture and prop only. Subject: An elderly male chapel priest of the Dawn guardians, gentle, slightly tired and serene. Original broad softly lined face, short thinning gray hair, clean-shaven. White or ivory long priestly robes with one restrained gold emblem in the form of oak leaves and a rising sun at the chest. Standing full body. No armor, weapon or staff. One hand holding prayer beads, other hand partially raised in prayer. Generate one image only.",
+      "reference_images": [
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_01.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_03.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Use case: illustration-story. Asset type: Japanese fantasy visual novel standing NPC sprite. Detailed hand-painted semi-realistic anime fantasy, fine textured brushwork, dimensional light and controlled saturation. Portrait 2:3 composition, centered entire figure from head to both boots with safe margins. Actual transparent background with clean alpha, no ground plane, no shadow rectangle, no scenery, no white matte, no surrounding halo. No text, letters, UI, logo or watermark. Input images: Use candidate 01 as the reference for the new priest's face, short gray hair, plain ivory robe with one small gold oak-leaf and rising-sun emblem, plain sash and brown boots. Preserve this new character design exactly, changing the stance and prop only. Subject: An elderly male chapel priest of the Dawn guardians, gentle, slightly tired and serene. Original broad softly lined face, short thinning gray hair, clean-shaven. White or ivory long priestly robes with one restrained gold emblem in the form of oak leaves and a rising sun at the chest. Standing full body. No armor, weapon or staff. Standing slightly turned to one side, holding a small closed unlettered prayer book. Generate one image only.",
+      "reference_images": [
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_01.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_04.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Original full-body visual novel sprite, 1024 × 1536, for the Japanese fantasy TRPG. The four attached game assets are STYLE REFERENCES ONLY: 1 npc_elder for proportions, assertive variable-width dark ink contour and face drawing; 2 npc_walter for muted ivory and gold and the oak-leaves-and-rising-sun crest on his cloak; 3 npc_liese for cloth and linework; 4 npc_king for how age is drawn with lines and shapes. Draw a completely new face, distinct from all references and previous priest concepts, with a gentle, somewhat tired, serene elderly man. Hand-drawn Japanese fantasy game illustration, semi-realistic. Obvious deep brown ink around the silhouette, eyelids, eyebrows, nose, wrinkles, fingers and cloth folds. Deliberate large painted value shapes and restrained brush gradients, subdued colors. No photo skin detail, no pores, no 3D. Match the Elder’s line and outfit detail density. Humble parish priest in two distinct layers of ivory cloth robe; a narrow fabric stole with two ends hanging below the knees; small understated gold-thread embroidery of 樫の葉と昇る太陽 (lobed oak leaves flanking a rising half sun and rays) at both stole tips and the collar. Knotted cord belt with tassels, with a loop of prayer beads and a small cloth pouch both visible hanging at the waist. Light wear at cuffs and hem. No armor, weapon, staff, mitre, or ostentatious insignia. One person centered and upright, fully visible from top of hair to both shoes with clear transparent margin on every side. Genuine transparent alpha canvas, no floor, shadow, aura, backdrop, rendered checkerboard, letters or watermark.\nFront view. Both hands visibly cupped together to present a few worn small soldiers’ badges, with no lettering. Keep the waist accessories visible.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png",
+        "client/images/npc_liese.png",
+        "client/images/npc_king.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_05.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Original full-body visual novel sprite, 1024 × 1536, for the Japanese fantasy TRPG. The four attached game assets are STYLE REFERENCES ONLY: 1 npc_elder for proportions, assertive variable-width dark ink contour and face drawing; 2 npc_walter for muted ivory and gold and the oak-leaves-and-rising-sun crest on his cloak; 3 npc_liese for cloth and linework; 4 npc_king for how age is drawn with lines and shapes. Draw a completely new face, distinct from all references and previous priest concepts, with a gentle, somewhat tired, serene elderly man. Hand-drawn Japanese fantasy game illustration, semi-realistic. Obvious deep brown ink around the silhouette, eyelids, eyebrows, nose, wrinkles, fingers and cloth folds. Deliberate large painted value shapes and restrained brush gradients, subdued colors. No photo skin detail, no pores, no 3D. Match the Elder’s line and outfit detail density. Humble parish priest in two distinct layers of ivory cloth robe; a narrow fabric stole with two ends hanging below the knees; small understated gold-thread embroidery of 樫の葉と昇る太陽 (lobed oak leaves flanking a rising half sun and rays) at both stole tips and the collar. Knotted cord belt with tassels, with a loop of prayer beads and a small cloth pouch both visible hanging at the waist. Light wear at cuffs and hem. No armor, weapon, staff, mitre, or ostentatious insignia. One person centered and upright, fully visible from top of hair to both shoes with clear transparent margin on every side. Genuine transparent alpha canvas, no floor, shadow, aura, backdrop, rendered checkerboard, letters or watermark.\nHold a strand of prayer beads openly in one hand. Lift the other hand halfway in a gentle prayer gesture. Keep the separate waist beads and cloth pouch visible.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png",
+        "client/images/npc_liese.png",
+        "client/images/npc_king.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "assets/candidates/060/npc_oaksdawn_priest/candidate_06.png",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "prompt": "Original full-body visual novel sprite, 1024 × 1536, for the Japanese fantasy TRPG. The four attached game assets are STYLE REFERENCES ONLY: 1 npc_elder for proportions, assertive variable-width dark ink contour and face drawing; 2 npc_walter for muted ivory and gold and the oak-leaves-and-rising-sun crest on his cloak; 3 npc_liese for cloth and linework; 4 npc_king for how age is drawn with lines and shapes. Draw a completely new face, distinct from all references and previous priest concepts, with a gentle, somewhat tired, serene elderly man. Hand-drawn Japanese fantasy game illustration, semi-realistic. Obvious deep brown ink around the silhouette, eyelids, eyebrows, nose, wrinkles, fingers and cloth folds. Deliberate large painted value shapes and restrained brush gradients, subdued colors. No photo skin detail, no pores, no 3D. Match the Elder’s line and outfit detail density. Humble parish priest in two distinct layers of ivory cloth robe; a narrow fabric stole with two ends hanging below the knees; small understated gold-thread embroidery of 樫の葉と昇る太陽 (lobed oak leaves flanking a rising half sun and rays) at both stole tips and the collar. Knotted cord belt with tassels, with a loop of prayer beads and a small cloth pouch both visible hanging at the waist. Light wear at cuffs and hem. No armor, weapon, staff, mitre, or ostentatious insignia. One person centered and upright, fully visible from top of hair to both shoes with clear transparent margin on every side. Genuine transparent alpha canvas, no floor, shadow, aura, backdrop, rendered checkerboard, letters or watermark.\nStanding at a slight three-quarter turn, holding a small prayer book. Show the face clearly and keep the stole and waist accessories visible. No text on the book.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png",
+        "client/images/npc_liese.png",
+        "client/images/npc_king.png"
+      ],
+      "use_case": "illustration-story"
+    },
+    {
+      "task": "060",
+      "id": "icon_antidote_herb",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small pile of several dark olive-brown medicinal pellets on one or two dried herb leaves. Pellets dominate the silhouette. Slight overhead frontal view, leaves laid mostly across. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_herb.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_antidote_herb.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_antidote_herb/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_burn_salve",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: Small round open ceramic jar filled with pale cool blue-green ointment, a single small leaf beside its base. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_holy_water.png",
+        "client/images/icon_mp_potion.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_burn_salve.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_burn_salve/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_smelling_salts",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small glass vial with a cork and pale yellow-white liquid, one fine faint wisp of scent around the neck, shaped as a simple taper with no glyph. Slight overhead three-quarter view, subtly angled vial. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_mp_potion.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_smelling_salts.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_smelling_salts/candidate_02.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_panacea",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A refined slender glass vial holding pale gold-green liquid with tiny points of light within it and a gold-edged stopper. Elegant ornament concentrated at the stopper, pale gold-green dominates. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_dragon_elixir.png",
+        "client/images/icon_elixir_str.png",
+        "client/images/icon_elixir_int.png",
+        "client/images/icon_elixir_dex.png",
+        "client/images/icon_elixir_wis.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_panacea.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_panacea/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_blinding_powder",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small open cloth pouch with a little mound of spilled gray-green powder at its mouth and a few motes close to the pile. Slight overhead front view, pouch tilted toward lower right. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_ash_essence.png",
+        "client/images/icon_smoke_bomb.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_blinding_powder.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_blinding_powder/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_oil_flask",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A humble small earthenware flask, neck stoppered with a cloth strip, with a little amber oil seeping at the mouth and an oily sheen on its ceramic body. No flames. Slight overhead three-quarter view so the mouth and seep are visible. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_fire_dragon_oil.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_oil_flask.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_oil_flask/candidate_02.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_haze_ball",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A palm-sized, subtly translucent jade-like orb with fine surface cracks. Compact white mist leaks directly from the cracks and curls close to the orb, preserving the ball silhouette. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_smoke_bomb.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_haze_ball.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_haze_ball/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_purifying_bell",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A small plain silver handbell with a short cord and a faint clear gleam. Smooth uninscribed surface. Slight overhead frontal view. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_holy_water.png",
+        "client/images/icon_ruby_charm.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_purifying_bell.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_purifying_bell/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_trap_probe",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference images for rendering style and to distinguish this new subject from their silhouettes and palettes. Subject: A slender plain wooden probing rod with a small fitted metal point at one end; entirely a tool. The wood shaft is long and slender, but has substantial clearly visible thickness for 32px legibility: the opaque cylindrical wood is about one-fifteenth of the total length in the image, with no handle guard and no blade. Shallow diagonal lower left to upper right. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_dagger.png",
+        "client/images/icon_thieves_tools.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_trap_probe.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_trap_probe/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_hero_holy_sword",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Image 1 is the plain sword silhouette reference. Image 2 is a style and distinction reference. Subject: The awakened form of the reference plain iron longsword, retaining its straight blade silhouette, simple crossguard and plain grip. Pure white luminous blade with tight warm golden glow and fine abstract light streaks. No sun design, ornate guard or additional decorations. Diagonal lower left to upper right, showing the face of the blade. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_iron_sword.png",
+        "client/images/icon_dawn_sword.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_hero_holy_sword.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_hero_holy_sword/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_lightning",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference for the existing scroll family silhouette, construction and palette of the parchment. Subject: A beige parchment scroll matching the reference scroll’s single roll, thickness, visible layered end and slightly tilted angle, tied at the middle. Vivid blue wax seal and blue cord, a few fine azure electrical arcs hugging its parchment edges. Plain wax with no glyphs. Follow the angled frontal view in the reference. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_magic_scroll.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_spellbook_lightning.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_spellbook_lightning/candidate_01.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_arcane_lance",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Use case: stylized-concept. Asset type: one square fantasy inventory item icon, must remain readable at 32px and will be resized to 128x128. Detailed semi-realistic Japanese fantasy thick-painted illustration, painterly material texture, muted natural colors and shaped highlights from upper left. Single centered object entirely visible with 8 percent empty margins. Actual transparent background with clean alpha. No text, letters, labels, symbols that resemble writing, frame, watermark, person, ground, backdrop, or extra objects beyond the described item and its details. Input images: Use the reference for the existing scroll family silhouette, construction and palette of the parchment. Subject: A beige parchment scroll matching the reference scroll’s single roll, thickness, visible layered end and slightly tilted angle, tied at the middle. Purple wax seal and purple cord, with a single elongated narrow violet-white lance of light hovering diagonally just above the roll. Give it a distinct pointed head and straight very thin glowing shaft, at least one third of the scroll's width overall, using a clear violet rim so it remains legible at 32px. Plain wax with no glyphs. Very slightly higher viewing angle, maintaining the same orientation and bulk as the reference. Generate one image only.",
+      "reference_images": [
+        "client/images/icon_magic_scroll.png"
+      ],
+      "use_case": "stylized-concept",
+      "file": "client/images/icon_spellbook_arcane_lance.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/icon_spellbook_arcane_lance/candidate_02.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "prompt": "Original full-body visual novel sprite, 1024 × 1536, for the Japanese fantasy TRPG. The four attached game assets are STYLE REFERENCES ONLY: 1 npc_elder for proportions, assertive variable-width dark ink contour and face drawing; 2 npc_walter for muted ivory and gold and the oak-leaves-and-rising-sun crest on his cloak; 3 npc_liese for cloth and linework; 4 npc_king for how age is drawn with lines and shapes. Draw a completely new face, distinct from all references and previous priest concepts, with a gentle, somewhat tired, serene elderly man. Hand-drawn Japanese fantasy game illustration, semi-realistic. Obvious deep brown ink around the silhouette, eyelids, eyebrows, nose, wrinkles, fingers and cloth folds. Deliberate large painted value shapes and restrained brush gradients, subdued colors. No photo skin detail, no pores, no 3D. Match the Elder’s line and outfit detail density. Humble parish priest in two distinct layers of ivory cloth robe; a narrow fabric stole with two ends hanging below the knees; small understated gold-thread embroidery of 樫の葉と昇る太陽 (lobed oak leaves flanking a rising half sun and rays) at both stole tips and the collar. Knotted cord belt with tassels, with a loop of prayer beads and a small cloth pouch both visible hanging at the waist. Light wear at cuffs and hem. No armor, weapon, staff, mitre, or ostentatious insignia. One person centered and upright, fully visible from top of hair to both shoes with clear transparent margin on every side. Genuine transparent alpha canvas, no floor, shadow, aura, backdrop, rendered checkerboard, letters or watermark.\nHold a strand of prayer beads openly in one hand. Lift the other hand halfway in a gentle prayer gesture. Keep the separate waist beads and cloth pouch visible.",
+      "reference_images": [
+        "client/images/npc_elder.png",
+        "client/images/npc_walter.png",
+        "client/images/npc_liese.png",
+        "client/images/npc_king.png"
+      ],
+      "use_case": "illustration-story",
+      "file": "client/images/npc_oaksdawn_priest.png",
+      "approved": false,
+      "transparent_background": true,
+      "source_candidate": "assets/candidates/060/npc_oaksdawn_priest/candidate_05.png",
+      "selection_reason": "设计负责人选定（2026-12-14，spec 060b）"
     }
   ],
   "selections": [
@@ -5643,6 +6282,166 @@
       "selected_candidate": "assets/candidates/041/icon_grey_dragon_scale/source.png",
       "approved": false,
       "note": "按 spec 安装候选 01；TODO(design): 最终选图由设计负责人决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_antidote_herb",
+      "file": "client/images/icon_antidote_herb.png",
+      "candidates": [
+        "assets/candidates/060/icon_antidote_herb/candidate_01.png",
+        "assets/candidates/060/icon_antidote_herb/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_antidote_herb/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_burn_salve",
+      "file": "client/images/icon_burn_salve.png",
+      "candidates": [
+        "assets/candidates/060/icon_burn_salve/candidate_01.png",
+        "assets/candidates/060/icon_burn_salve/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_burn_salve/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_smelling_salts",
+      "file": "client/images/icon_smelling_salts.png",
+      "candidates": [
+        "assets/candidates/060/icon_smelling_salts/candidate_01.png",
+        "assets/candidates/060/icon_smelling_salts/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_smelling_salts/candidate_02.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_panacea",
+      "file": "client/images/icon_panacea.png",
+      "candidates": [
+        "assets/candidates/060/icon_panacea/candidate_01.png",
+        "assets/candidates/060/icon_panacea/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_panacea/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_blinding_powder",
+      "file": "client/images/icon_blinding_powder.png",
+      "candidates": [
+        "assets/candidates/060/icon_blinding_powder/candidate_01.png",
+        "assets/candidates/060/icon_blinding_powder/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_blinding_powder/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_oil_flask",
+      "file": "client/images/icon_oil_flask.png",
+      "candidates": [
+        "assets/candidates/060/icon_oil_flask/candidate_01.png",
+        "assets/candidates/060/icon_oil_flask/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_oil_flask/candidate_02.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_haze_ball",
+      "file": "client/images/icon_haze_ball.png",
+      "candidates": [
+        "assets/candidates/060/icon_haze_ball/candidate_01.png",
+        "assets/candidates/060/icon_haze_ball/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_haze_ball/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_purifying_bell",
+      "file": "client/images/icon_purifying_bell.png",
+      "candidates": [
+        "assets/candidates/060/icon_purifying_bell/candidate_01.png",
+        "assets/candidates/060/icon_purifying_bell/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_purifying_bell/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_trap_probe",
+      "file": "client/images/icon_trap_probe.png",
+      "candidates": [
+        "assets/candidates/060/icon_trap_probe/candidate_01.png",
+        "assets/candidates/060/icon_trap_probe/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_trap_probe/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_hero_holy_sword",
+      "file": "client/images/icon_hero_holy_sword.png",
+      "candidates": [
+        "assets/candidates/060/icon_hero_holy_sword/candidate_01.png",
+        "assets/candidates/060/icon_hero_holy_sword/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_hero_holy_sword/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_lightning",
+      "file": "client/images/icon_spellbook_lightning.png",
+      "candidates": [
+        "assets/candidates/060/icon_spellbook_lightning/candidate_01.png",
+        "assets/candidates/060/icon_spellbook_lightning/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_spellbook_lightning/candidate_01.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "icon_spellbook_arcane_lance",
+      "file": "client/images/icon_spellbook_arcane_lance.png",
+      "candidates": [
+        "assets/candidates/060/icon_spellbook_arcane_lance/candidate_01.png",
+        "assets/candidates/060/icon_spellbook_arcane_lance/candidate_02.png"
+      ],
+      "selected_candidate": "assets/candidates/060/icon_spellbook_arcane_lance/candidate_02.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
+    },
+    {
+      "task": "060",
+      "id": "npc_oaksdawn_priest",
+      "file": "client/images/npc_oaksdawn_priest.png",
+      "candidates": [
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_01.png",
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_02.png",
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_03.png",
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_04.png",
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_05.png",
+        "assets/candidates/060/npc_oaksdawn_priest/candidate_06.png"
+      ],
+      "selected_candidate": "assets/candidates/060/npc_oaksdawn_priest/candidate_05.png",
+      "approved": false,
+      "note": "按 spec 060b 原样安装设计负责人选定的候选；最终批准由用户决定。"
     }
   ],
   "todo_design": [
@@ -6787,6 +7586,20 @@
         "sheet": "eval/reports/screens/041/dragon-knight-sheet.png",
         "notes": "逐张检查；保留原生立绘与战斗图，图标按036缩为128×128。持枪、人脸、鳞甲细节及灰竜装饰待设计审定。"
       }
+    },
+    "060": {
+      "task": "060",
+      "generator": "image_gen",
+      "generation_date": "2026-12-14",
+      "approved": false,
+      "candidate_count": 30,
+      "icon_count": 12,
+      "preview_count": 30,
+      "qa": {
+        "prompts": "assets/candidates/060/generation.json",
+        "sheet": "assets/candidates/060/contact_sheet.png",
+        "notes": "候选图逐张检查透明边缘、文字及现有图的区分度；总览包含图标的 256px 和 32px 预览。"
+      }
     }
   },
   "tasks": [
@@ -6801,7 +7614,8 @@
     "036",
     "038",
     "042",
-    "041"
+    "041",
+    "060"
   ],
   "known_issues": [
     "020: 全量测试存在与美术无关的既有 benchmark 标签同步失败；未修改生成器或 benchmark。",

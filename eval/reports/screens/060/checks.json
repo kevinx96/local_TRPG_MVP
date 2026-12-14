@@ -1,0 +1,53 @@
+[
+  {
+    "view": "inventory",
+    "width": 1440,
+    "height": 1080,
+    "ok": true,
+    "checks": [
+      "normal difficulty session",
+      "icons are 128px shown at 32px",
+      "inventory screen 1 shows 10/12 new icons"
+    ]
+  },
+  {
+    "view": "inventory-2",
+    "width": 1440,
+    "height": 1080,
+    "ok": true,
+    "checks": [
+      "all 12 new icons shown across two inventory screens ()"
+    ]
+  },
+  {
+    "view": "combat-items",
+    "width": 1440,
+    "height": 1080,
+    "ok": true,
+    "checks": [
+      "combat item tab shows 7 new icons (>=3)"
+    ]
+  },
+  {
+    "view": "priest-dialogue",
+    "width": 1440,
+    "height": 1080,
+    "ok": true,
+    "checks": [
+      "priest is the chapel NPC",
+      "priest portrait visible in chapel",
+      "chapel narration visible"
+    ]
+  },
+  {
+    "view": "priest-battle",
+    "width": 1440,
+    "height": 1080,
+    "ok": true,
+    "checks": [
+      "priest enemy uses the same portrait",
+      "priest portrait visible in battle",
+      "no browser exceptions in any view"
+    ]
+  }
+]

@@ -291,6 +291,10 @@ class StoryPolish058Tests(unittest.TestCase):
         self.assertNotIn(ep("xanxus_denied"), self.lines({"xanxus_denied_core": True, "fire_seed_removed": True}))
         self.assertNotIn(ep("zebok_paid"), self.lines({"curse_price_paid": True, "npc_gone_suspicious_merchant": True}))
         self.assertIn(ep("zebok_escaped"), self.lines({"zebok_escaped": True}))
+        both = self.lines({"curse_price_paid": True, "zebok_escaped": True})
+        self.assertIn(ep("zebok_escaped"), both)
+        self.assertNotIn(ep("zebok_paid"), both)
+        self.assertIn(ep("zebok_paid"), self.lines({"curse_price_paid": True}))
         self.assertIn(ep("fire_bat_prism"), self.lines({"borrowed_fire_bat_dragon": True, "fire_bat_empowered": True}))
         for key in ("workshop_hearth", "refuge_hearth", "sarah_scarf"):
             flag = {"workshop_hearth": "rewarded_workshop_hearth", "refuge_hearth": "completed_refuge_hearth",

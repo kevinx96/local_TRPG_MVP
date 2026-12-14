@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from .art_wiring_060 import ICON_ITEM_IDS as ART_060_ICONS
 from .risk_labels import PACKS, ROOT
 
 
@@ -122,12 +123,14 @@ def catalog() -> list[dict[str, Any]]:
             slot = item.get("slot")
             group = {"weapon": "武器", "armor": "防具", "accessory": "補助"}.get(slot)
             group = group or {"consumable": "消耗品", "material": "素材", "loot": "戦利品", "key": "重要",
-                              "equipment": "装備", "": "その他"}[item_category(item)]
+                              "spellbook": "術式巻物", "equipment": "装備", "": "その他"}[item_category(item)]
             orientation = ("Weapon laid diagonally from lower left to upper right." if group == "武器" or identifier in {"holy_staff", "poison_dart"}
                            else "Armor shown straight from the front." if group == "防具"
                            else "Front view with a slight view from above.")
             file = f"client/images/icon_{identifier}.png"
-            unique[identifier] = dict(task="041" if identifier == "grey_dragon_scale" else "038" if group == "戦利品" else "036", id=f"icon_{identifier}", name=item["name"], group=group,
+            task = ("060" if identifier in ART_060_ICONS else "041" if identifier == "grey_dragon_scale"
+                    else "038" if group == "戦利品" else "036")
+            unique[identifier] = dict(task=task, id=f"icon_{identifier}", name=item["name"], group=group,
                 file=file, generator="image_gen", approved=approved.get(file, False) if identifier in PILOTS else False,
                 transparent_background=True, retained_from="034" if identifier in PILOTS else None,
                 prompt=STYLE + f"Subject: {item['name']}。{item.get('description', '')} "

@@ -425,8 +425,18 @@ def _ignis_second_phase(pack: dict[str, Any]) -> None:
     if old is None:
         skills.append(skill)
     else:
+        _keep_reviewed_texts(old, skill)
         old.clear()
         old.update(skill)
+
+
+def _keep_reviewed_texts(old: dict[str, Any], record: dict[str, Any]) -> None:
+    # Texts are seeds here; combat_text_061 owns the reviewed wording, so reruns keep it.
+    for key in ("description", "release_text"):
+        if key in old:
+            record[key] = old[key]
+    if "telegraph" in record and old.get("telegraph", {}).get("warning"):
+        record["telegraph"] = {**record["telegraph"], "warning": old["telegraph"]["warning"]}
 
 
 def _moves_052b(pack: dict[str, Any]) -> list[dict[str, Any]]:
@@ -446,6 +456,14 @@ def _moves_052b(pack: dict[str, Any]) -> list[dict[str, Any]]:
             fields["ai_weight"] = move.get("ai_weight", 1)
             if skill and skill.get("hits", 1) > 1:
                 fields["hits"] = 1
+        if move["reuse"]:  # Keep reviewed 061 texts on reruns.
+            for entry in pack["difficulty_overlays"]["normal"]:
+                if (entry["entity"], entry["id"]) != ("enemies", enemy["id"]):
+                    continue
+                if entry["path"] == f"skills.@id={move['id']}.release_text":
+                    fields["release_text"] = entry["set"]
+                elif entry["path"] == f"skills.@id={move['id']}.telegraph" and "telegraph" in fields:
+                    fields["telegraph"]["warning"] = entry["set"]["warning"]
         if move["reuse"]:
             if skill is None:
                 raise ValueError(f"Missing reviewed skill: {move['enemy']}/{move['id']}")
@@ -463,6 +481,7 @@ def _moves_052b(pack: dict[str, Any]) -> list[dict[str, Any]]:
             if skill is None:
                 skills.append(record)
             else:
+                _keep_reviewed_texts(skill, record)
                 skill.clear()
                 skill.update(record)
         weight = move.get("basic_weight", 2 if move.get("every_n_rounds") == 0 else 0)
