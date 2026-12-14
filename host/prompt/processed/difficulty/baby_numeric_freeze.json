@@ -318,7 +318,9 @@
       },
       "xanxus_ultimatum": {
         "actions.@id=accept_xanxus_fire_seed.effects.@shape=72739beb388424ead49fdc912c7bbdc65ed2a57d3d56993c893c88a1fe24d44d.add_item.quantity": 1,
-        "actions.@id=refuse_xanxus_with_gald.effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": -30
+        "actions.@id=refuse_xanxus_with_gald.effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": -30,
+        "actions.@id=refuse_xanxus_holy_water.effects.@shape=bb64be75a50160ad86e7389a26e3882a7a27ccf79bb14dbf5866fab300c3196e.branch.then.@shape=87fb33667bd6a98557f346ce3dc3dd3f23cb03bb3247ae9fc9a4147881a748d6.remove_item.quantity": 1,
+        "actions.@id=refuse_xanxus_holy_water.effects.@shape=bb64be75a50160ad86e7389a26e3882a7a27ccf79bb14dbf5866fab300c3196e.branch.else.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.mp_change": -6
       },
       "village_frozen_clue": {
         "actions.@id=inspect_frost_core.roll.dice_type": "1d20+int",
@@ -2591,7 +2593,9 @@
       },
       "xanxus_ultimatum": {
         "actions.@id=accept_xanxus_fire_seed.effects.@shape=72739beb388424ead49fdc912c7bbdc65ed2a57d3d56993c893c88a1fe24d44d.add_item.quantity": 1,
-        "actions.@id=refuse_xanxus_with_gald.effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": -30
+        "actions.@id=refuse_xanxus_with_gald.effects.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.gold_change": -30,
+        "actions.@id=refuse_xanxus_holy_water.effects.@shape=bb64be75a50160ad86e7389a26e3882a7a27ccf79bb14dbf5866fab300c3196e.branch.then.@shape=87fb33667bd6a98557f346ce3dc3dd3f23cb03bb3247ae9fc9a4147881a748d6.remove_item.quantity": 1,
+        "actions.@id=refuse_xanxus_holy_water.effects.@shape=bb64be75a50160ad86e7389a26e3882a7a27ccf79bb14dbf5866fab300c3196e.branch.else.@shape=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.mp_change": -6
       },
       "village_frozen_clue": {
         "actions.@id=inspect_frost_core.roll.dice_type": "1d20+int",

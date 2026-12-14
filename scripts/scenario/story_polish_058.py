@@ -61,6 +61,19 @@ TEXTS: dict[str, str] = {
         "荷馬車が止まったのは、炎が凍りついた奇妙な一角だった。ガルドは焦げた荷台を振り返り、乾いた笑い声を上げた。"
         "「売り物は半分灰になっちまった。あんたの財布も少し焦げたみたいだが……ま、命あっての物種だ。これで貸し借りなしだぜ」"
     ),
+    "holy_water.text": "聖水を浴びせて拒む",
+    "holy_water.preview": "聖水（僧侶はMP6でも可）。骸骨の炎をひるませ、その隙に逃れます",
+    "holy_water.risk": "判定不要",
+    "holy_water.result": (
+        "あなたは残る魔力のすべてを祈りに変えた。白い光が弾け、骸骨の魔法使いが顔を覆ってよろめく。"
+        "「おのれ……忌々しい光め！」炎の壁が揺らいだ一瞬を逃さず、あなたは煙の中へ身を投げた。"
+        "背後から、怒りに満ちた声が追ってくる。「覚えておけ。火種を拒んだこと、紅竜の巣で悔やむがいい」"
+    ),
+    "holy_water.item": (
+        "あなたは懐の聖水を、残る力を振り絞ってザンザスへ浴びせた。白い蒸気が噴き上がり、骸骨の魔法使いが顔を覆ってよろめく。"
+        "「おのれ……教会の水か！」炎の壁が揺らいだ一瞬を逃さず、あなたは煙の中へ身を投げた。"
+        "背後から、怒りに満ちた声が追ってくる。「覚えておけ。火種を拒んだこと、紅竜の巣で悔やむがいい」"
+    ),
     # S2 king hints
     "king_allies.text": "力を貸してくれる者について尋ねる",
     "king_allies.result": "王は静かに頷いた。「いま城下で打てる手は、もう打ってあるようだ。……あとは、わしが近衛を動かすだけだ」",
@@ -205,8 +218,13 @@ S1_ROUTES = (
 )
 # Not installed: postgame_chat_robin variants for robin_refused (S4); test_spring_postgame pins
 # that action's result_variants to the single ignis_purified variant.
-# Not installed: refuse_xanxus_holy_water needs quantity/MP requirement paths that
-# host/difficulty.py NON_BALANCE_FIELDS does not register (see 058 report).
+# Holy water route: requirement/cost shaped exactly like xanxus_at_nest.cleanse_fire_seed
+# (聖水 ×1 or cleric MP 6) so it only uses registered numeric paths.
+HOLY_WATER_ID = "refuse_xanxus_holy_water"
+HOLY_WATER = {"has_item": "聖水"}
+# Prepared turns are chosen after effects, when the water is already gone; this marker
+# lets the semi-mode text follow the branch that actually ran.
+HOLY_WATER_USED = "xanxus_escape_used_holy_water"
 
 EPILOGUE_SPECS: tuple[tuple[str, Any, list[str], Optional[list[str]]], ...] = (
     ("liese", {"all": [{"flag": "recruited_liese"}, {"not_flag": "xanxus_escape_liese"}]}, ["liese"], None),
@@ -315,6 +333,17 @@ def _s1_actions(pack: dict[str, Any], rescue: dict[str, Any]) -> list[dict[str, 
             visible_requirements={"all": [deepcopy(unavailable), deepcopy(requirement)]},
             effects=[*deepcopy(extra), {"set_flag": flag}, {"set_flag": "escaped_xanxus"},
                      {"current_location": "village_frozen_clue"}]))
+    actions.append(_action(
+        HOLY_WATER_ID, TEXTS["holy_water.text"], TEXTS["holy_water.result"], preview=TEXTS["holy_water.preview"],
+        risk=TEXTS["holy_water.risk"], portrait_image=XANXUS_PORTRAIT, risk_source="destination",
+        visible_requirements={"all": [deepcopy(unavailable), {"any": [deepcopy(HOLY_WATER), {"character_id": "cleric"}]}]},
+        requirements={"any": [deepcopy(HOLY_WATER), {"all": [{"character_id": "cleric"}, {"mp_gte": 6}]}]},
+        effects=[{"branch": {"requirements": deepcopy(HOLY_WATER),
+                             "then": [{"remove_item": {"name": "聖水", "quantity": 1}}, {"set_flag": HOLY_WATER_USED}],
+                             "else": [{"mp_change": -6}]}},
+                 {"set_flag": "xanxus_escape_holy_water"}, {"set_flag": "escaped_xanxus"},
+                 {"current_location": "village_frozen_clue"}],
+        result_variants=[{"requirements": deepcopy(HOLY_WATER), "text": TEXTS["holy_water.item"]}]))
     return actions
 
 
@@ -369,7 +398,8 @@ def _place_after(records: list[dict[str, Any]], anchor: Optional[str], new: list
     records[index:index] = deepcopy(new)
 
 
-def _prepared_turns(location: dict[str, Any], action: dict[str, Any]) -> None:
+def _prepared_turns(location: dict[str, Any], action: dict[str, Any],
+                    turn_requirements: Optional[list[Any]] = None) -> None:
     """Semi mode reads prepared text instead of result_text; mirror variants first."""
     turns = location.get("hybrid", {}).get("prepared_turns")
     if not isinstance(turns, list) or not turns:
@@ -377,7 +407,8 @@ def _prepared_turns(location: dict[str, Any], action: dict[str, Any]) -> None:
     rows = []
     for index, variant in enumerate(action.get("result_variants", [])):
         rows.append({"id": f"{action['id']}_variant_{index + 1}", "purpose": "choice_response",
-                     "action_id": action["id"], "outcome": "neutral", "requirements": deepcopy(variant["requirements"]),
+                     "action_id": action["id"], "outcome": "neutral",
+                     "requirements": deepcopy(turn_requirements[index] if turn_requirements else variant["requirements"]),
                      "draft": {"gm_text": variant["text"], "system_log": "", "state_delta": {}, "choices": []}})
     rows.append({"id": f"{action['id']}_neutral", "purpose": "choice_response", "action_id": action["id"],
                  "outcome": "neutral",
@@ -429,7 +460,7 @@ def migrate(pack: dict[str, Any]) -> dict[str, Any]:
     s1 = _s1_actions(result, rescue)
     _place_after(ultimatum["actions"], "refuse_xanxus_with_rescue", s1)
     for action in s1:
-        _prepared_turns(ultimatum, action)
+        _prepared_turns(ultimatum, action, [{"flag": HOLY_WATER_USED}] if action["id"] == HOLY_WATER_ID else None)
     for location_id, rows in _location_actions().items():
         location = locations[location_id]
         for anchor, action in rows:
@@ -452,7 +483,7 @@ def _new_numeric_prefixes() -> dict[str, tuple[str, ...]]:
     prefixes: dict[str, list[str]] = {}
     for location_id, rows in _location_actions().items():
         prefixes.setdefault(location_id, []).extend(f"actions.@id={action['id']}." for _, action in rows)
-    prefixes.setdefault("xanxus_ultimatum", []).extend(f"actions.@id={row[0]}." for row in S1_ROUTES)
+    prefixes.setdefault("xanxus_ultimatum", []).extend(f"actions.@id={row[0]}." for row in (*S1_ROUTES, (HOLY_WATER_ID,)))
     for location_id, objects in OBJECTS.items():
         prefixes.setdefault(location_id, []).extend(f"objects.@id={entry['id']}." for entry in objects)
     return {key: tuple(value) for key, value in prefixes.items()}

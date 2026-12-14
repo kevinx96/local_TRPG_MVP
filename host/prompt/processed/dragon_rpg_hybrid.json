@@ -11640,6 +11640,33 @@
               "state_delta": {},
               "choices": []
             }
+          },
+          {
+            "id": "refuse_xanxus_holy_water_variant_1",
+            "purpose": "choice_response",
+            "action_id": "refuse_xanxus_holy_water",
+            "outcome": "neutral",
+            "requirements": {
+              "flag": "xanxus_escape_used_holy_water"
+            },
+            "draft": {
+              "gm_text": "あなたは懐の聖水を、残る力を振り絞ってザンザスへ浴びせた。白い蒸気が噴き上がり、骸骨の魔法使いが顔を覆ってよろめく。「おのれ……教会の水か！」炎の壁が揺らいだ一瞬を逃さず、あなたは煙の中へ身を投げた。背後から、怒りに満ちた声が追ってくる。「覚えておけ。火種を拒んだこと、紅竜の巣で悔やむがいい」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "refuse_xanxus_holy_water_neutral",
+            "purpose": "choice_response",
+            "action_id": "refuse_xanxus_holy_water",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "あなたは残る魔力のすべてを祈りに変えた。白い光が弾け、骸骨の魔法使いが顔を覆ってよろめく。「おのれ……忌々しい光め！」炎の壁が揺らいだ一瞬を逃さず、あなたは煙の中へ身を投げた。背後から、怒りに満ちた声が追ってくる。「覚えておけ。火種を拒んだこと、紅竜の巣で悔やむがいい」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
           }
         ]
       },
@@ -11892,6 +11919,104 @@
               }
             ]
           }
+        },
+        {
+          "id": "refuse_xanxus_holy_water",
+          "text": "聖水を浴びせて拒む",
+          "preview": "聖水（僧侶はMP6でも可）。骸骨の炎をひるませ、その隙に逃れます",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "聖水を浴びせて拒む"
+          ],
+          "effects": [
+            {
+              "branch": {
+                "requirements": {
+                  "has_item": "聖水"
+                },
+                "then": [
+                  {
+                    "remove_item": {
+                      "name": "聖水",
+                      "quantity": 1
+                    }
+                  },
+                  {
+                    "set_flag": "xanxus_escape_used_holy_water"
+                  }
+                ],
+                "else": [
+                  {
+                    "mp_change": -6
+                  }
+                ]
+              }
+            },
+            {
+              "set_flag": "xanxus_escape_holy_water"
+            },
+            {
+              "set_flag": "escaped_xanxus"
+            },
+            {
+              "current_location": "village_frozen_clue"
+            }
+          ],
+          "result_text": "あなたは残る魔力のすべてを祈りに変えた。白い光が弾け、骸骨の魔法使いが顔を覆ってよろめく。「おのれ……忌々しい光め！」炎の壁が揺らいだ一瞬を逃さず、あなたは煙の中へ身を投げた。背後から、怒りに満ちた声が追ってくる。「覚えておけ。火種を拒んだこと、紅竜の巣で悔やむがいい」",
+          "risk_source": "destination",
+          "portrait_image": "/static/images/npc_xanxus.png",
+          "visible_requirements": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "not_flag": "warlock_rescue_available"
+                  },
+                  {
+                    "flag": "npc_gone_warlock"
+                  },
+                  {
+                    "flag": "npc_gone_blue_robed_mage"
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "has_item": "聖水"
+                  },
+                  {
+                    "character_id": "cleric"
+                  }
+                ]
+              }
+            ]
+          },
+          "requirements": {
+            "any": [
+              {
+                "has_item": "聖水"
+              },
+              {
+                "all": [
+                  {
+                    "character_id": "cleric"
+                  },
+                  {
+                    "mp_gte": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "result_variants": [
+            {
+              "requirements": {
+                "has_item": "聖水"
+              },
+              "text": "あなたは懐の聖水を、残る力を振り絞ってザンザスへ浴びせた。白い蒸気が噴き上がり、骸骨の魔法使いが顔を覆ってよろめく。「おのれ……教会の水か！」炎の壁が揺らいだ一瞬を逃さず、あなたは煙の中へ身を投げた。背後から、怒りに満ちた声が追ってくる。「覚えておけ。火種を拒んだこと、紅竜の巣で悔やむがいい」"
+            }
+          ]
         },
         {
           "id": "refuse_xanxus_without_rescue",

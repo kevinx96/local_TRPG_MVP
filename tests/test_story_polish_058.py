@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK_ROOT = ROOT / "host/prompt/processed"
 T = story.TEXTS
 S1_IDS = [row[0] for row in story.S1_ROUTES]
+HOLY = story.HOLY_WATER_ID
 OTHER_ACTION_IDS = ["ask_king_allies", "inspect_ransacked_room", "ask_general_valley", "ask_festival_guard",
                     "ask_refugee_miner"]
 OBJECT_IDS = ["royal_guards", "oak_sun_crest", "drifted_pack", "charred_shields", "nest_frost_streak",
@@ -77,7 +78,7 @@ class StoryPolish058Tests(unittest.TestCase):
 
     def test_both_packs_carry_identical_058_content(self):
         first, second = (self.raw[name] for name in story.PACKS)
-        for ids, index in ((S1_IDS + OTHER_ACTION_IDS + ["postgame_chat_robin"], actions), (OBJECT_IDS, objects)):
+        for ids, index in ((S1_IDS + [HOLY] + OTHER_ACTION_IDS + ["postgame_chat_robin"], actions), (OBJECT_IDS, objects)):
             self.assertEqual({k: v for k, v in index(first).items() if k in ids},
                              {k: v for k, v in index(second).items() if k in ids})
         self.assertEqual(first["epilogues"], second["epilogues"])
@@ -89,7 +90,7 @@ class StoryPolish058Tests(unittest.TestCase):
         for name, pack in self.raw.items():
             with self.subTest(pack=name):
                 present = actions(pack)
-                self.assertGreaterEqual(len([i for i in S1_IDS + OTHER_ACTION_IDS if i in present]), 9)
+                self.assertGreaterEqual(len([i for i in S1_IDS + [HOLY] + OTHER_ACTION_IDS if i in present]), 10)
                 self.assertEqual(len([i for i in OBJECT_IDS if i in objects(pack)]), 9)
                 ids = [entry["id"] for entry in pack["epilogues"]]
                 self.assertEqual(len([i for i in story.NEW_EPILOGUE_IDS if i in ids]), 20)
@@ -106,9 +107,15 @@ class StoryPolish058Tests(unittest.TestCase):
                                            "ending": "defied_xanxus"}}],
                 "portrait_image": "/static/images/npc_xanxus.png", "risk_source": "action",
                 "visible_requirements": RESCUE_UNAVAILABLE})
-            for identifier in S1_IDS + OTHER_ACTION_IDS:
+            for identifier in S1_IDS + [HOLY] + OTHER_ACTION_IDS:
                 self.assertNotIn("hazard", index[identifier][1], identifier)
-            self.assertNotIn("refuse_xanxus_holy_water", index, name)
+            # Same requirement/cost shape as cleanse_fire_seed, so only registered numeric paths are used.
+            cleanse, holy = index["cleanse_fire_seed"][1], index[HOLY][1]
+            self.assertEqual(holy["requirements"], cleanse["requirements"])
+            self.assertEqual(holy["effects"][0]["branch"]["requirements"], cleanse["effects"][0]["branch"]["requirements"])
+            self.assertEqual(holy["effects"][0]["branch"]["else"], cleanse["effects"][0]["branch"]["else"])
+            self.assertEqual(holy["effects"][0]["branch"]["then"][0], cleanse["effects"][0]["branch"]["then"][0])
+            self.assertNotIn("2", holy["text"] + holy["preview"].replace("MP6", ""))
 
     def test_baby_freeze_gained_only_058_leaves(self):
         frozen = json.loads(story.FREEZE.read_text(encoding="utf-8"))
@@ -181,6 +188,53 @@ class StoryPolish058Tests(unittest.TestCase):
                 if key != "gald":
                     recruit = {"robin": "invite_robin", "liese": "recruit_liese_letter", "elio": "recruit_elio_gold"}[key]
                     self.assertIn(recruit, actions(self.raw["dragon_rpg.json"]))
+
+    def test_s1_holy_water_route(self):
+        water = lambda count: {"id": "holy_water", "name": "聖水", "quantity": count}
+        cases = (("hero", [water(1)], 0, "holy_water.item"),
+                 ("cleric", [water(2)], 0, "holy_water.item"),
+                 ("cleric", [], 6, "holy_water.result"))
+        for character, inventory, mp_cost, key in cases:
+            with self.subTest(character=character, water=bool(inventory)):
+                session = self.session("xanxus_confrontation", character=character)
+                session["character"]["inventory"] = [i for i in session["character"]["inventory"]
+                                                     if i.get("name") != "聖水"] + deepcopy(inventory)
+                checkpoints.replay_step(session, "ambush_xanxus:failure")
+                checkpoints.replay_step(session, "@defeat")
+                self.assertIn(HOLY, self.visible(session))
+                session["flags"]["warlock_rescue_available"] = True
+                self.assertNotIn(HOLY, self.visible(session))
+                session["flags"]["npc_gone_warlock"] = True
+                mp = session["character"]["mp"] = max(session["character"].get("mp", 0), 6)
+                before = sum(i.get("quantity", 1) for i in session["character"]["inventory"] if i.get("name") == "聖水")
+                result = self.run_action(session, HOLY)
+                self.assertEqual(result["result_text"], T[key])
+                after = sum(i.get("quantity", 1) for i in session["character"]["inventory"] if i.get("name") == "聖水")
+                self.assertEqual(before - after, 0 if mp_cost else 1)
+                self.assertEqual(session["character"]["mp"], mp - mp_cost)
+                self.assertEqual(state.current_location_id(session), "village_frozen_clue")
+                self.assertTrue(session["flags"]["xanxus_escape_holy_water"] and session["flags"]["escaped_xanxus"])
+                self.assertEqual(bool(session["flags"].get(story.HOLY_WATER_USED)), not mp_cost)
+                for step in ("skip_frozen_clue_after_xanxus", "@victory", "cross_lava_bridge:success"):
+                    checkpoints.replay_step(session, step)
+                self.assertEqual(state.current_location_id(session), "valley_nest_gate")
+                self.assertFalse(session["flags"].get("accepted_fire_seed"))
+        hero = self.session("xanxus_ultimatum")
+        hero["character"]["inventory"] = [i for i in hero["character"]["inventory"] if i.get("name") != "聖水"]
+        self.assertNotIn(HOLY, self.visible(hero))
+        cleric = self.session("xanxus_ultimatum", character="cleric")
+        cleric["character"]["inventory"] = [i for i in cleric["character"]["inventory"] if i.get("name") != "聖水"]
+        cleric["character"]["mp"] = 5
+        action = state.resolve_action(cleric, action_id=HOLY)
+        self.assertFalse(state.action_requirement_status(action, cleric)[0])
+        # Semi mode picks its text after the water is gone, so it follows the branch marker.
+        for used, key in ((True, "holy_water.item"), (False, "holy_water.result")):
+            session = self.session("village_frozen_clue", {story.HOLY_WATER_USED: used})
+            session["scenario_pack"] = deepcopy(state.load_scenario_pack(PACK_ROOT / "dragon_rpg_hybrid.json"))
+            session["gm_mode"] = "semi"
+            session["last_action_result"] = {"action_id": HOLY, "outcome": "neutral",
+                                             "source_location_id": "xanxus_ultimatum", "state_delta": {}}
+            self.assertEqual(select_hybrid_prepared_turn(session)["draft"]["gm_text"], T[key])
 
     def test_s1_hybrid_prepared_turns_match_result_text(self):
         for identifier in S1_IDS:
