@@ -2191,6 +2191,37 @@
               "portrait_image": "/static/images/npc_robin.png",
               "risk_source": "action",
               "npc_id": "robin"
+            },
+            {
+              "id": "visit_robin_after_escape",
+              "text": "弓の具合を尋ねる",
+              "preview": "焼け焦げた弓が直ったかどうかを尋ねます",
+              "risk": "判定不要",
+              "intent_keywords": [
+                "弓の具合を尋ねる"
+              ],
+              "effects": [],
+              "result_text": "ロビンは卓の上で、焼け焦げた弓に新しい弦を張っているところだった。「見てのとおり、まだ半人前の弓よ」彼女は弦を軽く弾き、音に顔をしかめた。「あの骸骨、次に会ったら眼窩にもう一本お見舞いしてやるわ。……先へ行って。戻ってきたら、一杯おごらせてもらうから」",
+              "risk_source": "action",
+              "npc_id": "robin",
+              "portrait_image": "/static/images/npc_robin.png",
+              "once": "inn:visit_robin_after_escape",
+              "visible_requirements": {
+                "all": [
+                  {
+                    "flag": "recruited_robin"
+                  },
+                  {
+                    "flag": "xanxus_escape_robin"
+                  },
+                  {
+                    "not_flag": "defeated_ignis"
+                  },
+                  {
+                    "not_flag": "ignis_purified"
+                  }
+                ]
+              }
             }
           ],
           "portrait_image": "/static/images/npc_robin.png",
@@ -2227,7 +2258,15 @@
           "hidden_after": "defeated_goblin_king",
           "risk_source": "destination",
           "preparation_warning": "（強敵の気配がする。心もとないなら、一度王都か城塞へ戻って補給するのも手だ）",
-          "npc_id": "robin"
+          "npc_id": "robin",
+          "result_variants": [
+            {
+              "requirements": {
+                "flag": "xanxus_escape_robin"
+              },
+              "text": "「引き受けてくれるのね」ロビンは焼け焦げた弓に目をやり、肩をすくめた。「この弓じゃ、まだついていけない。でも、近道なら教えられるわ」彼女が卓の上に描いてくれた獣道をたどって森を抜けると、木々の間にゴブリンの砦が黒くそびえていた。"
+            }
+          ]
         },
         {
           "id": "rush_fort_third_gate_inn",
@@ -2497,6 +2536,18 @@
             "purpose": "choice_response",
             "draft": {
               "gm_text": "ロビンは肩をすくめた。「悪いけど、今は忙しいの。また今度ね」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "visit_robin_after_escape_neutral",
+            "purpose": "choice_response",
+            "action_id": "visit_robin_after_escape",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "ロビンは卓の上で、焼け焦げた弓に新しい弦を張っているところだった。「見てのとおり、まだ半人前の弓よ」彼女は弦を軽く弾き、音に顔をしかめた。「あの骸骨、次に会ったら眼窩にもう一本お見舞いしてやるわ。……先へ行って。戻ってきたら、一杯おごらせてもらうから」",
               "system_log": "",
               "state_delta": {},
               "choices": []
@@ -18297,6 +18348,46 @@
           "result_text": "司祭は徽章の錆を指でぬぐい、刻まれた名前を一つずつ読み上げた。「……これで、皆の家族に知らせを出せます。光のご加護を」",
           "risk_source": "action",
           "npc_id": "oaksdawn_priest"
+        },
+        {
+          "id": "visit_liese_after_escape",
+          "text": "療養中のリーゼを見舞う",
+          "preview": "あなたを庇って負った傷の具合を尋ねます",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "療養中のリーゼを見舞う"
+          ],
+          "effects": [],
+          "result_text": "祭壇の脇の長椅子に、リーゼは腰を下ろしていた。傍らには、半分が黒く焼け焦げた銀の鎧が立てかけられている。「来てくださったのですね。……ご覧のとおり、剣を握れるのはもう少し先になりそうです」彼女は静かに微笑んだ。「あの炎の前で、あなたは火種を拒みました。私は、それを誇りに思います。どうか、ご無事で」",
+          "risk_source": "action",
+          "npc_id": "liese",
+          "portrait_image": "/static/images/npc_liese.png",
+          "once": "oaksdawn_chapel:visit_liese_after_escape",
+          "visible_requirements": {
+            "all": [
+              {
+                "flag": "recruited_liese"
+              },
+              {
+                "flag": "xanxus_escape_liese"
+              }
+            ]
+          },
+          "result_variants": [
+            {
+              "requirements": {
+                "any": [
+                  {
+                    "flag": "defeated_ignis"
+                  },
+                  {
+                    "flag": "ignis_purified"
+                  }
+                ]
+              },
+              "text": "リーゼは新しい鎧の留め金を確かめているところだった。あなたの話を聞き終えると、彼女は胸に手を当て、深く頭を下げた。「紅竜の炎は鎮まったのですね。……あの日、あなたの前に立ったことを、私は一度も悔やんでいません。光のご加護が、これからもあなたとともにありますように」"
+            }
+          ]
         }
       ],
       "choices": [
@@ -18905,6 +18996,46 @@
           },
           "risk_source": "action",
           "npc_id": "elio"
+        },
+        {
+          "id": "visit_elio_after_escape",
+          "text": "養生中のエリオを見舞う",
+          "preview": "水を使い果たした彼の具合を尋ねます",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "養生中のエリオを見舞う"
+          ],
+          "effects": [],
+          "result_text": "樫の葉亭の隅の卓で、エリオは水を張った椀をじっと見つめていた。水面は、さざ波ひとつ立たない。「やあ、来てくれたのか。見てのとおりさ。術が組めるようになるまで、もう少しかかりそうだ」彼は椀を脇へ押しやり、あなたを見上げて笑った。「でも、あの炎を二人でくぐり抜けたんだ。それだけで、水術士冥利に尽きるよ。……行っておいで。土産話を楽しみにしてる」",
+          "risk_source": "action",
+          "npc_id": "elio",
+          "portrait_image": "/static/images/npc_elio.png",
+          "once": "oaksdawn_inn:visit_elio_after_escape",
+          "visible_requirements": {
+            "all": [
+              {
+                "flag": "recruited_elio"
+              },
+              {
+                "flag": "xanxus_escape_elio"
+              }
+            ]
+          },
+          "result_variants": [
+            {
+              "requirements": {
+                "any": [
+                  {
+                    "flag": "defeated_ignis"
+                  },
+                  {
+                    "flag": "ignis_purified"
+                  }
+                ]
+              },
+              "text": "エリオは椀の水面に、指先で小さな渦を立ててみせた。「見てくれ、やっと戻ってきた」あなたの話を聞くと、彼は目を丸くし、それから声を立てて笑った。「紅竜の件に片をつけてきたって？　まいったな、君には驚かされてばかりだ。……もう少し養生したら、僕はまた流れの旅さ。君と歩いた道のことは、どこへ行っても話の種にするよ」"
+            }
+          ]
         },
         {
           "id": "swap_tales_elio",
@@ -29474,6 +29605,18 @@
       "status": "TODO(design)"
     },
     {
+      "text": "樫の葉亭の隅の卓で、エリオは水を張った椀をじっと見つめていた。水面は、さざ波ひとつ立たない。「やあ、来てくれたのか。見てのとおりさ。術が組めるようになるまで、もう少しかかりそうだ」彼は椀を脇へ押しやり、あなたを見上げて笑った。「でも、あの炎を二人でくぐり抜けたんだ。それだけで、水術士冥利に尽きるよ。……行っておいで。土産話を楽しみにしてる」",
+      "npc_ids": [
+        "elio"
+      ],
+      "path": "/locations/oaksdawn_inn/actions/visit_elio_after_escape/result_text",
+      "replacement": "エリオはもうここにはいない。",
+      "replacements": {
+        "elio": "エリオはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
       "text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。イアンは霜を指でなぞり、顔をしかめた。「この霜……太刀を砕いたのと同じだ。鱗を持っていったのは、俺の太刀を駄目にした奴と同じ手だ」",
       "npc_ids": [
         "ian"
@@ -29498,6 +29641,18 @@
       "status": "TODO(design)"
     },
     {
+      "text": "祭壇の脇の長椅子に、リーゼは腰を下ろしていた。傍らには、半分が黒く焼け焦げた銀の鎧が立てかけられている。「来てくださったのですね。……ご覧のとおり、剣を握れるのはもう少し先になりそうです」彼女は静かに微笑んだ。「あの炎の前で、あなたは火種を拒みました。私は、それを誇りに思います。どうか、ご無事で」",
+      "npc_ids": [
+        "liese"
+      ],
+      "path": "/locations/oaksdawn_chapel/actions/visit_liese_after_escape/result_text",
+      "replacement": "リーゼはもうここにはいない。",
+      "replacements": {
+        "liese": "リーゼはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
       "text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。「……ただの物盗りじゃないな。こんな真似ができる奴は、そうはいない」",
       "npc_ids": [
         "ian"
@@ -29518,6 +29673,18 @@
       "replacement": "ワーロックはもうここにはいない。",
       "replacements": {
         "warlock": "ワーロックはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
+      "text": "ロビンは卓の上で、焼け焦げた弓に新しい弦を張っているところだった。「見てのとおり、まだ半人前の弓よ」彼女は弦を軽く弾き、音に顔をしかめた。「あの骸骨、次に会ったら眼窩にもう一本お見舞いしてやるわ。……先へ行って。戻ってきたら、一杯おごらせてもらうから」",
+      "npc_ids": [
+        "robin"
+      ],
+      "path": "/locations/inn/hybrid/prepared_turns/visit_robin_after_escape_neutral/draft/gm_text",
+      "replacement": "ロビンはもうここにはいない。",
+      "replacements": {
+        "robin": "ロビンはもうここにはいない。"
       },
       "status": "TODO(design)"
     },
