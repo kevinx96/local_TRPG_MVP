@@ -69,7 +69,15 @@ VISITS = (
     ("elio", "oaksdawn_inn", "visit_elio_after_escape", "elio", "/static/images/npc_elio.png", [], True),
     ("robin", "inn", "visit_robin_after_escape", "robin", "/static/images/npc_robin.png", NOT_CLEARED, False),
 )
-ROBIN_QUEST_VARIANT = {"requirements": {"flag": "xanxus_escape_robin"}, "text": TEXTS["robin_quest.escaped"]}
+# Ruling A′: after leaving at the Xanxus escape she is back in her old place.
+PRESENCE = (("oaksdawn_chapel", "liese"), ("oaksdawn_inn", "elio"))
+
+
+def _presence(key: str) -> dict[str, Any]:
+    return {"any": [{"not_flag": f"recruited_{key}"}, {"flag": f"xanxus_escape_{key}"}]}
+
+
+ROBIN_QUEST_VARIANT ={"requirements": {"flag": "xanxus_escape_robin"}, "text": TEXTS["robin_quest.escaped"]}
 
 
 def _visit(key: str, location_id: str, action_id: str, npc_id: str, portrait: str,
@@ -151,6 +159,12 @@ def migrate(pack: dict[str, Any]) -> dict[str, Any]:
     variants.append(deepcopy(ROBIN_QUEST_VARIANT))
     if any(turn.get("action_id") == quest["id"] for turn in locations["inn"].get("hybrid", {}).get("prepared_turns", [])):
         raise ValueError("063 expects no prepared turn for accept_robin_goblin_quest")
+
+    for location_id, key in PRESENCE:
+        requirements = locations[location_id]["npc_requirements"]
+        if requirements.get(key) not in ({"not_flag": f"recruited_{key}"}, _presence(key)):
+            raise ValueError(f"063 unexpected presence condition: {location_id}/{key}")
+        requirements[key] = _presence(key)
 
     _refresh_absence(result)
 

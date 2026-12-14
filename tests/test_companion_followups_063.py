@@ -6,8 +6,8 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
-from host import state
-from host.scenario_context import current_action_choices, select_hybrid_prepared_turn
+from host import free_actions, state
+from host.scenario_context import current_action_choices, select_hybrid_prepared_turn, select_scenario_context
 from scripts.balance.checkpoints import fresh_session
 from scripts.scenario import absence_texts_062 as m062
 from scripts.scenario import companion_followups_063 as m063
@@ -154,6 +154,42 @@ class CompanionFollowups063Tests(unittest.TestCase):
                     self.assertIn(text, drafts)
             inn_rows = set(drafts) & {value[1] for value in m063.INN_ABSENCE.values()}
             self.assertEqual(len(inn_rows), 2 if name == HYBRID else 0)
+
+    def present(self, session, npc_id):
+        """Present per the free-action planner (location npc_ids + npc_requirements + not gone).
+
+        The GM context applies the same filter but also caps matched NPCs per scene, so it may only
+        ever show a subset of the planner's list."""
+        in_context = npc_id in [record["id"] for record in select_scenario_context(session)["matched"]["npcs"]]
+        plan = json.loads(free_actions.build_plan_messages(session, "見回す")[1]["content"])
+        in_plan = npc_id in [record["id"] for record in plan["npcs"]]
+        self.assertFalse(in_context and not in_plan)
+        if npc_id != "robin":
+            self.assertEqual(in_context, in_plan)
+        return in_plan
+
+    def test_presence_after_the_escape(self):
+        for name in m063.PACKS:
+            for key, location, _action_id, companion in VISITS:
+                with self.subTest(name=name, npc=key):
+                    self.assertTrue(self.present(self.session(name, location), key))
+                    in_party = self.session(name, location, **{f"recruited_{key}": True})
+                    state._set_companion(in_party, companion)
+                    self.assertEqual(self.present(in_party, key), key == "robin")
+                    self.assertTrue(self.present(self.escaped(name, key, companion, location), key))
+                    gone = self.escaped(name, key, companion, location, **{f"npc_gone_{key}": True})
+                    self.assertFalse(self.present(gone, key))
+
+    def test_presence_does_not_reopen_other_actions(self):
+        for name in m063.PACKS:
+            for key, location, action_id, companion in VISITS[:2]:
+                with self.subTest(name=name, npc=key):
+                    session = self.escaped(name, key, companion, location, laid_battlefield_to_rest=True)
+                    before = deepcopy(session)
+                    record = next(entry for entry in before["scenario_pack"]["locations"] if entry["id"] == location)
+                    record["npc_requirements"][key] = {"not_flag": f"recruited_{key}"}
+                    self.assertEqual(ids(current_action_choices(session)), ids(current_action_choices(before)))
+                    self.assertIn(action_id, ids(current_action_choices(session)))
 
     def test_balance_scripts_do_not_name_the_new_actions(self):
         found = subprocess.run(["git", "grep", "-l", "-e", "visit_liese_after_escape", "-e", "visit_elio_after_escape",

@@ -18510,7 +18510,14 @@
       ],
       "npc_requirements": {
         "liese": {
-          "not_flag": "recruited_liese"
+          "any": [
+            {
+              "not_flag": "recruited_liese"
+            },
+            {
+              "flag": "xanxus_escape_liese"
+            }
+          ]
         }
       },
       "town_npc_combat": true
@@ -19159,7 +19166,14 @@
       },
       "npc_requirements": {
         "elio": {
-          "not_flag": "recruited_elio"
+          "any": [
+            {
+              "not_flag": "recruited_elio"
+            },
+            {
+              "flag": "xanxus_escape_elio"
+            }
+          ]
         }
       },
       "description_variants": [
