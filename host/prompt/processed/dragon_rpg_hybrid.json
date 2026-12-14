@@ -7121,7 +7121,7 @@
         {
           "id": "accept_curse_offer_hero",
           "text": "呪われた聖剣を受け取る",
-          "preview": "受け取った後に代価を求められる",
+          "preview": "受け取った後に代価を求められる。決着がつくまで路地からは出られない",
           "risk": "判定不要",
           "intent_keywords": [
             "呪われた聖剣を受け取る"
@@ -7173,7 +7173,7 @@
         {
           "id": "accept_curse_offer_cleric",
           "text": "呪われた聖杖を受け取る",
-          "preview": "受け取った後に代価を求められる",
+          "preview": "受け取った後に代価を求められる。決着がつくまで路地からは出られない",
           "risk": "判定不要",
           "intent_keywords": [
             "呪われた聖杖を受け取る"
@@ -7223,7 +7223,7 @@
         {
           "id": "accept_curse_offer_mage",
           "text": "呪われた水晶球を受け取る",
-          "preview": "受け取った後に代価を求められる",
+          "preview": "受け取った後に代価を求められる。決着がつくまで路地からは出られない",
           "risk": "判定不要",
           "intent_keywords": [
             "呪われた水晶球を受け取る"
@@ -7273,7 +7273,7 @@
         {
           "id": "accept_curse_offer_thief",
           "text": "呪われた短剣を受け取る",
-          "preview": "受け取った後に代価を求められる",
+          "preview": "受け取った後に代価を求められる。決着がつくまで路地からは出られない",
           "risk": "判定不要",
           "intent_keywords": [
             "呪われた短剣を受け取る"
@@ -7328,7 +7328,10 @@
           ],
           "portrait_image": "/static/images/npc_zebok_merchant.png",
           "risk_source": "destination",
-          "npc_id": "suspicious_merchant"
+          "npc_id": "suspicious_merchant",
+          "requirements": {
+            "has_item": "鉄の剣"
+          }
         },
         {
           "id": "pay_curse_price_cleric",
@@ -7465,7 +7468,51 @@
           ],
           "portrait_image": "/static/images/npc_zebok_merchant.png",
           "risk_source": "destination",
-          "guidance": true
+          "guidance": true,
+          "visible_requirements": {
+            "any": [
+              {
+                "not_flag": "curse_bargain_pending"
+              },
+              {
+                "flag": "curse_price_paid"
+              },
+              {
+                "flag": "defeated_zebok"
+              },
+              {
+                "flag": "npc_gone_suspicious_merchant"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave_night_alley_blocked",
+          "text": "城下町に戻る",
+          "preview": "大通りへ戻る",
+          "risk": "判定不要",
+          "effects": [],
+          "enabled": false,
+          "requirements": {},
+          "disabled_reason": "代価を払うか、取引を反故にするまで、商人が路地の出口を塞いでいる。",
+          "visible_requirements": {
+            "all": [
+              {
+                "flag": "curse_bargain_pending"
+              },
+              {
+                "not_flag": "curse_price_paid"
+              },
+              {
+                "not_flag": "defeated_zebok"
+              },
+              {
+                "not_flag": "npc_gone_suspicious_merchant"
+              }
+            ]
+          },
+          "risk_source": "action",
+          "portrait_image": "/static/images/npc_zebok_merchant.png"
         },
         {
           "id": "buy_white_scale",
@@ -22483,8 +22530,8 @@
       "image": "/static/images/npc_zebok_merchant.png",
       "portrait_image": "/static/images/npc_zebok_merchant.png",
       "npc_combat": {
-        "category": "killable",
-        "blocked_text": "今は、その相手に刃を向けるべき時ではない。",
+        "category": "protected",
+        "blocked_text": "刃を向けた瞬間、商人の輪郭が夜の闇に溶けるように揺らいだ。斬りかかっても、手応えがあるとは思えない。",
         "town": true,
         "guardians": [],
         "aftermath": "dead",
