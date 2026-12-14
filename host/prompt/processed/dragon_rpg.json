@@ -480,6 +480,38 @@
           }
         },
         {
+          "id": "ask_general_valley",
+          "text": "将軍に竜の谷のことを尋ねる",
+          "preview": "",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "将軍に竜の谷のことを尋ねる"
+          ],
+          "effects": [],
+          "result_text": "ドラコは穏やかな笑みを崩さずに答えた。「あの邪竜は十年前、王国の兵を一人残らず焼いた獣だ。情けをかける必要はない。……凍てつかせ、確実に止めを刺すことだ」",
+          "risk_source": "action",
+          "once": "asked_general_valley",
+          "npc_id": "general",
+          "visible_requirements": {
+            "all": [
+              {
+                "not_flag": "defeated_ignis"
+              },
+              {
+                "not_flag": "ignis_purified"
+              }
+            ]
+          },
+          "result_variants": [
+            {
+              "requirements": {
+                "flag": "heard_human_caused_dragon_return"
+              },
+              "text": "ドラコは穏やかな笑みを崩さずに答えた。「あの邪竜は十年前、王国の兵を一人残らず焼いた獣だ。情けをかける必要はない」あなたが十年前の遠征に触れると、その笑みがわずかに固まった。「……あの遠征か。陛下がご自身でお決めになったことだ。誰の進言でもない」将軍はそれだけ言うと、静かに目を逸らした。"
+            }
+          ]
+        },
+        {
           "id": "check_supplies",
           "text": "侍従から旅の支給品を受け取る",
           "preview": "教会から届いた聖水を受け取ります",
@@ -657,6 +689,33 @@
               "state_delta": {},
               "choices": []
             }
+          },
+          {
+            "id": "ask_general_valley_variant_1",
+            "purpose": "choice_response",
+            "action_id": "ask_general_valley",
+            "outcome": "neutral",
+            "requirements": {
+              "flag": "heard_human_caused_dragon_return"
+            },
+            "draft": {
+              "gm_text": "ドラコは穏やかな笑みを崩さずに答えた。「あの邪竜は十年前、王国の兵を一人残らず焼いた獣だ。情けをかける必要はない」あなたが十年前の遠征に触れると、その笑みがわずかに固まった。「……あの遠征か。陛下がご自身でお決めになったことだ。誰の進言でもない」将軍はそれだけ言うと、静かに目を逸らした。",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "ask_general_valley_neutral",
+            "purpose": "choice_response",
+            "action_id": "ask_general_valley",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "ドラコは穏やかな笑みを崩さずに答えた。「あの邪竜は十年前、王国の兵を一人残らず焼いた獣だ。情けをかける必要はない。……凍てつかせ、確実に止めを刺すことだ」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
           }
         ]
       },
@@ -682,6 +741,24 @@
             "failure_text": "将軍は穏やかに微笑んでいる。特に変わった様子は見えない。"
           },
           "npc_id": "general"
+        },
+        {
+          "id": "royal_guards",
+          "name": "近衛兵",
+          "description": "玉座の左右に並ぶ近衛兵たち。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+wis",
+              "dc": 10,
+              "skill": "洞察"
+            },
+            "success_text": "近衛兵たちは、国王よりも先に将軍の顔色をうかがっている。将軍が小さく頷くまで、誰一人として動かなかった。",
+            "failure_text": "近衛兵たちは直立したまま、身じろぎもしない。",
+            "success_effects": [],
+            "failure_effects": [],
+            "once": "observed_royal_guards"
+          }
         }
       ],
       "opening_effects": [
@@ -1099,6 +1176,28 @@
             ],
             "failure_effects": [],
             "once": "observed_town_well"
+          }
+        },
+        {
+          "id": "mansion_hill",
+          "name": "屋敷へ続く坂",
+          "description": "大通りの奥、大きな屋敷が並ぶ坂道。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+wis",
+              "dc": 12,
+              "skill": "知覚"
+            },
+            "success_text": "坂の上の将軍の屋敷から、風もないのに白い霧が流れ下ってくる。坂の途中の物売りが、気味悪そうに首をすくめた。「あのお屋敷、近頃ずっとああなんですよ。夜になると、もっとひどい」",
+            "failure_text": "坂の上の屋敷は、静まり返っている。",
+            "success_effects": [
+              {
+                "set_flag": "heard_gald_rumor"
+              }
+            ],
+            "failure_effects": [],
+            "once": "observed_mansion_hill"
           }
         }
       ],
@@ -1888,6 +1987,40 @@
           "npc_id": "ian"
         },
         {
+          "id": "inspect_ransacked_room",
+          "text": "荒らされた部屋を調べる",
+          "preview": "",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "荒らされた部屋を調べる"
+          ],
+          "effects": [
+            {
+              "set_flag": "noticed_general_frost"
+            }
+          ],
+          "result_text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。「……ただの物盗りじゃないな。こんな真似ができる奴は、そうはいない」",
+          "risk_source": "action",
+          "visible_after": "scale_stolen",
+          "once": "inspected_ransacked_room",
+          "npc_id": "ian",
+          "result_variants": [
+            {
+              "requirements": {
+                "any": [
+                  {
+                    "flag": "accepted_ian_request"
+                  },
+                  {
+                    "flag": "read_ian_grief_done"
+                  }
+                ]
+              },
+              "text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。イアンは霜を指でなぞり、顔をしかめた。「この霜……太刀を砕いたのと同じだ。鱗を持っていったのは、俺の太刀を駄目にした奴と同じ手だ」"
+            }
+          ]
+        },
+        {
           "id": "ask_ian",
           "text": "イアンと会話する",
           "preview": "宿屋の店主と話す",
@@ -2364,6 +2497,40 @@
             "purpose": "choice_response",
             "draft": {
               "gm_text": "ロビンは肩をすくめた。「悪いけど、今は忙しいの。また今度ね」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "inspect_ransacked_room_variant_1",
+            "purpose": "choice_response",
+            "action_id": "inspect_ransacked_room",
+            "outcome": "neutral",
+            "requirements": {
+              "any": [
+                {
+                  "flag": "accepted_ian_request"
+                },
+                {
+                  "flag": "read_ian_grief_done"
+                }
+              ]
+            },
+            "draft": {
+              "gm_text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。イアンは霜を指でなぞり、顔をしかめた。「この霜……太刀を砕いたのと同じだ。鱗を持っていったのは、俺の太刀を駄目にした奴と同じ手だ」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "inspect_ransacked_room_neutral",
+            "purpose": "choice_response",
+            "action_id": "inspect_ransacked_room",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。「……ただの物盗りじゃないな。こんな真似ができる奴は、そうはいない」",
               "system_log": "",
               "state_delta": {},
               "choices": []
@@ -2845,6 +3012,24 @@
           "once": "tend_refugees_done"
         },
         {
+          "id": "ask_refugee_miner",
+          "text": "煤けた鉱夫に話しかける",
+          "preview": "",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "煤けた鉱夫に話しかける"
+          ],
+          "effects": [
+            {
+              "set_flag": "read_miner_diary"
+            }
+          ],
+          "result_text": "避難所の隅で、煤だらけの男が膝を抱えていた。峡谷の鉱夫だという。「……あの夜、峠の上を白いものが飛んでいったんだ。その直後に山が崩れた。あれは竜だ。白い竜だった。道具も何もかも置いて、この村まで逃げてきたよ」",
+          "risk_source": "action",
+          "once": "asked_refugee_miner",
+          "hidden_after": "read_miner_diary"
+        },
+        {
           "id": "ask_elder_legend",
           "text": "長老に昔話をせがむ",
           "preview": "",
@@ -2959,6 +3144,18 @@
             "purpose": "choice_response",
             "draft": {
               "gm_text": "白髭を蓄えた長老は、あなたの決意を聞くと静かに頷いた。「イグニスは炎を操るが、その身は冷気に弱い。谷の冷気を宿した『氷の護符』があれば、奴の守りを崩せるはずじゃ。道具屋の店主が持っておるよ」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "ask_refugee_miner_neutral",
+            "purpose": "choice_response",
+            "action_id": "ask_refugee_miner",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "避難所の隅で、煤だらけの男が膝を抱えていた。峡谷の鉱夫だという。「……あの夜、峠の上を白いものが飛んでいったんだ。その直後に山が崩れた。あれは竜だ。白い竜だった。道具も何もかも置いて、この村まで逃げてきたよ」",
               "system_log": "",
               "state_delta": {},
               "choices": []
@@ -9628,6 +9825,54 @@
             "rewrite_notes": [
               "確定済みのアクション結果だけを自然な日本語で描写してください。"
             ]
+          },
+          {
+            "id": "refuse_xanxus_with_robin_neutral",
+            "purpose": "choice_response",
+            "action_id": "refuse_xanxus_with_robin",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "「お断りだね」ロビンの矢がザンザスの眼窩に突き立ち、炎が一瞬揺らいだ。続けざまの矢が火の壁に穴を穿つ。あなたはロビンの肩を借り、その隙間から転がり出た。背後で骸骨の笑い声が響く。「小賢しい。……今は見逃してやろう。紅竜の心臓は、いずれ我が手に落ちる」\n煙の届かない路地まで来ると、ロビンは焼け焦げた弓を見下ろした。「弦をやられたよ。悪いけど、ここから先は付き合えない。……王都で待ってるからさ」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "refuse_xanxus_with_liese_neutral",
+            "purpose": "choice_response",
+            "action_id": "refuse_xanxus_with_liese",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "リーゼが剣を掲げ、あなたの前に立った。「光よ、この者を守りたまえ」白い光の壁がザンザスの炎を押し返し、骸骨の魔法使いが顔を背ける。リーゼに支えられ、あなたは炎の外へ逃れた。\n煙の届かない場所まで来ると、リーゼは膝をついた。銀の鎧の半分が黒く焼け焦げている。「……申し訳ありません。この傷では足手まといになります。私は城塞へ戻ります。あなたの旅路に、光のご加護を」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "refuse_xanxus_with_elio_neutral",
+            "purpose": "choice_response",
+            "action_id": "refuse_xanxus_with_elio",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "「今だ、息を止めて！」エリオが杖を掲げると、足元の地面を割って水が噴き上がり、二人を包む水の帳となった。ザンザスの炎が水の膜に触れ、白い蒸気に変わる。視界が蒸気に閉ざされた隙に、あなたたちは街道の外へ駆け抜けた。\nようやく足を止めると、エリオは杖にすがって荒い息をついた。「……ごめん、水を使いすぎた。しばらくは術が組めそうにない。僕は城塞へ戻るよ。君は、行くんだろう？」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
+          },
+          {
+            "id": "refuse_xanxus_with_gald_neutral",
+            "purpose": "choice_response",
+            "action_id": "refuse_xanxus_with_gald",
+            "outcome": "neutral",
+            "draft": {
+              "gm_text": "「どけどけえっ！」炎の街道に、荷馬車が突っ込んできた。手綱を握っているのは行商人ガルドだ。荷台から転がり落ちた油樽が燃え上がり、ザンザスの前に火柱が立つ。「乗れ、命の恩人！」あなたが荷台に転がり込むと、馬は煙の中を一直線に駆け抜けた。\n荷馬車が止まったのは、炎が凍りついた奇妙な一角だった。ガルドは焦げた荷台を振り返り、乾いた笑い声を上げた。「売り物は半分灰になっちまった。あんたの財布も少し焦げたみたいだが……ま、命あっての物種だ。これで貸し借りなしだぜ」",
+              "system_log": "",
+              "state_delta": {},
+              "choices": []
+            }
           }
         ]
       },
@@ -9685,6 +9930,201 @@
           "portrait_image": "/static/images/npc_xanxus.png",
           "risk_source": "action",
           "npc_id": "warlock"
+        },
+        {
+          "id": "refuse_xanxus_with_robin",
+          "text": "ロビンと共に拒む",
+          "preview": "ロビンの矢で隙を作り、炎の外へ逃れます",
+          "risk": "判定不要（ロビンが離脱）",
+          "intent_keywords": [
+            "ロビンと共に拒む"
+          ],
+          "effects": [
+            {
+              "clear_companion": true
+            },
+            {
+              "set_flag": "xanxus_escape_robin"
+            },
+            {
+              "set_flag": "escaped_xanxus"
+            },
+            {
+              "current_location": "village_frozen_clue"
+            }
+          ],
+          "result_text": "「お断りだね」ロビンの矢がザンザスの眼窩に突き立ち、炎が一瞬揺らいだ。続けざまの矢が火の壁に穴を穿つ。あなたはロビンの肩を借り、その隙間から転がり出た。背後で骸骨の笑い声が響く。「小賢しい。……今は見逃してやろう。紅竜の心臓は、いずれ我が手に落ちる」\n煙の届かない路地まで来ると、ロビンは焼け焦げた弓を見下ろした。「弦をやられたよ。悪いけど、ここから先は付き合えない。……王都で待ってるからさ」",
+          "risk_source": "destination",
+          "npc_id": "robin",
+          "portrait_image": "/static/images/npc_xanxus.png",
+          "visible_requirements": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "not_flag": "warlock_rescue_available"
+                  },
+                  {
+                    "flag": "npc_gone_warlock"
+                  },
+                  {
+                    "flag": "npc_gone_blue_robed_mage"
+                  }
+                ]
+              },
+              {
+                "companion_id": "robin"
+              }
+            ]
+          }
+        },
+        {
+          "id": "refuse_xanxus_with_liese",
+          "text": "リーゼと共に拒む",
+          "preview": "聖騎士の祈りで炎を退け、退路を開きます",
+          "risk": "判定不要（リーゼが離脱）",
+          "intent_keywords": [
+            "リーゼと共に拒む"
+          ],
+          "effects": [
+            {
+              "clear_companion": true
+            },
+            {
+              "set_flag": "xanxus_escape_liese"
+            },
+            {
+              "set_flag": "escaped_xanxus"
+            },
+            {
+              "current_location": "village_frozen_clue"
+            }
+          ],
+          "result_text": "リーゼが剣を掲げ、あなたの前に立った。「光よ、この者を守りたまえ」白い光の壁がザンザスの炎を押し返し、骸骨の魔法使いが顔を背ける。リーゼに支えられ、あなたは炎の外へ逃れた。\n煙の届かない場所まで来ると、リーゼは膝をついた。銀の鎧の半分が黒く焼け焦げている。「……申し訳ありません。この傷では足手まといになります。私は城塞へ戻ります。あなたの旅路に、光のご加護を」",
+          "risk_source": "destination",
+          "npc_id": "liese",
+          "portrait_image": "/static/images/npc_xanxus.png",
+          "visible_requirements": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "not_flag": "warlock_rescue_available"
+                  },
+                  {
+                    "flag": "npc_gone_warlock"
+                  },
+                  {
+                    "flag": "npc_gone_blue_robed_mage"
+                  }
+                ]
+              },
+              {
+                "companion_id": "paladin_liese"
+              }
+            ]
+          }
+        },
+        {
+          "id": "refuse_xanxus_with_elio",
+          "text": "エリオと共に拒む",
+          "preview": "水の帳で炎をしのぎ、退路を開きます",
+          "risk": "判定不要（エリオが離脱）",
+          "intent_keywords": [
+            "エリオと共に拒む"
+          ],
+          "effects": [
+            {
+              "clear_companion": true
+            },
+            {
+              "set_flag": "xanxus_escape_elio"
+            },
+            {
+              "set_flag": "escaped_xanxus"
+            },
+            {
+              "current_location": "village_frozen_clue"
+            }
+          ],
+          "result_text": "「今だ、息を止めて！」エリオが杖を掲げると、足元の地面を割って水が噴き上がり、二人を包む水の帳となった。ザンザスの炎が水の膜に触れ、白い蒸気に変わる。視界が蒸気に閉ざされた隙に、あなたたちは街道の外へ駆け抜けた。\nようやく足を止めると、エリオは杖にすがって荒い息をついた。「……ごめん、水を使いすぎた。しばらくは術が組めそうにない。僕は城塞へ戻るよ。君は、行くんだろう？」",
+          "risk_source": "destination",
+          "npc_id": "elio",
+          "portrait_image": "/static/images/npc_xanxus.png",
+          "visible_requirements": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "not_flag": "warlock_rescue_available"
+                  },
+                  {
+                    "flag": "npc_gone_warlock"
+                  },
+                  {
+                    "flag": "npc_gone_blue_robed_mage"
+                  }
+                ]
+              },
+              {
+                "companion_id": "hydromancer_elio"
+              }
+            ]
+          }
+        },
+        {
+          "id": "refuse_xanxus_with_gald",
+          "text": "街道の荷馬車に賭ける",
+          "preview": "近づいてくる車輪の音に気づきます。行商人ガルドかもしれません",
+          "risk": "判定不要（所持金を失う）",
+          "intent_keywords": [
+            "街道の荷馬車に賭ける"
+          ],
+          "effects": [
+            {
+              "gold_change": -30
+            },
+            {
+              "set_flag": "xanxus_escape_gald"
+            },
+            {
+              "set_flag": "escaped_xanxus"
+            },
+            {
+              "current_location": "village_frozen_clue"
+            }
+          ],
+          "result_text": "「どけどけえっ！」炎の街道に、荷馬車が突っ込んできた。手綱を握っているのは行商人ガルドだ。荷台から転がり落ちた油樽が燃え上がり、ザンザスの前に火柱が立つ。「乗れ、命の恩人！」あなたが荷台に転がり込むと、馬は煙の中を一直線に駆け抜けた。\n荷馬車が止まったのは、炎が凍りついた奇妙な一角だった。ガルドは焦げた荷台を振り返り、乾いた笑い声を上げた。「売り物は半分灰になっちまった。あんたの財布も少し焦げたみたいだが……ま、命あっての物種だ。これで貸し借りなしだぜ」",
+          "risk_source": "destination",
+          "npc_id": "gald",
+          "portrait_image": "/static/images/npc_xanxus.png",
+          "visible_requirements": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "not_flag": "warlock_rescue_available"
+                  },
+                  {
+                    "flag": "npc_gone_warlock"
+                  },
+                  {
+                    "flag": "npc_gone_blue_robed_mage"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "flag": "saved_gald"
+                  },
+                  {
+                    "not_flag": "npc_gone_gald"
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "refuse_xanxus_without_rescue",
@@ -13546,6 +13986,28 @@
             ],
             "once": ""
           }
+        },
+        {
+          "id": "charred_shields",
+          "name": "焦げた盾",
+          "description": "橋のたもとに積み重なった、焼け焦げた盾。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+int",
+              "dc": 12,
+              "skill": "調査"
+            },
+            "success_text": "盾の表には、煤の下に王国軍の紋章が残っていた。どれも同じ頃に焼かれたものらしい。……十年前、この谷へ送られた兵たちのものだろうか。",
+            "failure_text": "盾は炭のように脆く、触れたそばから崩れていった。",
+            "success_effects": [
+              {
+                "set_flag": "heard_human_caused_dragon_return"
+              }
+            ],
+            "failure_effects": [],
+            "once": "observed_charred_shields"
+          }
         }
       ],
       "choices": [
@@ -13763,7 +14225,31 @@
           "once": "steel_resolve_done"
         }
       ],
-      "town_npc_combat": false
+      "town_npc_combat": false,
+      "objects": [
+        {
+          "id": "nest_frost_streak",
+          "name": "岩肌の霜",
+          "description": "巣穴の入口の岩肌。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+wis",
+              "dc": 12,
+              "skill": "知覚"
+            },
+            "success_text": "灼熱の風が吹きつける岩肌に、一筋だけ白い霜がこびりついていた。霜は、巣の奥へ向かって続いている。",
+            "failure_text": "熱気で目が霞み、よく見えなかった。",
+            "success_effects": [
+              {
+                "set_flag": "frost_trace_seen"
+              }
+            ],
+            "failure_effects": [],
+            "once": "observed_nest_frost_streak"
+          }
+        }
+      ]
     },
     {
       "id": "xanxus_at_nest",
@@ -14056,7 +14542,44 @@
       ],
       "entry_text": "城門をくぐると、花びらと歓声があなたを迎えた。邪竜の脅威が去ったことは、すでに城下町じゅうに知れ渡っている。人混みの向こうで、将軍ドラコが穏やかに手を振っていた。",
       "narrate_entry": true,
-      "town_npc_combat": false
+      "town_npc_combat": false,
+      "objects": [
+        {
+          "id": "triumph_petals",
+          "name": "舞い散る花びら",
+          "description": "凱旋を祝って撒かれる花びら。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "none",
+              "dc": 0
+            },
+            "success_text": "舞い落ちる花びらに、季節外れの雪片がひとひら混じっていた。手のひらに受けると、すぐに溶けて消えた。",
+            "failure_text": "",
+            "success_effects": [],
+            "failure_effects": [],
+            "once": "observed_triumph_petals"
+          }
+        },
+        {
+          "id": "waving_general",
+          "name": "人混みの向こうの将軍",
+          "description": "歓声の向こうで手を振る将軍ドラコ。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+wis",
+              "dc": 12,
+              "skill": "洞察"
+            },
+            "success_text": "将軍は笑顔で手を振っている。だがその目は歓声ではなく、あなたの荷物を追っていた。",
+            "failure_text": "将軍は穏やかに手を振っている。",
+            "success_effects": [],
+            "failure_effects": [],
+            "once": "observed_waving_general"
+          }
+        }
+      ]
     },
     {
       "id": "festival_town",
@@ -14272,6 +14795,27 @@
           },
           "risk_source": "action",
           "once": "read_crowd_rumor_done"
+        },
+        {
+          "id": "ask_festival_guard",
+          "text": "行き交う近衛兵に声をかける",
+          "preview": "",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "行き交う近衛兵に声をかける"
+          ],
+          "effects": [],
+          "result_text": "近衛兵は足を止めずに答えた。「将軍のご命令で、今夜から宿屋のあたりの見回りは、近衛ではなく将軍の手の者が受け持つそうです。……英雄殿の護衛、だとか」",
+          "risk_source": "action",
+          "once": "asked_festival_guard",
+          "result_variants": [
+            {
+              "requirements": {
+                "flag": "assassins_attacked"
+              },
+              "text": "近衛兵は声をひそめた。「昨夜、宿屋で騒ぎがあったそうですね。……おかしいな。あの辺りは、将軍の手の者が固めていたはずなんですが」"
+            }
+          ]
         },
         {
           "id": "appraise_festival_goods",
@@ -15025,6 +15569,105 @@
           "risk_source": "action",
           "once": "gauge_king_resolve_done",
           "npc_id": "king"
+        },
+        {
+          "id": "ask_king_allies",
+          "text": "力を貸してくれる者について尋ねる",
+          "preview": "",
+          "risk": "判定不要",
+          "intent_keywords": [
+            "力を貸してくれる者について尋ねる"
+          ],
+          "effects": [],
+          "result_text": "王は静かに頷いた。「いま城下で打てる手は、もう打ってあるようだ。……あとは、わしが近衛を動かすだけだ」",
+          "risk_source": "action",
+          "visible_after": "king_trust",
+          "npc_id": "king",
+          "result_variants": [
+            {
+              "requirements": {
+                "all": [
+                  {
+                    "flag": "mina_rescued"
+                  },
+                  {
+                    "not_flag": "mina_quest_done"
+                  },
+                  {
+                    "not_flag": "npc_gone_warlock"
+                  },
+                  {
+                    "not_flag": "npc_gone_blue_robed_mage"
+                  },
+                  {
+                    "not_flag": "npc_gone_mina"
+                  }
+                ]
+              },
+              "text": "王は少し考えてから口を開いた。「宮廷の魔術師たちの話では、城下の魔法店には、冷気を退ける術に通じた者がいるそうだ。……あの店の力を借りられれば心強いのだが」"
+            },
+            {
+              "requirements": {
+                "all": [
+                  {
+                    "has_item": "刻印のハンマー"
+                  },
+                  {
+                    "not_flag": "robert_hammer_returned"
+                  },
+                  {
+                    "not_flag": "npc_gone_blacksmith"
+                  }
+                ]
+              },
+              "text": "王は窓の外の城下に目をやった。「城下の鍛冶屋は、かつて竜の鱗をも断つ剣を打った家だと聞く。……あの家の技が、今も絶えずに残っていればよいが」"
+            },
+            {
+              "requirements": {
+                "all": [
+                  {
+                    "flag": "cleared_goblin_fort"
+                  },
+                  {
+                    "not_flag": "invited_robin"
+                  },
+                  {
+                    "not_flag": "npc_gone_robin"
+                  }
+                ]
+              },
+              "text": "王は声を落とした。「近衛の報告では、城下の宿に、金持ちの屋敷ばかりを狙う女の弓使いが出入りしているそうだ。……捕らえよとは言わぬ。今は、そういう者の手も借りたい」"
+            },
+            {
+              "requirements": {
+                "all": [
+                  {
+                    "lacks_item": "霜封じの護符"
+                  },
+                  {
+                    "not_flag": "opened_scale_box"
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "heard_gald_rumor"
+                      },
+                      {
+                        "flag": "noticed_general_frost"
+                      },
+                      {
+                        "flag": "heard_xanxus_betrayal"
+                      },
+                      {
+                        "has_item": "白い竜鱗"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "text": "王は眉を寄せた。「ドラコは己の屋敷に、誰も近づけぬ部屋を持っている。長年仕えた侍従でさえ、中を見たことがないそうだ」"
+            }
+          ]
         }
       ],
       "npc_ids": [
@@ -16571,7 +17214,53 @@
         "enemy_ids": [],
         "auto_start": false
       },
-      "town_npc_combat": false
+      "town_npc_combat": false,
+      "objects": [
+        {
+          "id": "oak_sun_crest",
+          "name": "騎士団の紋章",
+          "description": "壁に刻まれた、樫の葉と昇る太陽の紋章。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+int",
+              "dc": 10,
+              "skill": "調査"
+            },
+            "success_text": "紋章の下に、削れかけた文字が残っていた。「この水、城塞を守る」。水路は、どこかの城塞へ通じているらしい。",
+            "failure_text": "苔に覆われて、紋章の細部までは読み取れなかった。",
+            "success_effects": [],
+            "failure_effects": [],
+            "once": "observed_oak_sun_crest"
+          }
+        },
+        {
+          "id": "drifted_pack",
+          "name": "流れ着いた荷袋",
+          "description": "流れ着いた荷袋",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+wis",
+              "dc": 8,
+              "skill": "知覚"
+            },
+            "success_text": "岩に引っかかった荷袋の中に、濡れずに残った薬草が一束あった。",
+            "failure_text": "水音が反響して、何も見つけられなかった。",
+            "success_effects": [
+              {
+                "add_item": {
+                  "id": "herb",
+                  "name": "薬草",
+                  "quantity": 1
+                }
+              }
+            ],
+            "failure_effects": [],
+            "once": "observed_drifted_pack"
+          }
+        }
+      ]
     },
     {
       "id": "oaksdawn_water_gate",
@@ -16893,7 +17582,31 @@
           "set_flag": "opened_oaksdawn_gate"
         }
       ],
-      "town_npc_combat": true
+      "town_npc_combat": true,
+      "objects": [
+        {
+          "id": "watch_log_board",
+          "name": "見張り番の掲示板",
+          "description": "兵舎の前に掲げられた、見張り番の記録板。",
+          "traits": [],
+          "observe_reveals": {
+            "roll": {
+              "dice_type": "1d20+wis",
+              "dc": 10,
+              "skill": "知覚"
+            },
+            "success_text": "板には、峠が崩れた夜の記録が残っていた。「夜半、白く大きな影、谷の方角へ飛び去る。直後に峠崩落。要確認」",
+            "failure_text": "細かい字がびっしりと並び、読む気が失せた。",
+            "success_effects": [
+              {
+                "set_flag": "heard_pass_rumor"
+              }
+            ],
+            "failure_effects": [],
+            "once": "observed_watch_log_board"
+          }
+        }
+      ]
     },
     {
       "id": "oaksdawn_hq",
@@ -21120,7 +21833,7 @@
       "name": "灰竜の鱗",
       "category": "loot",
       "sell_price": 30,
-      "description": "灰竜の鱗",
+      "description": "竜騎士の飛竜から剥がれ落ちた、くすんだ灰色の鱗。鉄のように硬い。",
       "icon": "/static/images/icon_grey_dragon_scale.png"
     },
     {
@@ -27866,6 +28579,168 @@
       ]
     },
     {
+      "id": "liese",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "recruited_liese"
+          },
+          {
+            "not_flag": "xanxus_escape_liese"
+          }
+        ]
+      },
+      "text": "聖騎士リーゼは暁の守護団に戻り、今も古戦場の死者のために祈りを欠かさない。",
+      "npc_ids_required": [
+        "liese"
+      ]
+    },
+    {
+      "id": "liese_scorched",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "xanxus_escape_liese"
+      },
+      "text": "ザンザスの炎からあなたを庇ったリーゼの鎧は、焼け跡を残したまま礼拝堂に納められた。本人は新しい鎧をまとい、今日も城壁に立っている。",
+      "npc_ids_required": [
+        "liese"
+      ]
+    },
+    {
+      "id": "elio",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "recruited_elio"
+          },
+          {
+            "not_flag": "xanxus_escape_elio"
+          }
+        ]
+      },
+      "text": "水術士エリオは峡谷の地鳴りを調べ終えると、また流れの旅に出た。",
+      "npc_ids_required": [
+        "elio"
+      ]
+    },
+    {
+      "id": "elio_spent",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "xanxus_escape_elio"
+      },
+      "text": "炎の街道で水を使い果たしたエリオは、城塞でしばらく養生したのち、また流れの旅に戻ったという。",
+      "npc_ids_required": [
+        "elio"
+      ]
+    },
+    {
+      "id": "fire_bat",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "borrowed_fire_bat_dragon"
+          },
+          {
+            "not_flag": "fire_bat_empowered"
+          }
+        ]
+      },
+      "text": "旅から戻った火コウモリ竜は、毎晩サラの枕元で小さな炎を灯している。",
+      "npc_ids_required": [
+        "sarah",
+        "fire_bat_dragon"
+      ]
+    },
+    {
+      "id": "fire_bat_prism",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "borrowed_fire_bat_dragon"
+          },
+          {
+            "flag": "fire_bat_empowered"
+          }
+        ]
+      },
+      "text": "虹晶を食べた火コウモリ竜の炎は、今も七色にきらめいている。サラの道具屋のちょっとした名物になった。",
+      "npc_ids_required": [
+        "sarah",
+        "fire_bat_dragon"
+      ]
+    },
+    {
+      "id": "gareth_watch",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "visited_oaksdawn"
+          },
+          {
+            "not_flag": "town_blood"
+          }
+        ]
+      },
+      "text": "城塞の城壁では、今日も竜騎士ガレスと飛竜ノクスが峠を見張っている。何も起きない日が続いているそうだ。",
+      "npc_ids_required": [
+        "dragon_knight"
+      ]
+    },
+    {
+      "id": "gareth_withdrawn",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "dragon_knight_defeated"
+      },
+      "text": "竜騎士ガレスは二度と城壁に戻らなかった。灰色の飛竜が夜空を横切るのを見たという噂だけが、ときおり町に流れてくる。"
+    },
+    {
       "id": "sarah",
       "endings": [
         "ignis_defeated",
@@ -27940,6 +28815,35 @@
       "text": "麓の村は少しずつ再建されている。リクは毎朝、村の入口で旅人に手を振っている。",
       "npc_ids_required": [
         "riku"
+      ]
+    },
+    {
+      "id": "refuge_hearth",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "completed_refuge_hearth"
+      },
+      "text": "避難所の竈の火は、村が建て直されるまで一度も消えなかった。"
+    },
+    {
+      "id": "sarah_scarf",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "completed_sarah_scarf"
+      },
+      "text": "その冬、サラの母親の首元には、娘が編んだ襟巻きが巻かれていた。",
+      "npc_ids_required": [
+        "sarah"
       ]
     },
     {
@@ -28020,6 +28924,45 @@
       ]
     },
     {
+      "id": "xanxus_denied",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "xanxus_denied_core"
+          },
+          {
+            "not_flag": "fire_seed_removed"
+          }
+        ]
+      },
+      "text": "紅竜の心臓を手に入れ損ねたザンザスの行方は知れない。あなたの胸の火種は、今も時おり思い出したように熱を帯びる。",
+      "npc_ids_required": [
+        "xanxus"
+      ]
+    },
+    {
+      "id": "xanxus_escaped",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "escaped_xanxus"
+      },
+      "text": "火種を拒まれたザンザスは、燃える街道から姿を消した。骸骨の魔法使いが次に誰へ火種を差し出すのか、知る者はいない。",
+      "npc_ids_required": [
+        "xanxus"
+      ]
+    },
+    {
       "id": "king_trust_only",
       "endings": [
         "ignis_defeated",
@@ -28055,6 +28998,145 @@
         "flag": "defeated_xanxus"
       },
       "text": "燃える街道に、赤い法衣の灰だけが残された。白竜の企みを知る者が、一人この世から消えた。"
+    },
+    {
+      "id": "battlefield_both",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "laid_battlefield_to_rest"
+          },
+          {
+            "flag": "completed_nameless_soldiers"
+          }
+        ]
+      },
+      "text": "古戦場の霧は年ごとに薄れていった。老司祭の知らせを受け取った家族たちが、花を携えてその街道を訪れるという。",
+      "npc_ids_required": [
+        "oaksdawn_priest"
+      ]
+    },
+    {
+      "id": "battlefield_bell",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "laid_battlefield_to_rest"
+          },
+          {
+            "not_flag": "completed_nameless_soldiers"
+          }
+        ]
+      },
+      "text": "鐘が鳴って以来、古戦場の霧は年ごとに薄れ、旅人がその街道を使うようになった。"
+    },
+    {
+      "id": "nameless_soldiers",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "all": [
+          {
+            "flag": "completed_nameless_soldiers"
+          },
+          {
+            "not_flag": "laid_battlefield_to_rest"
+          }
+        ]
+      },
+      "text": "老司祭の知らせは、十年ぶりに兵士たちの家族のもとへ届いた。",
+      "npc_ids_required": [
+        "oaksdawn_priest"
+      ]
+    },
+    {
+      "id": "workshop_hearth",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "rewarded_workshop_hearth"
+      },
+      "text": "城塞工房の炉は新しい火床で燃え続け、ブリギッテは今日も白銀の剣に光の紋を刻んでいる。",
+      "npc_ids_required": [
+        "brigitte"
+      ]
+    },
+    {
+      "id": "zebok_paid",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "curse_price_paid"
+      },
+      "text": "夜の路地裏から、怪しい商人の姿はいつの間にか消えていた。手元に残った呪いの品だけが、ときおり笑い声のように軋む。",
+      "npc_ids_required": [
+        "suspicious_merchant"
+      ]
+    },
+    {
+      "id": "zebok_escaped",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified",
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "zebok_escaped"
+      },
+      "text": "亡霊主宰ゼボクは夜の路地から姿を消した。滅びたのか、別の町で店を開いたのか、知る者はいない。"
+    },
+    {
+      "id": "ian_avenged",
+      "endings": [
+        "draco_defeated",
+        "draco_defeated_with_ignis"
+      ],
+      "requirements": {
+        "flag": "accepted_ian_request"
+      },
+      "text": "イアンは砕けた氷の太刀の欠片を、宿の壁に飾った。「仇は取ってもらった」と、客に話すことがあるという。",
+      "npc_ids_required": [
+        "ian"
+      ]
+    },
+    {
+      "id": "ian_unresolved",
+      "endings": [
+        "ignis_defeated",
+        "ignis_purified"
+      ],
+      "requirements": {
+        "flag": "accepted_ian_request"
+      },
+      "text": "イアンは今も、氷の太刀を砕いた霜の正体を知らない。宿の客に、白い竜の噂を尋ねることがあるという。",
+      "npc_ids_required": [
+        "ian"
+      ]
     },
     {
       "id": "holy_sword_awakened_epilogue",
@@ -28137,6 +29219,66 @@
   },
   "npc_absence_texts": [
     {
+      "text": "「どけどけえっ！」炎の街道に、荷馬車が突っ込んできた。手綱を握っているのは行商人ガルドだ。荷台から転がり落ちた油樽が燃え上がり、ザンザスの前に火柱が立つ。「乗れ、命の恩人！」あなたが荷台に転がり込むと、馬は煙の中を一直線に駆け抜けた。\n荷馬車が止まったのは、炎が凍りついた奇妙な一角だった。ガルドは焦げた荷台を振り返り、乾いた笑い声を上げた。「売り物は半分灰になっちまった。あんたの財布も少し焦げたみたいだが……ま、命あっての物種だ。これで貸し借りなしだぜ」",
+      "npc_ids": [
+        "gald"
+      ],
+      "path": "/locations/xanxus_ultimatum/actions/refuse_xanxus_with_gald/result_text",
+      "replacement": "ガルドはもうここにはいない。",
+      "replacements": {
+        "gald": "ガルドはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
+      "text": "「お断りだね」ロビンの矢がザンザスの眼窩に突き立ち、炎が一瞬揺らいだ。続けざまの矢が火の壁に穴を穿つ。あなたはロビンの肩を借り、その隙間から転がり出た。背後で骸骨の笑い声が響く。「小賢しい。……今は見逃してやろう。紅竜の心臓は、いずれ我が手に落ちる」\n煙の届かない路地まで来ると、ロビンは焼け焦げた弓を見下ろした。「弦をやられたよ。悪いけど、ここから先は付き合えない。……王都で待ってるからさ」",
+      "npc_ids": [
+        "robin"
+      ],
+      "path": "/locations/xanxus_ultimatum/actions/refuse_xanxus_with_robin/result_text",
+      "replacement": "ロビンはもうここにはいない。",
+      "replacements": {
+        "robin": "ロビンはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
+      "text": "「今だ、息を止めて！」エリオが杖を掲げると、足元の地面を割って水が噴き上がり、二人を包む水の帳となった。ザンザスの炎が水の膜に触れ、白い蒸気に変わる。視界が蒸気に閉ざされた隙に、あなたたちは街道の外へ駆け抜けた。\nようやく足を止めると、エリオは杖にすがって荒い息をついた。「……ごめん、水を使いすぎた。しばらくは術が組めそうにない。僕は城塞へ戻るよ。君は、行くんだろう？」",
+      "npc_ids": [
+        "elio"
+      ],
+      "path": "/locations/xanxus_ultimatum/actions/refuse_xanxus_with_elio/result_text",
+      "replacement": "エリオはもうここにはいない。",
+      "replacements": {
+        "elio": "エリオはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
+      "text": "リーゼが剣を掲げ、あなたの前に立った。「光よ、この者を守りたまえ」白い光の壁がザンザスの炎を押し返し、骸骨の魔法使いが顔を背ける。リーゼに支えられ、あなたは炎の外へ逃れた。\n煙の届かない場所まで来ると、リーゼは膝をついた。銀の鎧の半分が黒く焼け焦げている。「……申し訳ありません。この傷では足手まといになります。私は城塞へ戻ります。あなたの旅路に、光のご加護を」",
+      "npc_ids": [
+        "liese"
+      ],
+      "path": "/locations/xanxus_ultimatum/actions/refuse_xanxus_with_liese/result_text",
+      "replacement": "リーゼはもうここにはいない。",
+      "replacements": {
+        "liese": "リーゼはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
+      "text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。イアンは霜を指でなぞり、顔をしかめた。「この霜……太刀を砕いたのと同じだ。鱗を持っていったのは、俺の太刀を駄目にした奴と同じ手だ」",
+      "npc_ids": [
+        "ian"
+      ],
+      "path": "/locations/inn/hybrid/prepared_turns/inspect_ransacked_room_variant_1/draft/gm_text",
+      "replacement": "イアンはもうここにはいない。",
+      "replacements": {
+        "ian": "イアンはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
       "text": "ザンザスは頭を抱えて炎の彼方へ逃げ去った。ワーロックは、かつて元素・人類・竜が互いを害さない条約を結び、竜と人類は友好関係にあったと説明する。邪竜の暴走には誰かの思惑があり、多くの者が別々の狙いを抱えている。『くれぐれも用心してください。私は背後から見守っています』そう告げると、ワーロックは姿を消した。",
       "npc_ids": [
         "warlock"
@@ -28145,6 +29287,18 @@
       "replacement": "ワーロックはもうここにはいない。",
       "replacements": {
         "warlock": "ワーロックはもうここにはいない。"
+      },
+      "status": "TODO(design)"
+    },
+    {
+      "text": "荒らされた部屋を、イアンと二人で見て回った。窓は外から凍らされ、内側へ砕けている。床に散ったガラスの縁には、真夏だというのに白い霜がこびりついていた。窓の下の足跡は、将軍の屋敷のある坂の方へ続いている。「……ただの物盗りじゃないな。こんな真似ができる奴は、そうはいない」",
+      "npc_ids": [
+        "ian"
+      ],
+      "path": "/locations/inn/hybrid/prepared_turns/inspect_ransacked_room_neutral/draft/gm_text",
+      "replacement": "イアンはもうここにはいない。",
+      "replacements": {
+        "ian": "イアンはもうここにはいない。"
       },
       "status": "TODO(design)"
     },
@@ -31027,7 +32181,8 @@
       "expires": "enemy_phase_end",
       "modifiers": {
         "received_damage_multiplier": 0.5
-      }
+      },
+      "icon": "凝"
     },
     {
       "id": "haze",

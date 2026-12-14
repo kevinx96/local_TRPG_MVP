@@ -5,6 +5,7 @@ import unittest
 from host import state
 from scripts.balance import checkpoints
 from scripts.scenario.epilogues import EPILOGUES
+from scripts.scenario.story_polish_058 import NEW_EPILOGUE_IDS
 
 
 def _session(filename="dragon_rpg.json"):
@@ -27,7 +28,10 @@ class EpilogueTests(unittest.TestCase):
             with self.subTest(pack=filename):
                 entries = _session(filename)["scenario_pack"]["epilogues"]
                 self.assertEqual([{k: v for k, v in entry.items() if k != "npc_ids_required"}
-                                  for entry in entries if entry["id"] not in {"town_blood", "defeated_xanxus"}], EPILOGUES)
+                                  for entry in entries if entry["id"] not in {"town_blood", "defeated_xanxus", *NEW_EPILOGUE_IDS}],
+                                 EPILOGUES)
+                # 058 entries are pinned in test_story_polish_058.
+                self.assertEqual(sum(entry["id"] in NEW_EPILOGUE_IDS for entry in entries), len(NEW_EPILOGUE_IDS))
                 self.assertEqual(sum(entry["id"] == "town_blood" for entry in entries), 1)
                 self.assertEqual(sum(entry["id"] == "defeated_xanxus" for entry in entries), 1)
 
