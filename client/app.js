@@ -248,6 +248,9 @@ function ensureDiceBannerElement() {
 
 async function init() {
   ensureDiceBannerElement();
+  window.addEventListener("resize", () => { closeSkillDetail(); refitCombat(); });
+  // Web fonts change badge widths once they arrive.
+  document.fonts?.ready.then(() => refitCombat());
   restoreGmMode();
   await loadConfig();
   await loadScenarios();
@@ -353,6 +356,8 @@ async function onScenarioChange() {
     const data = await fetchJson(`/api/scenarios/${encodeURIComponent(filename)}`);
     const characters = (data.scenario?.characters || []).filter((char) => char.selectable !== false);
     state.scenarioPath = `host/prompt/processed/${filename}`;
+    // Player statuses arrive without tags/kind; the scenario's status_defs supply them by id.
+    state.statusDefs = Object.fromEntries((data.scenario?.status_defs || []).map((definition) => [definition.id, definition]));
     els.startTitle.textContent = data.scenario?.meta?.title || els.scenarioSelect.selectedOptions[0].textContent;
     document.title = `${els.startTitle.textContent} — AI GM TRPG`;
     renderCharacterCards(characters);
@@ -1489,7 +1494,8 @@ function renderChoices(choices) {
     const choice = choices[i];
     const text = typeof choice === "string" ? choice : (choice.text || "");
     const preview = typeof choice === "object" ? (choice.preview || "") : "";
-    const risk = typeof choice === "object" ? [choice.risk, choice.hazard?.warning].filter(Boolean).join(" / ") : "";
+    const risk = typeof choice === "object" ? (choice.risk || "") : "";
+    const hazardWarning = typeof choice === "object" ? String(choice.hazard?.warning || "") : "";
     const enabled = typeof choice === "object" && choice.enabled === false ? false : true;
     const disabledReason = typeof choice === "object" ? (choice.disabled_reason || "") : "";
     const unknown = choice.visibility === "unknown";
@@ -1507,7 +1513,7 @@ function renderChoices(choices) {
       card.dataset.choiceParent = "true";
       card.className = `choice-card choice-group ${enabled ? "" : "disabled-choice"}`;
     } else {
-      card.className = `choice-card ${isCombatChoice(text, preview, risk) ? "combat-choice" : ""} ${enabled ? "" : "disabled-choice"}`;
+      card.className = `choice-card ${isCombatChoice(text, preview, [risk, hazardWarning].filter(Boolean).join(" / ")) ? "combat-choice" : ""} ${enabled ? "" : "disabled-choice"}`;
     }
     card.classList.toggle("unknown-choice", unknown);
     const guidance = choice.guidance === true && !unknown;
@@ -1541,7 +1547,8 @@ function renderChoices(choices) {
       hintSpan.textContent = Array.isArray(choice.children) ? `${choice.children.length}件` : "";
       bodyDiv.appendChild(hintSpan);
     }
-    if (preview && !unknown) {
+    // Hazard data repeats its warning as the preview; the warning line replaces that duplicate.
+    if (preview && !unknown && preview !== hazardWarning) {
       const previewDiv = document.createElement("div");
       previewDiv.className = "choice-preview";
       previewDiv.innerHTML = rubyHtml(preview);
@@ -1552,6 +1559,12 @@ function renderChoices(choices) {
       riskSpan.className = `choice-risk ${riskClass}`;
       riskSpan.textContent = risk;
       bodyDiv.appendChild(riskSpan);
+    }
+    if (hazardWarning && !unknown) {
+      const hazardDiv = document.createElement("div");
+      hazardDiv.className = "choice-hazard";
+      hazardDiv.textContent = `⚠ ${hazardWarning}`;
+      bodyDiv.appendChild(hazardDiv);
     }
     if (disabledReason) {
       const reasonSpan = document.createElement("span");
@@ -1776,6 +1789,7 @@ function renderCombat(session) {
   }
 
   els.combatScreen.style.display = "";
+  closeSkillDetail();
   if (state.combatLogId !== combat.id) {
     state.combatLogId = combat.id;
     state.combatLogExpanded = false;
@@ -1790,10 +1804,10 @@ function renderCombat(session) {
     state.combatTargetId = alive[0]?.id || "";
   }
   els.combatTitle.textContent = enemies.length
-    ? `VS ${enemies.map((enemy) => enemy.name || enemy.id).join(" / ")}`
+    ? `VS ${enemies.map((enemy) => displayText(enemy.name || enemy.id)).join(" / ")}`
     : "戦闘";
   els.combatRound.textContent = String(combat.round || 1);
-  els.combatPlayerName.textContent = session.character?.name || "冒険者";
+  els.combatPlayerName.textContent = displayText(session.character?.name || "冒険者");
   const playerImage = session.player_portrait_image || session.character?.character_image || "";
   els.combatPlayerImage.src = playerImage;
   els.combatPlayerImage.style.display = playerImage ? "" : "none";
@@ -1803,7 +1817,7 @@ function renderCombat(session) {
   els.combatPlayerStatuses.innerHTML = combatStatusMarkup(combat.player_statuses || []);
 
   els.combatEnemies.classList.toggle("many-enemies", enemies.length >= 3);
-  els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id])).join("");
+  els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id], combat.round)).join("");
 
   const logs = Array.isArray(combat.log) ? combat.log : [];
   els.combatLog.innerHTML = logs.length
@@ -1829,6 +1843,8 @@ function renderCombat(session) {
     state.combatActions = Array.isArray(combat.actions) ? combat.actions : [];
     renderCombatActions(state.combatActions);
   }
+  // Status rows fold against the final layout, so they are fitted only once everything else is in place.
+  refitCombat();
 }
 
 function renderCombatLogToggle() {
@@ -1841,7 +1857,39 @@ function combatLogMarkup(entry) {
   return `<div class="combat-log-entry ${escapeAttr(entry.kind || "")}" data-event-sequence="${entry.sequence || 0}"><strong>R${entry.round || 1}</strong><span>${rubyHtml(entry.text || "")}</span></div>`;
 }
 
-function combatEnemyMarkup(enemy, resources) {
+// Draft data marks unfinished text with a placeholder prefix; it is never shown to the player.
+const PLACEHOLDER_MARK = String.fromCharCode(0x3010, 0x4EEE, 0x3011);
+function displayText(text) {
+  return String(text ?? "").split(PLACEHOLDER_MARK).join("");
+}
+
+// The engine releases a charge in the enemy phase of `release_round` (host/combat.py _enemy_phase),
+// and the player acts first in each round, so the current round's enemy phase is turn 1.
+function chargeTurnsLeft(charging, round) {
+  return Math.max(1, Number(charging?.release_round || 0) - Number(round || 1) + 1);
+}
+
+function chargeTimingText(charging, round) {
+  const turns = chargeTurnsLeft(charging, round);
+  return turns <= 1 ? "次の敵の行動で発動" : `発動まであと${turns}ターン`;
+}
+
+function combatChargeMarkup(enemy, round) {
+  const charging = enemy.charging;
+  if (!charging || typeof charging !== "object") return "";
+  const listed = (enemy.skills || []).find((skill) => skill?.id && skill.id === charging.ability?.id);
+  // public_combat rewrites enemy.skills accuracy to the engine's hit chance; the stored charge keeps the raw value.
+  const ability = { ...(charging.ability || {}), ...(listed?.accuracy !== undefined ? { accuracy: listed.accuracy } : {}) };
+  const name = ability.name || ability.id || "";
+  const tags = abilityTagTexts([ability]);
+  const title = displayText(ability.description || "");
+  return `<span class="combat-charge" role="status" data-turns-left="${chargeTurnsLeft(charging, round)}"${title ? ` title="${escapeAttr(title)}"` : ""}>
+        <strong>⚠ 溜め中：${rubyHtml(name)}</strong>
+        <span class="combat-charge-line"><span class="combat-charge-timing">${escapeHtml(chargeTimingText(charging, round))}</span>${tags.length ? `<span class="combat-charge-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</span>` : ""}</span>
+      </span>`;
+}
+
+function combatEnemyMarkup(enemy, resources, round = state.session?.combat?.round) {
     const hp = Number(enemy.hp || 0);
     const maxHp = Math.max(1, Number(enemy.max_hp || hp || 1));
     const percent = Math.max(0, Math.min(100, (hp / maxHp) * 100));
@@ -1857,8 +1905,9 @@ function combatEnemyMarkup(enemy, resources) {
       <h3>${rubyHtml(enemy.name || enemy.id || "敵")}</h3>
       <div class="combat-resource hp"><span>HP</span><i><b style="width:${percent}%"></b></i><strong>${hp}/${maxHp}</strong></div>
       <span class="combat-statuses">${combatStatusMarkup(enemy.statuses || [])}</span>
+      ${defeated ? "" : combatChargeMarkup(enemy, round)}
       ${enemy.description ? `<p>${rubyHtml(enemy.description)}</p>` : ""}
-      ${renderAbilityTags(enemy.skills || [], true)}
+      ${renderEnemySkillTags(enemy.skills || [])}
     </button>`;
 }
 
@@ -1869,13 +1918,86 @@ function setCombatResource(suffix, actor, stat) {
   els[`combat${suffix}Bar`].style.width = `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
 }
 
+// Most urgent first: damage over time, other debuffs, buffs, then unclassified; stable within each group.
+function sortStatuses(statuses) {
+  const order = { dot: 0, debuff: 1, buff: 2 };
+  return statuses.map((status, index) => ({ status, index, rank: order[statusCategory(status)] ?? 3 }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index).map((entry) => entry.status);
+}
+
 function combatStatusMarkup(statuses) {
-  return statuses.map((status) => {
+  return sortStatuses(statuses).map((status) => {
     const stacks = Number(status.stacks || 1);
     const rounds = status.remaining_rounds;
-    const label = `${status.icon || "◇"} ${status.name || status.id}${stacks > 1 ? ` ×${stacks}` : ""}${rounds !== undefined ? ` (${rounds}R)` : ""}`;
-    return `<span class="combat-status" tabindex="0" title="${escapeAttr(status.description || "")}" data-description="${escapeAttr(status.description || "")}">${escapeHtml(label)}</span>`;
+    const category = statusCategory(status);
+    const description = displayText(status.description || "");
+    const mark = { buff: "▲", debuff: "▼", dot: "✹" }[category] || "";
+    const name = displayText(status.name || status.id);
+    const hasRounds = rounds !== undefined && rounds !== null;
+    const summary = `${status.icon || "◇"} ${name}${hasRounds ? ` 残${rounds}` : ""}${stacks > 1 ? ` ×${stacks}` : ""}`;
+    return `<span class="combat-status${category ? ` status-${category}` : ""}" tabindex="0" data-status-category="${category}" data-summary="${escapeAttr(summary)}" title="${escapeAttr(description)}" data-description="${escapeAttr(description)}">`
+      + `${mark ? `<span class="status-mark" aria-hidden="true">${mark}</span>` : ""}`
+      + `<span class="status-icon" aria-hidden="true">${escapeHtml(status.icon || "◇")}</span><span class="status-name">${escapeHtml(name)}</span>`
+      + `${hasRounds ? `<small class="status-rounds">残${escapeHtml(String(rounds))}</small>` : ""}`
+      + `${stacks > 1 ? `<sup class="status-stacks" aria-label="${stacks}層">${stacks}</sup>` : ""}</span>`;
   }).join("");
+}
+
+// Classified from the status's own `tags` / `kind`, else the scenario status_defs entry with the same id.
+function statusCategory(status) {
+  const definition = state.statusDefs?.[status?.id] || {};
+  const tags = Array.isArray(status?.tags) ? status.tags : Array.isArray(definition.tags) ? definition.tags : [];
+  const kind = status?.kind || definition.kind;
+  if (tags.includes("buff")) return "buff";
+  if (tags.includes("debuff")) return kind === "dot" ? "dot" : "debuff";
+  return "";
+}
+
+// Everything that folds against the final layout; run after any render, tab, log or viewport change.
+function refitCombat() {
+  fitStatusRows(els.combatScreen);
+  fitCombatLog();
+}
+
+// Narrow screens: a collapsed log squeezed below one whole entry is hidden instead of showing a sliver.
+function fitCombatLog() {
+  const log = els.combatLog;
+  if (!log) return;
+  log.classList.remove("log-squeezed");
+  if (state.combatLogExpanded || !matchMedia("(width < 768px)").matches || !log.getClientRects().length) return;
+  const last = log.lastElementChild;
+  const style = getComputedStyle(log);
+  const need = (last ? last.getBoundingClientRect().height : 0) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  if (log.clientHeight + 0.5 < need) log.classList.add("log-squeezed");
+}
+
+// Status rows keep one line: badges that would wrap fold into a "+N" chip whose title lists them all.
+function fitStatusRows(root) {
+  for (const row of root?.querySelectorAll(".combat-statuses") || []) {
+    row.querySelector(".status-more")?.remove();
+    row.removeAttribute("title");
+    const badges = [...row.querySelectorAll(".combat-status")];
+    badges.forEach((badge) => { badge.hidden = false; });
+    if (badges.length < 2 || !row.getClientRects().length) continue;
+    // The desktop player card has room below its bars; every other status row stays on one line.
+    const maxLines = row.id === "combatPlayerStatuses" && matchMedia("(width >= 768px)").matches ? 3 : 1;
+    const lines = (nodes) => nodes.map((node) => node.getBoundingClientRect().top).sort((x, y) => x - y)
+      .filter((top, index, tops) => index === 0 || top - tops[index - 1] > 4).length;
+    // A fixed-height panel can also run out of room before the line limit.
+    const panel = row.closest(".combatant-panel");
+    const limit = panel ? panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom) / 2 : Infinity;
+    const wraps = (nodes) => lines(nodes) > maxLines || nodes.some((node) => node.getBoundingClientRect().bottom > limit);
+    if (!wraps(badges)) continue;
+    const more = document.createElement("span");
+    more.className = "status-more";
+    more.title = row.title = badges.map((badge) => badge.dataset.summary).join(" / ");
+    row.append(more);
+    for (let shown = badges.length - 1; shown >= 1; shown--) {
+      badges[shown].hidden = true;
+      more.textContent = `+${badges.length - shown}`;
+      if (!wraps([...badges.slice(0, shown), more])) break;
+    }
+  }
 }
 
 function renderCombatActions(actions) {
@@ -1893,15 +2015,17 @@ function renderCombatActions(actions) {
   const visible = current ? actions.filter((action) => current.types.includes(action.type)) : [];
   els.combatActions.innerHTML = visible.map((action) => {
     const validTarget = !action.valid_target_ids || action.valid_target_ids.includes(state.combatTargetId);
-    action = { ...action, enabled: action.enabled !== false && validTarget,
+    const coolingDown = Number(action.cooldown_remaining || 0) > 0;
+    action = { ...action, enabled: action.enabled !== false && validTarget && !coolingDown,
       disabled_reason: action.enabled === false ? action.disabled_reason : (!validTarget ? action.target_disabled_reason : ""),
       accuracy: action.hit_chance_by_target?.[state.combatTargetId] ?? action.accuracy };
     const cost = action.costs ? Object.entries(action.costs).filter(([, n]) => n > 0).map(([key, n]) => `${key.toUpperCase()} ${n}`).join(" + ")
       : action.cost ? `${String(action.cost_item_name || action.cost_type || "").toUpperCase()} ${action.cost}` : "";
-    const description = action.enabled === false ? (action.disabled_reason || "使用できません") : (action.description || "");
-    const label = [action.name || action.id || "行動", ...abilityTagTexts([action]), cost, description].filter(Boolean).join(" ");
-    return `<button type="button" class="combat-action" aria-label="${escapeAttr(label)}" data-combat-action-type="${escapeAttr(action.type || "")}" data-combat-action-id="${escapeAttr(action.id || "")}" ${action.enabled === false ? "disabled" : ""}>
-      <strong>${escapeHtml(action.name || action.id || "行動")}</strong>
+    const description = displayText(action.enabled === false ? (action.disabled_reason || "使用できません") : (action.description || ""));
+    const name = displayText(action.name || action.id || "行動");
+    const label = [name, ...abilityTagTexts([action]), cost, description].filter(Boolean).join(" ");
+    return `<button type="button" class="combat-action${coolingDown ? " on-cooldown" : ""}" aria-label="${escapeAttr(label)}" data-combat-action-type="${escapeAttr(action.type || "")}" data-combat-action-id="${escapeAttr(action.id || "")}" ${action.enabled === false ? "disabled" : ""}>
+      <strong>${escapeHtml(name)}</strong>
       ${cost ? `<em>${escapeHtml(cost)}</em>` : ""}
       ${renderAbilityTags([action])}
       <span>${escapeHtml(description)}</span>
@@ -1911,6 +2035,8 @@ function renderCombatActions(actions) {
     if (action.type === "item") prependItemIcon(els.combatActions.children[index].querySelector("strong"), action);
   });
   renderCombatTutorial();
+  // The command deck's height moves the arena's lower edge; refit after every tab or target change.
+  refitCombat();
 }
 
 // The first fight teaches attack -> heal after the slime's acid -> skill. Hints never block other actions.
@@ -1959,31 +2085,148 @@ function renderCombatIntro(combat) {
   els.combatScreen.classList.toggle("intro-active", visible);
 }
 
-function abilityTagTexts(abilities, compact = false) {
-  const tags = [];
+function abilityTagTexts(abilities) {
+  const all = [];
   for (const ability of abilities || []) {
     if (!ability || typeof ability !== "object") continue;
+    const tags = [];
     if (ability.damage) tags.push(`威力 ${ability.damage}`);
     if (ability.healing) tags.push(`回復 ${ability.healing}`);
     if (ability.accuracy !== undefined) tags.push(`命中 ${ability.accuracy}%`);
     if (ability.element) tags.push(elementLabel(ability.element));
     if (ability.all_targets) tags.push("全体");
-    if (ability.cooldown > 0) tags.push(`CT${ability.cooldown}`);
+    if (Number(ability.cooldown_remaining || 0) > 0) tags.push(`CT 残り${ability.cooldown_remaining}`);
+    else if (ability.cooldown > 0) tags.push(`CT${ability.cooldown}`);
     if (ability.hits_per_element) tags.push(`${ability.hits_per_element}回×${(ability.multi_elements || []).length || 1}属性`);
     if (ability.check?.dc) tags.push(`判定 DC${ability.check.dc}`);
     for (const followup of ability.followups || []) {
       if (followup?.damage) tags.push(`追撃 ${followup.damage}`);
       if (followup?.element) tags.push(`追撃 ${elementLabel(followup.element)}`);
     }
-    if (compact && ability.name) tags.unshift(ability.name);
+    all.push(...tags.map(displayText));
   }
-  return tags;
+  return all;
 }
 
-function renderAbilityTags(abilities, compact = false) {
-  const tags = abilityTagTexts(abilities, compact);
+// Keeps the cooldown tag inside the visible limit so a long tag list never hides it.
+function limitTags(tags, limit) {
+  if (tags.length <= limit) return tags;
+  const cooldown = tags.findIndex((tag) => tag.startsWith("CT"));
+  return cooldown < limit ? tags.slice(0, limit) : [...tags.slice(0, limit - 1), tags[cooldown]];
+}
+
+function renderAbilityTags(abilities) {
+  const tags = abilityTagTexts(abilities);
   if (!tags.length) return "";
-  return `<div class="combat-effect-tags">${tags.slice(0, compact ? 4 : 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>`;
+  return `<div class="combat-effect-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>`;
+}
+
+// What an enemy skill's name tag says on hover: its description, then every tag (hit chance and element included).
+function enemySkillTitle(skill) {
+  return [displayText(skill.description || ""), ...abilityTagTexts([skill])].filter(Boolean).join(" / ");
+}
+
+// One name tag per enemy skill. A lone skill keeps its power, hit chance and element beside the name;
+// several show names only, at most four, with the rest folded into "+N". Name tags and "+N" open the skill detail.
+const ENEMY_SKILL_LIMIT = 4;
+function enemySkillList(skills) {
+  return (skills || []).filter((skill) => skill && typeof skill === "object" && (skill.name || skill.id));
+}
+
+function renderEnemySkillTags(skills) {
+  const named = enemySkillList(skills);
+  if (!named.length) return "";
+  const trigger = (key, label, className, title) => `<span class="skill-tag ${className}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="combatSkillDetail" data-skill-detail="${key}" title="${escapeAttr(title)}">${escapeHtml(label)}</span>`;
+  const nameTag = (skill, index) => trigger(index, displayText(skill.name || skill.id), "skill-name", enemySkillTitle(skill));
+  let tags;
+  if (named.length === 1) {
+    const skill = named[0];
+    const own = [skill.damage ? `威力 ${skill.damage}` : "", skill.accuracy !== undefined ? `命中 ${skill.accuracy}%` : "", skill.element ? elementLabel(skill.element) : ""].filter(Boolean);
+    tags = [nameTag(skill, 0), ...own.map((tag) => `<span class="skill-tag">${escapeHtml(displayText(tag))}</span>`)];
+  } else {
+    const rest = named.slice(ENEMY_SKILL_LIMIT);
+    tags = named.slice(0, ENEMY_SKILL_LIMIT).map(nameTag);
+    if (rest.length) {
+      const title = rest.map((skill) => `${displayText(skill.name || skill.id)}: ${enemySkillTitle(skill)}`).join("\n");
+      tags.push(trigger("rest", `+${rest.length}`, "skill-more", title));
+    }
+  }
+  return `<div class="combat-effect-tags enemy-skill-tags">${tags.join("")}</div>`;
+}
+
+// Read-only detail for one enemy skill: name, description, power / hit / element, and charge or cooldown when active.
+function enemySkillDetailMarkup(enemy, skill) {
+  const tags = abilityTagTexts([{ ...skill, cooldown_remaining: 0 }]).filter((tag) => !tag.startsWith("CT"));
+  const lines = [];
+  const charging = enemy.charging?.ability?.id && enemy.charging.ability.id === skill.id;
+  if (charging) lines.push(`<p class="skill-detail-alert">⚠ 溜め中：${escapeHtml(chargeTimingText(enemy.charging, state.session?.combat?.round))}</p>`);
+  if (Number(skill.cooldown_remaining || 0) > 0) lines.push(`<p class="skill-detail-alert">CT 残り${escapeHtml(String(skill.cooldown_remaining))}</p>`);
+  const description = displayText(skill.description || "");
+  return `<section class="skill-detail-item"><h4>${rubyHtml(skill.name || skill.id)}</h4>`
+    + `${description ? `<p>${rubyHtml(description)}</p>` : ""}`
+    + `${tags.length ? `<div class="skill-detail-tags">${tags.map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>` : ""}`
+    + `${lines.join("")}</section>`;
+}
+
+function skillDetailElement() {
+  let panel = document.querySelector("#combatSkillDetail");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "combatSkillDetail";
+    panel.className = "combat-skill-detail";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-live", "polite");
+    panel.hidden = true;
+    els.combatScreen.append(panel);
+  }
+  return panel;
+}
+
+function closeSkillDetail() {
+  const panel = document.querySelector("#combatSkillDetail");
+  if (panel) panel.hidden = true;
+  els.combatScreen?.querySelectorAll("[data-skill-detail][aria-expanded=true]").forEach((tag) => tag.setAttribute("aria-expanded", "false"));
+}
+
+function toggleSkillDetail(trigger) {
+  const wasOpen = trigger.getAttribute("aria-expanded") === "true";
+  closeSkillDetail();
+  if (wasOpen) return;
+  const card = trigger.closest("[data-combat-target]");
+  const enemy = (state.session?.combat?.enemies || []).find((candidate) => candidate.id === card?.dataset.combatTarget);
+  if (!enemy) return;
+  const skills = enemySkillList(enemy.skills);
+  const key = trigger.dataset.skillDetail;
+  const shown = key === "rest" ? skills.slice(ENEMY_SKILL_LIMIT) : [skills[Number(key)]].filter(Boolean);
+  if (!shown.length) return;
+  const panel = skillDetailElement();
+  panel.innerHTML = shown.map((skill) => enemySkillDetailMarkup(enemy, skill)).join("");
+  panel.setAttribute("aria-label", key === "rest" ? `${displayText(enemy.name || enemy.id)}の技` : displayText(shown[0].name || shown[0].id));
+  panel.classList.toggle("compact", shown.length > 1);
+  panel.hidden = false;
+  trigger.setAttribute("aria-expanded", "true");
+  placeSkillDetail(panel, trigger);
+}
+
+// Floats above the battle without moving anything: below the tag when it fits above the command deck, else above it.
+function placeSkillDetail(panel, trigger) {
+  const margin = 8;
+  const screen = els.combatScreen.getBoundingClientRect();
+  const deck = document.querySelector(".combat-command-deck");
+  const deckRect = deck && deck.getClientRects().length ? deck.getBoundingClientRect() : null;
+  const floor = Math.min(innerHeight, deckRect ? deckRect.top : innerHeight) - margin;
+  const ceiling = margin;
+  panel.style.maxHeight = `${Math.max(80, floor - ceiling)}px`;
+  panel.style.left = "0px";
+  panel.style.top = "0px";
+  const tag = trigger.getBoundingClientRect();
+  const box = panel.getBoundingClientRect();
+  const left = Math.min(Math.max(margin, tag.left), innerWidth - margin - box.width);
+  let top = tag.bottom + 4;
+  if (top + box.height > floor) top = tag.top - 4 - box.height;
+  top = Math.min(Math.max(ceiling, top), floor - box.height);
+  panel.style.left = `${left - screen.left + els.combatScreen.scrollLeft}px`;
+  panel.style.top = `${top - screen.top + els.combatScreen.scrollTop}px`;
 }
 
 async function submitCombatAction(actionType, actionId) {
@@ -2152,7 +2395,7 @@ function rubyMatcher() {
 }
 
 function rubyHtml(text) {
-  const html = escapeHtml(String(text ?? ""));
+  const html = escapeHtml(displayText(text));
   const { pattern, lookup } = rubyMatcher();
   if (!pattern) return html;
   const seen = new Set();
@@ -2274,6 +2517,13 @@ if (els.choicesList) {
 }
 if (els.combatScreen) {
   els.combatScreen.addEventListener("click", (event) => {
+    // Skill tags only open their detail: no target change, no action.
+    const detail = event.target.closest("[data-skill-detail]");
+    if (detail) {
+      toggleSkillDetail(detail);
+      return;
+    }
+    if (!event.target.closest("#combatSkillDetail")) closeSkillDetail();
     const target = event.target.closest("[data-combat-target]");
     if (target && !target.disabled) {
       state.combatTargetId = target.dataset.combatTarget || "";
@@ -2295,12 +2545,33 @@ if (els.combatScreen) {
     }
   });
 }
+if (els.combatScreen) {
+  els.combatScreen.addEventListener("keydown", (event) => {
+    const detail = event.target.closest?.("[data-skill-detail]");
+    if (detail && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) toggleSkillDetail(detail);
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || document.querySelector("#combatSkillDetail")?.hidden !== false) return;
+    const open = els.combatScreen.querySelector("[data-skill-detail][aria-expanded=true]");
+    closeSkillDetail();
+    open?.focus();
+  });
+  // Clicks outside the battle screen close the detail too.
+  document.addEventListener("click", (event) => {
+    if (!els.combatScreen.contains(event.target)) closeSkillDetail();
+  });
+}
 if (els.combatResolveButton) els.combatResolveButton.addEventListener("click", resolveCombatResult);
 if (els.combatLogToggle) {
   els.combatLogToggle.parentElement.addEventListener("click", () => {
     if (!window.matchMedia("(width < 768px)").matches) return;
     state.combatLogExpanded = !state.combatLogExpanded;
     renderCombatLogToggle();
+    refitCombat();
     els.combatLog.scrollTop = state.combatLogExpanded ? 0 : els.combatLog.scrollHeight;
     if (state.combatLogExpanded) els.combatLogToggle.scrollIntoView({ block: "start" });
   });

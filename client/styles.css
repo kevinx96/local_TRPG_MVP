@@ -2046,3 +2046,144 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
 .passive-card:hover, .passive-card:focus-visible { border-color: #d5b866; }
 #passiveConfirmation button { margin-right: 12px; padding: 10px 20px; }
 @media (max-width: 520px) { #passiveOptions { grid-template-columns: 1fr; } #passiveDialog { padding: 16px; } }
+/* 057: charge warnings, cooldowns, status categories and hazard lines. */
+:root { --amber: #f0a050; --amber-text: #ffd9a8; }
+.combat-charge { display: block; margin-top: 6px; padding: 4px 6px; border: 1px solid var(--amber); border-left-width: 4px; border-radius: 4px; background: #2a1f12; color: var(--amber-text); font-size: 11px; line-height: 1.4; animation: combat-charge-pulse 1.4s ease-in-out infinite; }
+.combat-charge strong { display: block; color: var(--amber); font-size: 12px; overflow-wrap: anywhere; }
+.combat-charge-line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin-top: 2px; }
+.combat-charge-timing { font-weight: 800; white-space: nowrap; }
+.combat-charge-tags { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.combat-charge-tags i { padding: 1px 4px; border: 1px solid rgba(240, 160, 80, .45); border-radius: 3px; color: var(--amber-text); font-size: 9px; font-style: normal; font-weight: 800; line-height: 1.25; }
+@keyframes combat-charge-pulse { 50% { box-shadow: 0 0 0 2px rgba(240, 160, 80, .35); } }
+.combat-log-entry.warning { margin-left: -6px; padding-left: 6px; border-left: 3px solid var(--amber); background: rgba(240, 160, 80, .08); }
+.combat-log-entry.warning span { color: var(--amber-text); }
+.combat-log-entry.warning span::before { content: "⚠ "; color: var(--amber); }
+.combat-effect-tags i, .combat-charge-tags i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-action.on-cooldown { border-style: dashed; }
+.combat-statuses { gap: 6px; }
+.combat-status.status-buff { border: 1px solid #6fbf73; background: #1b2a1d; color: #d3efd5; }
+.combat-status.status-debuff { border: 1px dashed #e07070; background: #2e1c1e; color: #ffd6d6; }
+.combat-status.status-dot { border: 3px double var(--amber); background: #2e2214; color: #ffe2bd; }
+.status-mark { margin-right: 3px; font-size: 9px; }
+.combat-statuses { flex-wrap: wrap; }
+.combat-status { display: inline-flex; align-items: center; white-space: nowrap; }
+.combat-status[hidden] { display: none; }
+.status-icon { display: inline-grid; place-items: center; min-width: 16px; height: 16px; margin-right: 4px; padding: 0 2px; border-radius: 3px; background: #a99b82; color: #141618; font-size: 10px; font-weight: 900; line-height: 1; }
+.status-buff .status-icon { background: #6fbf73; color: #0f1a10; }
+.status-debuff .status-icon { background: #e07070; color: #1e0c0c; }
+.status-dot .status-icon { background: var(--amber); color: #241405; }
+/* Enemy skill tags: same look as effect tags, but they wrap rather than truncate and open the skill detail. */
+.enemy-skill-tags .skill-tag { max-width: 100%; padding: 2px 5px; border: 1px solid rgba(76, 138, 201, .32); border-radius: 3px; background: rgba(76, 138, 201, .12); color: #8ec8ff; font-size: 9px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.enemy-skill-tags .skill-name { border-color: rgba(237, 233, 224, .35); background: rgba(237, 233, 224, .08); color: var(--text); cursor: pointer; }
+.enemy-skill-tags .skill-more { border-color: #a99b82; background: #242832; color: #f4e5bf; cursor: pointer; }
+.enemy-skill-tags [role="button"]:hover, .enemy-skill-tags [aria-expanded="true"] { border-color: var(--gold); color: var(--gold); }
+.enemy-skill-tags [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.combat-skill-detail { position: absolute; z-index: 45; width: min(280px, calc(100vw - 16px)); overflow-y: auto; padding: 10px 12px; border: 1px solid rgba(212, 169, 75, .42); border-radius: 6px; background: rgba(20, 22, 24, .97); box-shadow: 0 12px 30px rgba(0, 0, 0, .55); color: var(--text); font-size: 12px; line-height: 1.5; text-align: left; animation: fadeIn .12s ease-out; }
+.combat-skill-detail[hidden] { display: none; }
+.skill-detail-item + .skill-detail-item { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.skill-detail-item h4 { margin: 0 0 4px; color: var(--gold); font-size: 13px; }
+.skill-detail-item p { margin: 0 0 6px; color: var(--text-dim); font-size: 11px; }
+.skill-detail-item p.skill-detail-alert { margin: 6px 0 0; color: var(--amber-text); font-weight: 800; }
+.skill-detail-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.skill-detail-tags i { padding: 2px 5px; border: 1px solid rgba(76, 138, 201, .32); border-radius: 3px; background: rgba(76, 138, 201, .12); color: #8ec8ff; font-size: 10px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.combat-skill-detail.compact .skill-detail-item h4 { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .combat-skill-detail { animation: none; } }
+.status-more { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid #a99b82; border-radius: 4px; background: #242832; color: #f4e5bf; font-size: 11px; font-weight: 800; line-height: 1.4; cursor: help; }
+.status-rounds { margin-left: 4px; font-size: 10px; font-weight: 800; }
+.status-stacks { position: absolute; top: -7px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #f4e5bf; color: #141618; font-size: 9px; font-weight: 900; line-height: 15px; text-align: center; }
+.combat-status:has(.status-stacks) { margin-right: 4px; }
+.choice-hazard { grid-column: 1 / -1; margin-top: 4px; color: var(--amber); font-size: 12px; font-weight: 700; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .combat-charge { animation: none; } }
+/* Desktop: fixed portrait heights; cards grow to fit their content and the log row gives way. */
+@media (width >= 768px) {
+  /* 057b: the log keeps two whole entries beside two enemies, one beside three or four; on short screens
+     the arena scrolls rather than running under the command deck. */
+  .combat-arena { grid-template-rows: max-content minmax(100px, 1fr); row-gap: 12px; overflow-y: auto; }
+  .combat-arena:has(.many-enemies) { grid-template-rows: max-content minmax(72px, 1fr); }
+  /* Every enemy shares one row; with four the cards narrow instead of wrapping. */
+  .combat-enemies, .combat-enemies.many-enemies { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 264px); align-content: start; overflow: visible; }
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { overflow: visible; padding: 12px 14px; }
+  .combat-enemies.many-enemies .combat-enemy { padding: 10px 12px; }
+  .combat-enemies.many-enemies .combat-resource { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 6px; }
+  .combat-enemy .combat-enemy-image, .combat-enemies.many-enemies .combat-enemy-image { flex: none; height: clamp(96px, 12vh, 140px); }
+  .combat-enemy .combatant-side { display: none; }
+  .combat-enemy h3, .combat-enemies.many-enemies .combat-enemy h3 { margin: 2px 0 6px; }
+  .combat-enemy p { margin-top: 6px; }
+  /* The log yields to its grid row instead of overflowing under the command deck. */
+  .combat-center { min-height: 0; }
+  .combat-log { min-height: 0; height: 100%; }
+  /* Room for up to three status lines under the player's bars. */
+  .player-combatant { padding: 16px 18px; }
+  .player-combatant h3 { margin: 2px 0 8px; }
+  .player-combatant .combat-player-image { margin-bottom: 6px; }
+}
+/* Below 900px of height the player portrait is shorter so three status lines fit; it depends on the viewport only.
+   057c: enemy cards tighten too, so a charging enemy with statuses still fits beside the log. */
+@media (width >= 768px) and (height < 900px) {
+  .player-combatant .combat-player-image { height: min(15vh, 130px); }
+  .combat-arena { grid-template-rows: max-content minmax(72px, 1fr); row-gap: 10px; }
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding: 10px 12px; }
+  .combat-enemy h3, .combat-enemies.many-enemies .combat-enemy h3 { margin: 2px 0 4px; font-size: 16px; }
+  .combat-enemy p { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combat-enemy .combat-statuses { margin-top: 4px; }
+  .combat-enemy .combat-charge { margin-top: 4px; }
+}
+@media (width < 768px) and (height >= 700px) {
+  .combat-command-deck { max-height: max(34vh, 300px); }
+}
+/* Short phones: shorter portraits so bars, charge warnings and one action row fit without scrolling. */
+@media (width < 768px) and (height < 700px) {
+  .combat-enemy-image,
+  .combat-enemies.many-enemies .combat-enemy-image,
+  .combat-phase-ghost img { height: 12vh; min-height: 12vh; }
+}
+@media (width < 768px) {
+  .combat-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: 4px; min-height: 0; padding: 6px 7px; }
+  .combat-action > strong { grid-column: 1; overflow-wrap: anywhere; }
+  .combat-action > em { grid-column: 2; grid-row: 1; align-self: center; white-space: nowrap; }
+  .combat-action > .combat-effect-tags, .combat-action > span { grid-column: 1 / -1; }
+  .combat-action > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combat-action .combat-effect-tags { margin-top: 4px; gap: 3px; }
+  /* Compact status rows keep the player bar clear of the command deck. */
+  .combat-statuses { margin-top: 4px; }
+  .combat-status, .status-more { padding: 1px 4px; font-size: 10px; }
+  .status-icon { min-width: 14px; height: 14px; font-size: 9px; }
+  .player-combatant { padding: 6px 8px; }
+}
+/* 057b narrow screens: the player bar never scrolls away. Enemies take what is left above it and scroll
+   inside their own area only when they cannot all fit; the log row shrinks to its toggle first. */
+@media (width < 768px) {
+  .combat-arena { grid-template-rows: minmax(0, max-content) max-content minmax(26px, 1fr); row-gap: 6px; }
+  .combat-screen { gap: 6px; }
+  .combat-tab { padding-top: 5px; padding-bottom: 5px; }
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding-bottom: 6px; }
+  .combat-center { min-height: 0; overflow: hidden; }
+  .combat-enemies, .combat-enemies.many-enemies { min-height: 0; grid-auto-rows: max-content; overflow-x: hidden; overflow-y: auto; }
+  .log-expanded .combat-arena { grid-template-rows: minmax(0, 1fr) max-content minmax(0, 2fr); }
+  .log-expanded .combat-log { flex: 1 1 auto; min-height: 0; max-height: none; }
+  /* Three or four enemies: compact two-column cards with the portrait beside the name and HP. */
+  .combat-enemies.many-enemies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .combat-enemies.many-enemies .combat-enemy { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 6px; align-content: start; align-items: center; }
+  .combat-enemies.many-enemies .combat-enemy > * { grid-column: 1 / -1; min-width: 0; }
+  .combat-enemies.many-enemies .combat-enemy .combat-enemy-image { grid-column: 1; grid-row: 1 / span 2; width: 48px; height: 48px; min-height: 0; }
+  .combat-enemies.many-enemies .combat-enemy h3 { grid-column: 2; grid-row: 1; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .combat-enemies.many-enemies .combat-enemy .combat-resource.hp { grid-column: 2; grid-row: 2; margin: 0; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px; }
+  .combat-enemies.many-enemies .combat-charge { margin-top: 4px; padding: 3px 5px; }
+  .combat-screen:has(.many-enemies) .combat-command-deck { max-height: 170px; }
+  /* Player statuses sit beside the avatar instead of under it, keeping the bar short. */
+  .player-combatant:has(.combat-status) .combat-player-image { grid-row: 1 / span 2; }
+  .player-combatant .combat-statuses { grid-column: 2 / -1; grid-row: 2; margin-top: 0; }
+}
+/* 057c narrow screens: enemy skill tags are shown (they open the detail). Beside two enemies they sit over
+   the lower edge of the portrait so the card keeps its height; compact cards give them their own row. */
+@media (width < 768px) {
+  .combat-enemies { --enemy-portrait: 28vh; }
+  .combat-enemy .combat-effect-tags.enemy-skill-tags { display: flex; gap: 3px; margin-top: 4px; }
+  .combat-enemies:not(.many-enemies) .combat-enemy { position: relative; }
+  .combat-enemies:not(.many-enemies) .enemy-skill-tags { position: absolute; left: 8px; right: 8px; top: calc(8px + var(--enemy-portrait)); margin: 0; transform: translateY(-100%); justify-content: center; }
+  .combat-enemies:not(.many-enemies) .enemy-skill-tags .skill-tag { background: rgba(20, 22, 24, .88); }
+  .log-squeezed { display: none; }
+}
+@media (width < 768px) and (height < 700px) {
+  .combat-enemies { --enemy-portrait: 12vh; }
+}
