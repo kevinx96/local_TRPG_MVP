@@ -164,11 +164,13 @@ try {
   }
 
   // A4 (enemy) / A10 (player): status categories, non-color distinction, stamp, one-line row with +N, contrast.
-  async function statusChecks(tag, label, rowSelector) {
+  async function statusChecks(tag, label, rowSelector, maxLines = 1) {
     const badges = await evaluate(`(() => { const row=document.querySelector(${JSON.stringify(rowSelector)}); const out={};
       const hidden=[...row.querySelectorAll('.combat-status[hidden]')].length; const more=row.querySelector('.status-more');
       const visible=[...row.children].filter(n=>n.getClientRects().length); const top=visible[0]?.getBoundingClientRect().top;
-      out.row={oneLine: visible.every(n=>Math.abs(n.getBoundingClientRect().top-top)<=2), hidden, more:more?.textContent || '', title:row.title};
+      const tops=visible.map(n=>n.getBoundingClientRect().top).sort((a,b)=>a-b).filter((t,i,a)=>i===0||t-a[i-1]>4);
+      const card=row.closest('.combatant-panel, .combat-enemy').getBoundingClientRect();
+      out.row={inCard: visible.every(n=>{const r=n.getBoundingClientRect(); return r.top>=card.top-.5 && r.bottom<=card.bottom+.5 && r.left>=card.left-.5 && r.right<=card.right+.5;}), lines:tops.length, hidden, more:more?.textContent || '', title:row.title, order:[...row.querySelectorAll('.combat-status')].map(b=>b.dataset.statusCategory)};
       // Styles are measured with every badge shown, then the row is folded again.
       row.querySelectorAll('.combat-status').forEach(b=>{b.hidden=false;}); row.querySelector('.status-more')?.remove();
       for (const cat of ['buff','debuff','dot']) { const b=row.querySelector('.combat-status.status-'+cat); if (!b) { fitStatusRows(els.combatScreen); return null; } const cs=getComputedStyle(b);
@@ -188,14 +190,17 @@ try {
     check(Number(badges.dot.stacks) >= 2, `${tag} ${label}: dot stacks shown as corner badge (${badges.dot.stacks})`);
     check(cats.every(c => /^残\d+$/.test(badges[c].rounds)), `${tag} ${label}: remaining rounds as 残N`);
     check(cats.every(c => badges[c].contrast >= 4.5), `${tag} ${label}: badge text contrast >= 4.5 (${cats.map(c => badges[c].contrast.toFixed(2)).join(", ")})`);
-    check(badges.row.oneLine && (badges.row.hidden === 0 ? !badges.row.more : badges.row.more === `+${badges.row.hidden}` && cats.every(c => badges.row.title.includes(badges[c].summary))),
-      `${tag} ${label}: one status line, overflow as +N with full title (${JSON.stringify(badges.row)})`);
+    check(badges.row.inCard, `${tag} ${label}: every shown status badge lies inside its card (not clipped)`);
+    check(badges.row.lines <= maxLines && (badges.row.hidden === 0 ? !badges.row.more : badges.row.more === `+${badges.row.hidden}` && cats.every(c => badges.row.title.includes(badges[c].summary))),
+      `${tag} ${label}: at most ${maxLines} status line(s), overflow as +N with full title (${JSON.stringify(badges.row)})`);
+    check(JSON.stringify(badges.row.order) === JSON.stringify(["dot", "debuff", "buff"]), `${tag} ${label}: displayed dot -> debuff -> buff although the buff was applied first (${badges.row.order})`);
+    if (maxLines > 1) check(badges.row.hidden === 0 && !badges.row.more, `${tag} ${label}: all statuses visible, no +N`);
   }
   for (const [label, width, height] of VIEWS) {
     await viewport(width, height);
     await evaluate("show(fx.statuses.session)");
     await statusChecks("A4", label, "#combatEnemies .combat-enemy:first-child .combat-statuses");
-    await statusChecks("A10", label, "#combatPlayerStatuses");
+    await statusChecks("A10", label, "#combatPlayerStatuses", label === "desktop" ? 3 : 1);
     await screenshot(`a4-statuses-${label}`);
   }
 
@@ -211,10 +216,13 @@ try {
         const ok=n=>inViewport(n) && unobscured(n);
         return {rows:tops.size, total:all.size, playerBars:[...document.querySelectorAll('.player-combatant .combat-resource')].map(ok),
           enemyHp:[...els.combatEnemies.querySelectorAll('.combat-enemy:not(.defeated) .combat-resource.hp')].map(ok),
-          charge:[...els.combatEnemies.querySelectorAll('.combat-charge')].map(ok)}; })()`);
+          charge:[...els.combatEnemies.querySelectorAll('.combat-charge')].map(ok),
+          playerStatus:(() => { const r=els.combatPlayerStatuses; if (!r.getClientRects().length) return null; const a=r.getBoundingClientRect(), d=document.querySelector('.combat-command-deck').getBoundingClientRect(), v=document.querySelector('.combat-arena').getBoundingClientRect();
+            return {clear: a.bottom <= d.top || a.top >= d.bottom, inArena: a.top >= v.top-.5 && a.bottom <= v.bottom+.5, row:[a.top,a.bottom], deckTop:d.top, arenaBottom:v.bottom}; })()}; })()`);
       measurements[`a5-${width}x${height}-${name}`] = seen;
       check(seen.rows >= Math.min(minRows, seen.total), `A5 ${width}x${height} ${name}: ${seen.rows}/${seen.total} action rows fully visible (need ${minRows})`);
       check(seen.playerBars.length === 3 && seen.playerBars.every(Boolean), `A5 ${width}x${height} ${name}: player HP/MP/SP bars visible without scrolling ${JSON.stringify(seen.playerBars)}`);
+      if (seen.playerStatus) check(seen.playerStatus.clear && seen.playerStatus.inArena, `A5 ${width}x${height} ${name}: player status row clear of the command deck and unclipped ${JSON.stringify(seen.playerStatus)}`);
       if (width === 320) {
         check(seen.enemyHp.length > 0 && seen.enemyHp.every(Boolean), `A5 320x640 ${name}: every enemy HP bar visible ${JSON.stringify(seen.enemyHp)}`);
         check(seen.charge.every(Boolean), `A5 320x640 ${name}: charge warnings visible (${seen.charge.length})`);
@@ -251,6 +259,23 @@ try {
     check(Math.max(...same) - Math.min(...same) <= 1, `A9 ${label}: ${first} portrait stable across plain/statuses/charging (${same.map(h => h.toFixed(1)).join(", ")})`);
     const players = Object.values(portraits).map(m => m.player);
     check(Math.max(...players) - Math.min(...players) <= 1, `A9 ${label}: player portrait stable (${players.map(h => h.toFixed(1)).join(", ")})`);
+  }
+
+  // A11: log and command deck never overlap; the bottom visible log entry is whole.
+  for (const [width, height] of [[1280, 800], [1920, 1080]]) {
+    await viewport(width, height);
+    for (const [state, source] of [["plain", "fx.plain"], ["statuses", "fx.statuses.session"], ["charging", "fx.charge.steps[0].session"]]) {
+      await evaluate(`show(${source})`);
+      const m = await evaluate(`(() => { const l=els.combatLog.getBoundingClientRect(), d=document.querySelector('.combat-command-deck').getBoundingClientRect();
+        const rows=[...els.combatLog.children].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0 && r.bottom>l.top+.5 && r.top<l.bottom-.5);
+        const lastRow=rows.sort((a,b)=>b.bottom-a.bottom)[0]; const whole=rows.filter(r=>r.top>=l.top-.5 && r.bottom<=l.bottom+.5).length;
+        return {log:[l.top,l.bottom], deckTop:d.top, disjoint:l.bottom<=d.top+.5 || l.top>=d.bottom, lastWhole:!lastRow || (lastRow.top>=l.top-.5 && lastRow.bottom<=l.bottom+.5), whole, entries:els.combatLog.children.length}; })()`);
+      measurements[`a11-${width}x${height}-${state}`] = m;
+      check(m.disjoint, `A11 ${width}x${height} ${state}: log ${JSON.stringify(m.log)} ends above command deck ${m.deckTop}`);
+      check(m.lastWhole, `A11 ${width}x${height} ${state}: bottom visible log entry is whole`);
+      if (width === 1280 && state !== "plain") check(m.whole >= 2, `A11 1280x800 ${state}: ${m.whole} whole log entries`);
+    }
+    if (width === 1280) await screenshot("a11-log-1280x800");
   }
 
   // A6: hazard warning line (hazard field copied from location data; see Python fixture).

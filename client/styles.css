@@ -2072,6 +2072,7 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
 .status-buff .status-icon { background: #6fbf73; color: #0f1a10; }
 .status-debuff .status-icon { background: #e07070; color: #1e0c0c; }
 .status-dot .status-icon { background: var(--amber); color: #241405; }
+.combat-effect-tags i.skill-name { border-color: rgba(237, 233, 224, .35); background: rgba(237, 233, 224, .08); color: var(--text); }
 .status-more { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid #a99b82; border-radius: 4px; background: #242832; color: #f4e5bf; font-size: 11px; font-weight: 800; line-height: 1.4; cursor: help; }
 .status-rounds { margin-left: 4px; font-size: 10px; font-weight: 800; }
 .status-stacks { position: absolute; top: -7px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #f4e5bf; color: #141618; font-size: 9px; font-weight: 900; line-height: 15px; text-align: center; }
@@ -2087,9 +2088,16 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
   .combat-enemy .combatant-side { display: none; }
   .combat-enemy h3, .combat-enemies.many-enemies .combat-enemy h3 { margin: 2px 0 6px; }
   .combat-enemy p { margin-top: 6px; }
+  /* The log yields to its grid row instead of overflowing under the command deck. */
+  .combat-center { min-height: 0; }
+  .combat-log { min-height: 0; height: 100%; }
+  /* Room for up to three status lines under the player's bars. */
+  .player-combatant { padding: 16px 18px; }
+  .player-combatant h3 { margin: 2px 0 8px; }
+  .player-combatant .combat-player-image { margin-bottom: 6px; }
 }
 @media (width < 768px) and (height >= 700px) {
-  .combat-command-deck { max-height: max(34vh, 320px); }
+  .combat-command-deck { max-height: max(34vh, 300px); }
 }
 /* Short phones: shorter portraits so bars, charge warnings and one action row fit without scrolling. */
 @media (width < 768px) and (height < 700px) {
@@ -2104,4 +2112,9 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
   .combat-action > .combat-effect-tags, .combat-action > span { grid-column: 1 / -1; }
   .combat-action > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .combat-action .combat-effect-tags { margin-top: 4px; gap: 3px; }
+  /* Compact status rows keep the player bar clear of the command deck. */
+  .combat-statuses { margin-top: 4px; }
+  .combat-status, .status-more { padding: 1px 4px; font-size: 10px; }
+  .status-icon { min-width: 14px; height: 14px; font-size: 9px; }
+  .player-combatant { padding: 6px 8px; }
 }

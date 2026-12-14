@@ -1873,7 +1873,9 @@ function chargeTimingText(charging, round) {
 function combatChargeMarkup(enemy, round) {
   const charging = enemy.charging;
   if (!charging || typeof charging !== "object") return "";
-  const ability = charging.ability || {};
+  const listed = (enemy.skills || []).find((skill) => skill?.id && skill.id === charging.ability?.id);
+  // public_combat rewrites enemy.skills accuracy to the engine's hit chance; the stored charge keeps the raw value.
+  const ability = { ...(charging.ability || {}), ...(listed?.accuracy !== undefined ? { accuracy: listed.accuracy } : {}) };
   const name = ability.name || ability.id || "";
   const tags = abilityTagTexts([ability]);
   const title = displayText(ability.description || "");
@@ -1912,8 +1914,15 @@ function setCombatResource(suffix, actor, stat) {
   els[`combat${suffix}Bar`].style.width = `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
 }
 
+// Most urgent first: damage over time, other debuffs, buffs, then unclassified; stable within each group.
+function sortStatuses(statuses) {
+  const order = { dot: 0, debuff: 1, buff: 2 };
+  return statuses.map((status, index) => ({ status, index, rank: order[statusCategory(status)] ?? 3 }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index).map((entry) => entry.status);
+}
+
 function combatStatusMarkup(statuses) {
-  return statuses.map((status) => {
+  return sortStatuses(statuses).map((status) => {
     const stacks = Number(status.stacks || 1);
     const rounds = status.remaining_rounds;
     const category = statusCategory(status);
@@ -1948,8 +1957,14 @@ function fitStatusRows(root) {
     const badges = [...row.querySelectorAll(".combat-status")];
     badges.forEach((badge) => { badge.hidden = false; });
     if (badges.length < 2 || !row.getClientRects().length) continue;
-    const top = badges[0].getBoundingClientRect().top;
-    const wraps = (nodes) => nodes.some((node) => Math.abs(node.getBoundingClientRect().top - top) > 2);
+    // The desktop player card has room below its bars; every other status row stays on one line.
+    const maxLines = row.id === "combatPlayerStatuses" && matchMedia("(width >= 768px)").matches ? 3 : 1;
+    const lines = (nodes) => nodes.map((node) => node.getBoundingClientRect().top).sort((x, y) => x - y)
+      .filter((top, index, tops) => index === 0 || top - tops[index - 1] > 4).length;
+    // A fixed-height panel can also run out of room before the line limit.
+    const panel = row.closest(".combatant-panel");
+    const limit = panel ? panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom) / 2 : Infinity;
+    const wraps = (nodes) => lines(nodes) > maxLines || nodes.some((node) => node.getBoundingClientRect().bottom > limit);
     if (!wraps(badges)) continue;
     const more = document.createElement("span");
     more.className = "status-more";
@@ -2045,10 +2060,12 @@ function renderCombatIntro(combat) {
   els.combatScreen.classList.toggle("intro-active", visible);
 }
 
+// Compact (enemy) lists put each skill's name directly before its own tags so every number has a visible owner.
 function abilityTagTexts(abilities, compact = false) {
-  const tags = [];
+  const all = [];
   for (const ability of abilities || []) {
     if (!ability || typeof ability !== "object") continue;
+    const tags = [];
     if (ability.damage) tags.push(`威力 ${ability.damage}`);
     if (ability.healing) tags.push(`回復 ${ability.healing}`);
     if (ability.accuracy !== undefined) tags.push(`命中 ${ability.accuracy}%`);
@@ -2063,8 +2080,9 @@ function abilityTagTexts(abilities, compact = false) {
       if (followup?.element) tags.push(`追撃 ${elementLabel(followup.element)}`);
     }
     if (compact && ability.name) tags.unshift(ability.name);
+    all.push(...tags);
   }
-  return tags;
+  return all;
 }
 
 // Keeps the cooldown tag inside the visible limit so a long tag list never hides it.
@@ -2080,12 +2098,12 @@ function renderAbilityTags(abilities, compact = false) {
   const titles = new Map();
   if (compact) {
     for (const ability of abilities || []) {
-      if (ability?.name && ability.description && !titles.has(ability.name)) titles.set(ability.name, displayText(ability.description));
+      if (ability?.name && !titles.has(ability.name)) titles.set(ability.name, displayText(ability.description || ""));
     }
   }
   return `<div class="combat-effect-tags">${limitTags(tags, compact ? 4 : 6).map((tag) => {
     const title = titles.get(tag);
-    return `<i${title ? ` title="${escapeAttr(title)}"` : ""}>${escapeHtml(tag)}</i>`;
+    return `<i${title ? ` class="skill-name" title="${escapeAttr(title)}"` : ""}>${escapeHtml(tag)}</i>`;
   }).join("")}</div>`;
 }
 

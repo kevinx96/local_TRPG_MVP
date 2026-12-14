@@ -54,7 +54,9 @@
     "A4 desktop: dot stacks shown as corner badge (2)",
     "A4 desktop: remaining rounds as 残N",
     "A4 desktop: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
-    "A4 desktop: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":1,\"more\":\"+1\",\"title\":\"神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2\"})",
+    "A4 desktop: every shown status badge lies inside its card (not clipped)",
+    "A4 desktop: at most 1 status line(s), overflow as +N with full title ({\"inCard\":true,\"lines\":1,\"hidden\":1,\"more\":\"+1\",\"title\":\"毒 毒 残3 ×2 / 弱 弱体 残2 / 神 神速 残3\",\"order\":[\"dot\",\"debuff\",\"buff\"]})",
+    "A4 desktop: displayed dot -> debuff -> buff although the buff was applied first (dot,debuff,buff)",
     "A10 desktop: buff, debuff and dot badges rendered",
     "A10 desktop: computed styles pairwise different",
     "A10 desktop: border style and prefix mark differ without color",
@@ -62,7 +64,10 @@
     "A10 desktop: dot stacks shown as corner badge (2)",
     "A10 desktop: remaining rounds as 残N",
     "A10 desktop: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
-    "A10 desktop: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":2,\"more\":\"+2\",\"title\":\"神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2\"})",
+    "A10 desktop: every shown status badge lies inside its card (not clipped)",
+    "A10 desktop: at most 3 status line(s), overflow as +N with full title ({\"inCard\":true,\"lines\":2,\"hidden\":0,\"more\":\"\",\"title\":\"\",\"order\":[\"dot\",\"debuff\",\"buff\"]})",
+    "A10 desktop: displayed dot -> debuff -> buff although the buff was applied first (dot,debuff,buff)",
+    "A10 desktop: all statuses visible, no +N",
     "A4 mobile: buff, debuff and dot badges rendered",
     "A4 mobile: computed styles pairwise different",
     "A4 mobile: border style and prefix mark differ without color",
@@ -70,7 +75,9 @@
     "A4 mobile: dot stacks shown as corner badge (2)",
     "A4 mobile: remaining rounds as 残N",
     "A4 mobile: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
-    "A4 mobile: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":2,\"more\":\"+2\",\"title\":\"神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2\"})",
+    "A4 mobile: every shown status badge lies inside its card (not clipped)",
+    "A4 mobile: at most 1 status line(s), overflow as +N with full title ({\"inCard\":true,\"lines\":1,\"hidden\":2,\"more\":\"+2\",\"title\":\"毒 毒 残3 ×2 / 弱 弱体 残2 / 神 神速 残3\",\"order\":[\"dot\",\"debuff\",\"buff\"]})",
+    "A4 mobile: displayed dot -> debuff -> buff although the buff was applied first (dot,debuff,buff)",
     "A10 mobile: buff, debuff and dot badges rendered",
     "A10 mobile: computed styles pairwise different",
     "A10 mobile: border style and prefix mark differ without color",
@@ -78,7 +85,9 @@
     "A10 mobile: dot stacks shown as corner badge (2)",
     "A10 mobile: remaining rounds as 残N",
     "A10 mobile: badge text contrast >= 4.5 (7.98, 6.04, 8.37)",
-    "A10 mobile: one status line, overflow as +N with full title ({\"oneLine\":true,\"hidden\":0,\"more\":\"\",\"title\":\"\"})",
+    "A10 mobile: every shown status badge lies inside its card (not clipped)",
+    "A10 mobile: at most 1 status line(s), overflow as +N with full title ({\"inCard\":true,\"lines\":1,\"hidden\":0,\"more\":\"\",\"title\":\"\",\"order\":[\"dot\",\"debuff\",\"buff\"]})",
+    "A10 mobile: displayed dot -> debuff -> buff although the buff was applied first (dot,debuff,buff)",
     "A5 375x812 cooldown.session: no horizontal overflow",
     "A5 375x812 cooldown.session: 2/2 action rows fully visible (need 2)",
     "A5 375x812 cooldown.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
@@ -88,6 +97,7 @@
     "A5 375x812 statuses.session: no horizontal overflow",
     "A5 375x812 statuses.session: 2/2 action rows fully visible (need 2)",
     "A5 375x812 statuses.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
+    "A5 375x812 statuses.session: player status row clear of the command deck and unclipped {\"clear\":true,\"inArena\":true,\"row\":[498.75,520.75],\"deckTop\":532.015625,\"arenaBottom\":524.015625}",
     "A5 375x812 many_tags: no horizontal overflow",
     "A5 375x812 many_tags: 2/2 action rows fully visible (need 2)",
     "A5 375x812 many_tags: player HP/MP/SP bars visible without scrolling [true,true,true]",
@@ -104,6 +114,7 @@
     "A5 320x640 statuses.session: no horizontal overflow",
     "A5 320x640 statuses.session: 1/2 action rows fully visible (need 1)",
     "A5 320x640 statuses.session: player HP/MP/SP bars visible without scrolling [true,true,true]",
+    "A5 320x640 statuses.session: player status row clear of the command deck and unclipped {\"clear\":true,\"inArena\":true,\"row\":[348.1875,370.1875],\"deckTop\":410.40625,\"arenaBottom\":402.40625}",
     "A5 320x640 statuses.session: every enemy HP bar visible [true,true]",
     "A5 320x640 statuses.session: charge warnings visible (0)",
     "A5 320x640 many_tags: no horizontal overflow",
@@ -133,6 +144,20 @@
     "A9 mobile charging: HP bar, status row and charge warning inside their cards [true,true]",
     "A9 mobile: goblin_king:1 portrait stable across plain/statuses/charging (227.4, 227.4, 227.4)",
     "A9 mobile: player portrait stable (40.0, 40.0, 40.0)",
+    "A11 1280x800 plain: log [419.921875,554.859375] ends above command deck 570.859375",
+    "A11 1280x800 plain: bottom visible log entry is whole",
+    "A11 1280x800 statuses: log [451.921875,563.921875] ends above command deck 570.859375",
+    "A11 1280x800 statuses: bottom visible log entry is whole",
+    "A11 1280x800 statuses: 2 whole log entries",
+    "A11 1280x800 charging: log [470.109375,582.109375] ends above command deck 584.859375",
+    "A11 1280x800 charging: bottom visible log entry is whole",
+    "A11 1280x800 charging: 2 whole log entries",
+    "A11 1920x1080 plain: log [453.515625,834.859375] ends above command deck 850.859375",
+    "A11 1920x1080 plain: bottom visible log entry is whole",
+    "A11 1920x1080 statuses: log [485.515625,834.859375] ends above command deck 850.859375",
+    "A11 1920x1080 statuses: bottom visible log entry is whole",
+    "A11 1920x1080 charging: log [503.703125,848.859375] ends above command deck 864.859375",
+    "A11 1920x1080 charging: bottom visible log entry is whole",
     "A6 desktop: separate ⚠ hazard line",
     "A6 desktop: warning no longer appended to risk text",
     "A6 mobile: separate ⚠ hazard line",
@@ -239,10 +264,16 @@
     },
     "A4-desktop": {
       "row": {
-        "oneLine": true,
+        "inCard": true,
+        "lines": 1,
         "hidden": 1,
         "more": "+1",
-        "title": "神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2"
+        "title": "毒 毒 残3 ×2 / 弱 弱体 残2 / 神 神速 残3",
+        "order": [
+          "dot",
+          "debuff",
+          "buff"
+        ]
       },
       "buff": {
         "color": "rgb(211, 239, 213)",
@@ -295,10 +326,16 @@
     },
     "A10-desktop": {
       "row": {
-        "oneLine": true,
-        "hidden": 2,
-        "more": "+2",
-        "title": "神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2"
+        "inCard": true,
+        "lines": 2,
+        "hidden": 0,
+        "more": "",
+        "title": "",
+        "order": [
+          "dot",
+          "debuff",
+          "buff"
+        ]
       },
       "buff": {
         "color": "rgb(211, 239, 213)",
@@ -351,10 +388,16 @@
     },
     "A4-mobile": {
       "row": {
-        "oneLine": true,
+        "inCard": true,
+        "lines": 1,
         "hidden": 2,
         "more": "+2",
-        "title": "神 神速 残3 / 弱 弱体 残2 / 毒 毒 残3 ×2"
+        "title": "毒 毒 残3 ×2 / 弱 弱体 残2 / 神 神速 残3",
+        "order": [
+          "dot",
+          "debuff",
+          "buff"
+        ]
       },
       "buff": {
         "color": "rgb(211, 239, 213)",
@@ -407,10 +450,16 @@
     },
     "A10-mobile": {
       "row": {
-        "oneLine": true,
+        "inCard": true,
+        "lines": 1,
         "hidden": 0,
         "more": "",
-        "title": ""
+        "title": "",
+        "order": [
+          "dot",
+          "debuff",
+          "buff"
+        ]
       },
       "buff": {
         "color": "rgb(211, 239, 213)",
@@ -473,7 +522,8 @@
         true,
         true
       ],
-      "charge": []
+      "charge": [],
+      "playerStatus": null
     },
     "a5-375x812-charge.steps[0].session": {
       "rows": 1,
@@ -489,7 +539,8 @@
       ],
       "charge": [
         true
-      ]
+      ],
+      "playerStatus": null
     },
     "a5-375x812-statuses.session": {
       "rows": 2,
@@ -503,7 +554,17 @@
         true,
         true
       ],
-      "charge": []
+      "charge": [],
+      "playerStatus": {
+        "clear": true,
+        "inArena": true,
+        "row": [
+          498.75,
+          520.75
+        ],
+        "deckTop": 532.015625,
+        "arenaBottom": 524.015625
+      }
     },
     "a5-375x812-many_tags": {
       "rows": 2,
@@ -517,7 +578,8 @@
         true,
         true
       ],
-      "charge": []
+      "charge": [],
+      "playerStatus": null
     },
     "a5-320x640-cooldown.session": {
       "rows": 1,
@@ -531,7 +593,8 @@
         true,
         true
       ],
-      "charge": []
+      "charge": [],
+      "playerStatus": null
     },
     "a5-320x640-charge.steps[0].session": {
       "rows": 1,
@@ -547,7 +610,8 @@
       ],
       "charge": [
         true
-      ]
+      ],
+      "playerStatus": null
     },
     "a5-320x640-statuses.session": {
       "rows": 1,
@@ -561,7 +625,17 @@
         true,
         true
       ],
-      "charge": []
+      "charge": [],
+      "playerStatus": {
+        "clear": true,
+        "inArena": true,
+        "row": [
+          348.1875,
+          370.1875
+        ],
+        "deckTop": 410.40625,
+        "arenaBottom": 402.40625
+      }
     },
     "a5-320x640-many_tags": {
       "rows": 1,
@@ -575,7 +649,8 @@
         true,
         true
       ],
-      "charge": []
+      "charge": [],
+      "playerStatus": null
     },
     "a9-desktop-plain": {
       "heights": [
@@ -690,6 +765,72 @@
         true
       ],
       "wholeLogEntries": 1
+    },
+    "a11-1280x800-plain": {
+      "log": [
+        419.921875,
+        554.859375
+      ],
+      "deckTop": 570.859375,
+      "disjoint": true,
+      "lastWhole": true,
+      "whole": 1,
+      "entries": 1
+    },
+    "a11-1280x800-statuses": {
+      "log": [
+        451.921875,
+        563.921875
+      ],
+      "deckTop": 570.859375,
+      "disjoint": true,
+      "lastWhole": true,
+      "whole": 2,
+      "entries": 9
+    },
+    "a11-1280x800-charging": {
+      "log": [
+        470.109375,
+        582.109375
+      ],
+      "deckTop": 584.859375,
+      "disjoint": true,
+      "lastWhole": true,
+      "whole": 2,
+      "entries": 10
+    },
+    "a11-1920x1080-plain": {
+      "log": [
+        453.515625,
+        834.859375
+      ],
+      "deckTop": 850.859375,
+      "disjoint": true,
+      "lastWhole": true,
+      "whole": 1,
+      "entries": 1
+    },
+    "a11-1920x1080-statuses": {
+      "log": [
+        485.515625,
+        834.859375
+      ],
+      "deckTop": 850.859375,
+      "disjoint": true,
+      "lastWhole": true,
+      "whole": 8,
+      "entries": 9
+    },
+    "a11-1920x1080-charging": {
+      "log": [
+        503.703125,
+        848.859375
+      ],
+      "deckTop": 864.859375,
+      "disjoint": true,
+      "lastWhole": true,
+      "whole": 8,
+      "entries": 10
     },
     "a6-desktop": {
       "text": "⚠ 無造作に置かれた木箱だが、留め金のあたりに不自然な細工が見える。",
