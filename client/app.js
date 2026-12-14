@@ -1489,7 +1489,8 @@ function renderChoices(choices) {
     const choice = choices[i];
     const text = typeof choice === "string" ? choice : (choice.text || "");
     const preview = typeof choice === "object" ? (choice.preview || "") : "";
-    const risk = typeof choice === "object" ? [choice.risk, choice.hazard?.warning].filter(Boolean).join(" / ") : "";
+    const risk = typeof choice === "object" ? (choice.risk || "") : "";
+    const hazardWarning = typeof choice === "object" ? String(choice.hazard?.warning || "") : "";
     const enabled = typeof choice === "object" && choice.enabled === false ? false : true;
     const disabledReason = typeof choice === "object" ? (choice.disabled_reason || "") : "";
     const unknown = choice.visibility === "unknown";
@@ -1507,7 +1508,7 @@ function renderChoices(choices) {
       card.dataset.choiceParent = "true";
       card.className = `choice-card choice-group ${enabled ? "" : "disabled-choice"}`;
     } else {
-      card.className = `choice-card ${isCombatChoice(text, preview, risk) ? "combat-choice" : ""} ${enabled ? "" : "disabled-choice"}`;
+      card.className = `choice-card ${isCombatChoice(text, preview, [risk, hazardWarning].filter(Boolean).join(" / ")) ? "combat-choice" : ""} ${enabled ? "" : "disabled-choice"}`;
     }
     card.classList.toggle("unknown-choice", unknown);
     const guidance = choice.guidance === true && !unknown;
@@ -1541,7 +1542,8 @@ function renderChoices(choices) {
       hintSpan.textContent = Array.isArray(choice.children) ? `${choice.children.length}件` : "";
       bodyDiv.appendChild(hintSpan);
     }
-    if (preview && !unknown) {
+    // Hazard data repeats its warning as the preview; the warning line replaces that duplicate.
+    if (preview && !unknown && preview !== hazardWarning) {
       const previewDiv = document.createElement("div");
       previewDiv.className = "choice-preview";
       previewDiv.innerHTML = rubyHtml(preview);
@@ -1552,6 +1554,12 @@ function renderChoices(choices) {
       riskSpan.className = `choice-risk ${riskClass}`;
       riskSpan.textContent = risk;
       bodyDiv.appendChild(riskSpan);
+    }
+    if (hazardWarning && !unknown) {
+      const hazardDiv = document.createElement("div");
+      hazardDiv.className = "choice-hazard";
+      hazardDiv.textContent = `⚠ ${hazardWarning}`;
+      bodyDiv.appendChild(hazardDiv);
     }
     if (disabledReason) {
       const reasonSpan = document.createElement("span");
@@ -1803,7 +1811,7 @@ function renderCombat(session) {
   els.combatPlayerStatuses.innerHTML = combatStatusMarkup(combat.player_statuses || []);
 
   els.combatEnemies.classList.toggle("many-enemies", enemies.length >= 3);
-  els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id])).join("");
+  els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id], combat.round)).join("");
 
   const logs = Array.isArray(combat.log) ? combat.log : [];
   els.combatLog.innerHTML = logs.length
@@ -1841,7 +1849,38 @@ function combatLogMarkup(entry) {
   return `<div class="combat-log-entry ${escapeAttr(entry.kind || "")}" data-event-sequence="${entry.sequence || 0}"><strong>R${entry.round || 1}</strong><span>${rubyHtml(entry.text || "")}</span></div>`;
 }
 
-function combatEnemyMarkup(enemy, resources) {
+// Draft data marks unfinished text with a placeholder prefix; it is never shown to the player.
+const PLACEHOLDER_MARK = String.fromCharCode(0x3010, 0x4EEE, 0x3011);
+function displayText(text) {
+  return String(text ?? "").split(PLACEHOLDER_MARK).join("");
+}
+
+// The engine releases a charge in the enemy phase of `release_round` (host/combat.py _enemy_phase),
+// and the player acts first in each round, so the current round's enemy phase is turn 1.
+function chargeTurnsLeft(charging, round) {
+  return Math.max(1, Number(charging?.release_round || 0) - Number(round || 1) + 1);
+}
+
+function chargeTimingText(charging, round) {
+  const turns = chargeTurnsLeft(charging, round);
+  return turns <= 1 ? "次の敵の行動で発動" : `発動まであと${turns}ターン`;
+}
+
+function combatChargeMarkup(enemy, round) {
+  const charging = enemy.charging;
+  if (!charging || typeof charging !== "object") return "";
+  const ability = charging.ability || {};
+  const name = ability.name || ability.id || "";
+  const tags = abilityTagTexts([ability]);
+  const title = displayText(ability.description || "");
+  return `<span class="combat-charge" role="status" data-turns-left="${chargeTurnsLeft(charging, round)}"${title ? ` title="${escapeAttr(title)}"` : ""}>
+        <strong>⚠ 溜め中：${rubyHtml(name)}</strong>
+        <span class="combat-charge-timing">${escapeHtml(chargeTimingText(charging, round))}</span>
+        ${tags.length ? `<span class="combat-charge-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</span>` : ""}
+      </span>`;
+}
+
+function combatEnemyMarkup(enemy, resources, round = state.session?.combat?.round) {
     const hp = Number(enemy.hp || 0);
     const maxHp = Math.max(1, Number(enemy.max_hp || hp || 1));
     const percent = Math.max(0, Math.min(100, (hp / maxHp) * 100));
@@ -1857,6 +1896,7 @@ function combatEnemyMarkup(enemy, resources) {
       <h3>${rubyHtml(enemy.name || enemy.id || "敵")}</h3>
       <div class="combat-resource hp"><span>HP</span><i><b style="width:${percent}%"></b></i><strong>${hp}/${maxHp}</strong></div>
       <span class="combat-statuses">${combatStatusMarkup(enemy.statuses || [])}</span>
+      ${defeated ? "" : combatChargeMarkup(enemy, round)}
       ${enemy.description ? `<p>${rubyHtml(enemy.description)}</p>` : ""}
       ${renderAbilityTags(enemy.skills || [], true)}
     </button>`;
@@ -1873,9 +1913,23 @@ function combatStatusMarkup(statuses) {
   return statuses.map((status) => {
     const stacks = Number(status.stacks || 1);
     const rounds = status.remaining_rounds;
-    const label = `${status.icon || "◇"} ${status.name || status.id}${stacks > 1 ? ` ×${stacks}` : ""}${rounds !== undefined ? ` (${rounds}R)` : ""}`;
-    return `<span class="combat-status" tabindex="0" title="${escapeAttr(status.description || "")}" data-description="${escapeAttr(status.description || "")}">${escapeHtml(label)}</span>`;
+    const category = statusCategory(status);
+    const description = displayText(status.description || "");
+    const mark = { buff: "▲", debuff: "▼", dot: "✹" }[category] || "";
+    return `<span class="combat-status${category ? ` status-${category}` : ""}" tabindex="0" data-status-category="${category}" title="${escapeAttr(description)}" data-description="${escapeAttr(description)}">`
+      + `${mark ? `<span class="status-mark" aria-hidden="true">${mark}</span>` : ""}`
+      + `${escapeHtml(`${status.icon || "◇"} ${displayText(status.name || status.id)}`)}`
+      + `${rounds !== undefined && rounds !== null ? `<small class="status-rounds">残${escapeHtml(String(rounds))}</small>` : ""}`
+      + `${stacks > 1 ? `<sup class="status-stacks" aria-label="${stacks}層">${stacks}</sup>` : ""}</span>`;
   }).join("");
+}
+
+// Classified only from the delivered `tags` / `kind`; statuses without them stay neutral.
+function statusCategory(status) {
+  const tags = Array.isArray(status?.tags) ? status.tags : [];
+  if (tags.includes("buff")) return "buff";
+  if (tags.includes("debuff")) return status.kind === "dot" ? "dot" : "debuff";
+  return "";
 }
 
 function renderCombatActions(actions) {
@@ -1893,14 +1947,15 @@ function renderCombatActions(actions) {
   const visible = current ? actions.filter((action) => current.types.includes(action.type)) : [];
   els.combatActions.innerHTML = visible.map((action) => {
     const validTarget = !action.valid_target_ids || action.valid_target_ids.includes(state.combatTargetId);
-    action = { ...action, enabled: action.enabled !== false && validTarget,
+    const coolingDown = Number(action.cooldown_remaining || 0) > 0;
+    action = { ...action, enabled: action.enabled !== false && validTarget && !coolingDown,
       disabled_reason: action.enabled === false ? action.disabled_reason : (!validTarget ? action.target_disabled_reason : ""),
       accuracy: action.hit_chance_by_target?.[state.combatTargetId] ?? action.accuracy };
     const cost = action.costs ? Object.entries(action.costs).filter(([, n]) => n > 0).map(([key, n]) => `${key.toUpperCase()} ${n}`).join(" + ")
       : action.cost ? `${String(action.cost_item_name || action.cost_type || "").toUpperCase()} ${action.cost}` : "";
     const description = action.enabled === false ? (action.disabled_reason || "使用できません") : (action.description || "");
     const label = [action.name || action.id || "行動", ...abilityTagTexts([action]), cost, description].filter(Boolean).join(" ");
-    return `<button type="button" class="combat-action" aria-label="${escapeAttr(label)}" data-combat-action-type="${escapeAttr(action.type || "")}" data-combat-action-id="${escapeAttr(action.id || "")}" ${action.enabled === false ? "disabled" : ""}>
+    return `<button type="button" class="combat-action${coolingDown ? " on-cooldown" : ""}" aria-label="${escapeAttr(label)}" data-combat-action-type="${escapeAttr(action.type || "")}" data-combat-action-id="${escapeAttr(action.id || "")}" ${action.enabled === false ? "disabled" : ""}>
       <strong>${escapeHtml(action.name || action.id || "行動")}</strong>
       ${cost ? `<em>${escapeHtml(cost)}</em>` : ""}
       ${renderAbilityTags([action])}
@@ -1968,7 +2023,8 @@ function abilityTagTexts(abilities, compact = false) {
     if (ability.accuracy !== undefined) tags.push(`命中 ${ability.accuracy}%`);
     if (ability.element) tags.push(elementLabel(ability.element));
     if (ability.all_targets) tags.push("全体");
-    if (ability.cooldown > 0) tags.push(`CT${ability.cooldown}`);
+    if (Number(ability.cooldown_remaining || 0) > 0) tags.push(`CT 残り${ability.cooldown_remaining}`);
+    else if (ability.cooldown > 0) tags.push(`CT${ability.cooldown}`);
     if (ability.hits_per_element) tags.push(`${ability.hits_per_element}回×${(ability.multi_elements || []).length || 1}属性`);
     if (ability.check?.dc) tags.push(`判定 DC${ability.check.dc}`);
     for (const followup of ability.followups || []) {
@@ -1980,10 +2036,26 @@ function abilityTagTexts(abilities, compact = false) {
   return tags;
 }
 
+// Keeps the cooldown tag inside the visible limit so a long tag list never hides it.
+function limitTags(tags, limit) {
+  if (tags.length <= limit) return tags;
+  const cooldown = tags.findIndex((tag) => tag.startsWith("CT"));
+  return cooldown < limit ? tags.slice(0, limit) : [...tags.slice(0, limit - 1), tags[cooldown]];
+}
+
 function renderAbilityTags(abilities, compact = false) {
   const tags = abilityTagTexts(abilities, compact);
   if (!tags.length) return "";
-  return `<div class="combat-effect-tags">${tags.slice(0, compact ? 4 : 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>`;
+  const titles = new Map();
+  if (compact) {
+    for (const ability of abilities || []) {
+      if (ability?.name && ability.description && !titles.has(ability.name)) titles.set(ability.name, displayText(ability.description));
+    }
+  }
+  return `<div class="combat-effect-tags">${limitTags(tags, compact ? 4 : 6).map((tag) => {
+    const title = titles.get(tag);
+    return `<i${title ? ` title="${escapeAttr(title)}"` : ""}>${escapeHtml(tag)}</i>`;
+  }).join("")}</div>`;
 }
 
 async function submitCombatAction(actionType, actionId) {
@@ -2152,7 +2224,7 @@ function rubyMatcher() {
 }
 
 function rubyHtml(text) {
-  const html = escapeHtml(String(text ?? ""));
+  const html = escapeHtml(displayText(text));
   const { pattern, lookup } = rubyMatcher();
   if (!pattern) return html;
   const seen = new Set();

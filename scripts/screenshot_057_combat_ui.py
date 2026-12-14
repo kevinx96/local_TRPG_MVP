@@ -1,0 +1,233 @@
+"""Offline spec 057 combat UI acceptance: engine-driven fixtures, static client, installed Chromium."""
+from __future__ import annotations
+
+import argparse
+import random
+import subprocess
+import threading
+import time
+from copy import deepcopy
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from host import combat, progression, state, status_effects
+from scripts.balance import checkpoints, sim
+from scripts.screenshot_choices import Handler as StaticHandler, ROOT
+
+CHARGE_LOCATION = "goblin_fort_fourth"
+HAZARD_LOCATION = "goblin_fort_second_choice"
+
+
+def _battle(location: str, character: str = "hero", pack: dict[str, Any] | None = None, level: int = 1) -> dict[str, Any]:
+    pack = pack or state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO)
+    session = sim.prepare_session(pack, location, character, None, companion=False, difficulty="normal")
+    if level > 1:
+        # Same leveling path the progression tests use; gives the skill tab enough buttons for two rows.
+        session["character"]["level"] = level
+        progression.initialize(session)
+    # Durable player so the scripted fight reaches the enemy's telegraphed move; enemy data is untouched.
+    session["character"].update(hp=999, max_hp=999)
+    combat.ensure_combat_started(session)
+    return session
+
+
+def _release_round(session: dict[str, Any], skill_id: str, after_sequence: int) -> int | None:
+    return next((entry["round"] for entry in session["combat"]["log"]
+                 if entry["sequence"] > after_sequence and entry["kind"] != "warning"
+                 and (entry.get("data") or {}).get("skill_id") == skill_id), None)
+
+
+def charge_sequence(charge_rounds: int | None = None) -> dict[str, Any]:
+    """Attack until an enemy is charging, then keep acting until it releases; every step is engine output."""
+    pack = state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO)
+    variant = None
+    if charge_rounds is not None:
+        # In-memory variant only: lengthen every telegraph to exercise the multi-turn wording.
+        pack = deepcopy(pack)
+        for enemy in pack["enemies"]:
+            for skill in enemy.get("skills", []):
+                if skill.get("telegraph"):
+                    skill["telegraph"]["charge_rounds"] = charge_rounds
+        variant = f"telegraph.charge_rounds={charge_rounds} (in-memory)"
+    session = _battle(CHARGE_LOCATION, pack=pack)
+    rng = random.Random(57)
+    steps: list[dict[str, Any]] = []
+    charging_seen = False
+    for _ in range(30):
+        charging = [enemy for enemy in session["combat"]["enemies"] if enemy.get("charging")]
+        if charging:
+            charging_seen = True
+            enemy = charging[0]
+            steps.append({"session": state.public_session(session), "enemy_id": enemy["id"],
+                          "skill_id": enemy["charging"]["ability"]["id"],
+                          "round": session["combat"]["round"], "release_round": enemy["charging"]["release_round"]})
+        elif charging_seen:
+            break
+        if not charging_seen:
+            start_sequence = session["combat"].get("event_sequence", 0)
+        target = next(e["id"] for e in session["combat"]["enemies"] if e["hp"] > 0)
+        combat.perform_combat_action(session, "defend" if charging_seen else "attack", "", target, rng=rng)
+        assert combat.combat_is_active(session), "fight ended before the charge resolved"
+    assert steps, "no enemy entered a charging state"
+    released = _release_round(session, steps[0]["skill_id"], start_sequence)
+    assert released is not None, "charged move never released"
+    for step in steps:
+        step["released_round"] = released
+    return {"variant": variant, "steps": steps, "after": state.public_session(session)}
+
+
+def cooldown_session() -> dict[str, Any]:
+    session = _battle(CHARGE_LOCATION, level=5)
+    skill = next(a for a in combat.combat_actions(session) if a["type"] == "skill" and int(a.get("cooldown") or 0) > 0)
+    combat.perform_combat_action(session, "skill", skill["id"], rng=random.Random(57))
+    public = state.public_session(session)
+    action = next(a for a in public["combat"]["actions"] if a["id"] == skill["id"])
+    assert action.get("cooldown_remaining"), "cooldown did not register"
+    return {"session": public, "action_id": skill["id"], "cooldown_remaining": action["cooldown_remaining"]}
+
+
+def many_tags(cooldown: dict[str, Any]) -> dict[str, Any]:
+    """Constructed (allowed by spec 057): the cooled-down skill gains extra tag fields so CT falls past six."""
+    public = deepcopy(cooldown["session"])
+    action = next(a for a in public["combat"]["actions"] if a["id"] == cooldown["action_id"])
+    action.update(damage="2d6+str/2", healing="1d4", accuracy=90, element="fire", all_targets=True,
+                  hits_per_element=2, multi_elements=["fire", "ice"], check={"dc": 12},
+                  followups=[{"damage": "1d4", "element": "holy"}])
+    return public
+
+
+def status_session() -> dict[str, Any]:
+    session = _battle(CHARGE_LOCATION, level=5)
+    definitions = session["scenario_pack"]["status_defs"]
+    buff = next(d for d in definitions if "buff" in d.get("tags", []) and d.get("duration"))
+    debuff = next(d for d in definitions if "debuff" in d.get("tags", []) and d.get("kind") == "modifier")
+    dot = next(d for d in definitions if "debuff" in d.get("tags", []) and d.get("kind") == "dot" and d.get("stackable"))
+    rng = random.Random(57)
+    enemy = session["combat"]["enemies"][0]
+    for actor in (enemy, session["character"]):
+        for definition in (buff, debuff, dot, dot):
+            assert status_effects.apply(session, actor, definition["id"], session["character"], rng)
+    public = state.public_session(session)
+    return {"session": public, "ids": {"buff": buff["id"], "debuff": debuff["id"], "dot": dot["id"]}}
+
+
+def hazard_session() -> dict[str, Any]:
+    session = checkpoints.fresh_session(state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO), "hero", "normal")
+    session["world_state"]["location_id"] = HAZARD_LOCATION
+    session["messages"] = [{"role": "assistant", "speaker": "GM", "text": state._current_location_record(session)["description"]}]
+    session["choices"] = state.fallback_choices_for_session(session)
+    public = state.public_session(session)
+    location = state._current_location_record(session)
+    hazards = {a["id"]: a["hazard"] for a in location.get("actions", []) if a.get("hazard")}
+    delivered = any("hazard" in choice for choice in public["choices"])
+    # Constructed: state.player_choices_for_session does not forward `hazard`; copy it from the location data.
+    for choice in public["choices"]:
+        if choice.get("action_id") in hazards:
+            choice["hazard"] = deepcopy(hazards[choice["action_id"]])
+    assert any("hazard" in choice for choice in public["choices"])
+    return {"session": public, "hazard_delivered_by_engine": delivered}
+
+
+def passive_session() -> dict[str, Any]:
+    session = checkpoints.fresh_session(state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO), "hero", "normal")
+    level = min(g["level"] for g in progression.definition(session).get("passive_groups", []))
+    session["character"]["level"] = level
+    progression.initialize(session)
+    session["messages"] = [{"role": "assistant", "speaker": "GM", "text": state._current_location_record(session)["description"]}]
+    session["choices"] = state.fallback_choices_for_session(session)
+    public = state.public_session(session)
+    assert public["progression"]["pending"], "no pending passive choice"
+    return public
+
+
+def fixtures() -> dict[str, Any]:
+    cooldown = cooldown_session()
+    return {"charge": charge_sequence(), "charge_long": charge_sequence(2), "cooldown": cooldown,
+            "many_tags": many_tags(cooldown), "statuses": status_session(), "hazard": hazard_session(),
+            "passive": passive_session()}
+
+
+class Handler(StaticHandler):
+    snapshots: dict[str, Any] = {}
+
+    def send_body(self, body: bytes, content_type: str) -> None:
+        try:
+            super().send_body(body, content_type)
+        except (ConnectionAbortedError, BrokenPipeError):
+            pass
+
+    def do_GET(self) -> None:
+        if urlparse(self.path).path == "/057-fixtures":
+            self.send_json(self.snapshots)
+        else:
+            super().do_GET()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "eval/reports/screens/057")
+    parser.add_argument("--browser", type=Path)
+    args = parser.parse_args()
+    browser = args.browser or next((p for p in (
+        Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+        Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")) if p.is_file()), None)
+    if not browser:
+        parser.error("Installed Chromium required")
+    Handler.snapshots = fixtures()
+    args.output.mkdir(parents=True, exist_ok=True)
+    profile = ROOT / ".codex-runs/057" / f"browser-{time.time_ns()}"
+    profile.mkdir(parents=True)
+    server = None
+    for port in range(18860, 18960):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    if server is None:
+        raise RuntimeError("No free local capture port in 18860..18959")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    process = subprocess.Popen([str(browser), "--headless=new", "--disable-gpu", "--no-first-run", "--disable-background-networking",
+        "--no-default-browser-check", "--remote-debugging-port=0", f"--user-data-dir={profile}",
+        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "about:blank"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        deadline = time.monotonic() + 20
+        port_file = profile / "DevToolsActivePort"
+        port = ""
+        while time.monotonic() < deadline and process.poll() is None:
+            try:
+                lines = port_file.read_text(encoding="utf-8").splitlines()
+                if lines and lines[0].isdigit():
+                    port = lines[0]
+                    break
+            except OSError:
+                pass
+            time.sleep(.1)
+        if not port:
+            raise RuntimeError("Chromium did not expose its local debugging port")
+        result = subprocess.run(["node", str(ROOT / "scripts/screenshot_057_combat_ui.mjs"), port,
+            f"http://127.0.0.1:{server.server_port}", str(args.output.resolve())],
+            capture_output=True, text=True, encoding="utf-8", timeout=240,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        print(result.stdout, end="")
+        print(result.stderr, end="")
+        return result.returncode
+    finally:
+        try:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=10)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

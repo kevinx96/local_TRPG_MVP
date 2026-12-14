@@ -100,7 +100,7 @@ async function playCombatEvents(previous, next) {
     box.append(label);
     animate(box, [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, offset: .12 },
       { opacity: 0, transform: reduced ? "translateY(0)" : "translateY(-30px)" }], 700);
-    announcement.textContent = text;
+    announcement.textContent = displayText(text);
   }
   function phase(entry) {
     const data = entry.data;
@@ -182,7 +182,7 @@ async function playCombatEvents(previous, next) {
     for (const node of temporary) node.remove();
     document.removeEventListener("click", skip, true);
     document.removeEventListener("keydown", skip, true);
-    if (skipped) announcement.textContent = events.filter(entry => entry.visual).map(entry => entry.text).join(" ");
+    if (skipped) announcement.textContent = events.filter(entry => entry.visual).map(entry => displayText(entry.text)).join(" ");
     state.combatPlayback = null;
     resolvePlayback();
   }

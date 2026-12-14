@@ -1,0 +1,537 @@
+{
+  "checks": [
+    "A1 charge[0] desktop: charge hint present",
+    "A1 charge[0] desktop: hint names 王の大断ち",
+    "A1 charge[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":536,\"y\":338.421875,\"w\":206,\"h\":63.4375,\"right\":742,\"bottom\":401.859375}",
+    "A1 charge[0] desktop: hint carries ability tags",
+    "A1 charge[0] desktop: '次の敵の行動で発動' matches engine release in R4 (shown at R4)",
+    "A1 charge[0] mobile: charge hint present",
+    "A1 charge[0] mobile: hint names 王の大断ち",
+    "A1 charge[0] mobile: hint inside 375x812 viewport, unclipped and uncovered {\"x\":21,\"y\":406.75,\"w\":152.5,\"h\":63.4375,\"right\":173.5,\"bottom\":470.1875}",
+    "A1 charge[0] mobile: hint carries ability tags",
+    "A1 charge[0] mobile: '次の敵の行動で発動' matches engine release in R4 (shown at R4)",
+    "A1 charge: hint gone after release",
+    "A1 charge_long[0] desktop: charge hint present",
+    "A1 charge_long[0] desktop: hint names 王の大断ち",
+    "A1 charge_long[0] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":536,\"y\":338.421875,\"w\":206,\"h\":63.4375,\"right\":742,\"bottom\":401.859375}",
+    "A1 charge_long[0] desktop: hint carries ability tags",
+    "A1 charge_long[0] desktop: '発動まであと2ターン' matches engine release in R5 (shown at R4)",
+    "A1 charge_long[1] desktop: charge hint present",
+    "A1 charge_long[1] desktop: hint names 王の大断ち",
+    "A1 charge_long[1] desktop: hint inside 1280x800 viewport, unclipped and uncovered {\"x\":536,\"y\":338.421875,\"w\":206,\"h\":63.4375,\"right\":742,\"bottom\":401.859375}",
+    "A1 charge_long[1] desktop: hint carries ability tags",
+    "A1 charge_long[1] desktop: '次の敵の行動で発動' matches engine release in R5 (shown at R5)",
+    "A1 charge_long: hint gone after release",
+    "A2 desktop: warning log has its own left border {\"warning\":{\"color\":\"rgb(240, 160, 80)\",\"width\":\"3px\",\"style\":\"solid\"},\"normal\":{\"color\":\"rgb(155, 151, 141)\",\"width\":\"0px\",\"style\":\"none\"},\"before\":\"\\\"⚠ \\\"\"}",
+    "A2 desktop: warning log prefixed with ⚠",
+    "A2 desktop: no placeholder in body text (charging)",
+    "A2 mobile: warning log has its own left border {\"warning\":{\"color\":\"rgb(240, 160, 80)\",\"width\":\"3px\",\"style\":\"solid\"},\"normal\":{\"color\":\"rgb(155, 151, 141)\",\"width\":\"0px\",\"style\":\"none\"},\"before\":\"\\\"⚠ \\\"\"}",
+    "A2 mobile: warning log prefixed with ⚠",
+    "A2 mobile: no placeholder in body text (charging)",
+    "A2: no placeholder during release playback",
+    "A2: release text (data keeps placeholder) displays without it",
+    "A3 desktop: button shows CT 残り1",
+    "A3 desktop: cooled-down button is disabled-styled",
+    "A3 desktop: every tag is one line",
+    "A3 desktop: constructed skill has 10 tags (CT at index 5)",
+    "A3 desktop: limitTags keeps a CT tag that sits past the limit",
+    "A3 desktop: CT still visible among 6 shown tags",
+    "A3 desktop: many-tag button tags are one line",
+    "A3 mobile: button shows CT 残り1",
+    "A3 mobile: cooled-down button is disabled-styled",
+    "A3 mobile: every tag is one line",
+    "A3 mobile: constructed skill has 10 tags (CT at index 5)",
+    "A3 mobile: limitTags keeps a CT tag that sits past the limit",
+    "A3 mobile: CT still visible among 6 shown tags",
+    "A3 mobile: many-tag button tags are one line",
+    "A4 desktop: buff, debuff and dot badges rendered on one enemy",
+    "A4 desktop: computed styles pairwise different",
+    "A4 desktop: border style and prefix mark differ without color",
+    "A4 desktop: dot stacks shown as corner badge (2)",
+    "A4 desktop: remaining rounds as 残N",
+    "A4 desktop: badge text contrast >= 4.5 (12.24, 12.18, 12.45)",
+    "A4 mobile: buff, debuff and dot badges rendered on one enemy",
+    "A4 mobile: computed styles pairwise different",
+    "A4 mobile: border style and prefix mark differ without color",
+    "A4 mobile: dot stacks shown as corner badge (2)",
+    "A4 mobile: remaining rounds as 残N",
+    "A4 mobile: badge text contrast >= 4.5 (12.24, 12.18, 12.45)",
+    "A5 375x812 cooldown.session: no horizontal overflow",
+    "A5 375x812 cooldown.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[532.015625,800],\"buttons\":[[594,688],[594,688],[696,791],[696,791]]}",
+    "A5 375x812 charge.steps[0].session: no horizontal overflow",
+    "A5 375x812 charge.steps[0].session: 1/1 action rows fully visible {\"size\":1,\"total\":1,\"deck\":[634.609375,800],\"buttons\":[[696,791],[696,791]]}",
+    "A5 375x812 statuses.session: no horizontal overflow",
+    "A5 375x812 statuses.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[532.015625,800],\"buttons\":[[594,688],[594,688],[696,791],[696,791]]}",
+    "A5 375x812 many_tags: no horizontal overflow",
+    "A5 375x812 many_tags: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[511.765625,800],\"buttons\":[[574,688],[574,688],[696,791],[696,791]]}",
+    "A5 320x640 cooldown.session: no horizontal overflow",
+    "A5 320x640 cooldown.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[360.015625,628],\"buttons\":[[422,516],[422,516],[524,619],[524,619]]}",
+    "A5 320x640 charge.steps[0].session: no horizontal overflow",
+    "A5 320x640 charge.steps[0].session: 1/1 action rows fully visible {\"size\":1,\"total\":1,\"deck\":[462.609375,628],\"buttons\":[[524,619],[524,619]]}",
+    "A5 320x640 statuses.session: no horizontal overflow",
+    "A5 320x640 statuses.session: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[360.015625,628],\"buttons\":[[422,516],[422,516],[524,619],[524,619]]}",
+    "A5 320x640 many_tags: no horizontal overflow",
+    "A5 320x640 many_tags: 2/2 action rows fully visible {\"size\":2,\"total\":2,\"deck\":[339.765625,628],\"buttons\":[[402,516],[402,516],[524,619],[524,619]]}",
+    "A6 desktop: separate ⚠ hazard line",
+    "A6 desktop: warning no longer appended to risk text",
+    "A6 mobile: separate ⚠ hazard line",
+    "A6 mobile: warning no longer appended to risk text",
+    "A7 reduced=false: pulse on ({\"name\":\"combat-charge-pulse\",\"running\":1})",
+    "A7 reduced=true: pulse off ({\"name\":\"none\",\"running\":0})",
+    "no browser exceptions"
+  ],
+  "measurements": {
+    "charge": [
+      {
+        "round": 4,
+        "released": 4,
+        "release": 4,
+        "enemy": "goblin_king:1",
+        "name": "王の大断ち"
+      }
+    ],
+    "charge_long": [
+      {
+        "round": 4,
+        "released": 5,
+        "release": 5,
+        "enemy": "goblin_king:1",
+        "name": "王の大断ち"
+      },
+      {
+        "round": 5,
+        "released": 5,
+        "release": 5,
+        "enemy": "goblin_king:1",
+        "name": "王の大断ち"
+      }
+    ],
+    "a2-desktop": {
+      "warning": {
+        "color": "rgb(240, 160, 80)",
+        "width": "3px",
+        "style": "solid"
+      },
+      "normal": {
+        "color": "rgb(155, 151, 141)",
+        "width": "0px",
+        "style": "none"
+      },
+      "before": "\"⚠ \""
+    },
+    "a2-mobile": {
+      "warning": {
+        "color": "rgb(240, 160, 80)",
+        "width": "3px",
+        "style": "solid"
+      },
+      "normal": {
+        "color": "rgb(155, 151, 141)",
+        "width": "0px",
+        "style": "none"
+      },
+      "before": "\"⚠ \""
+    },
+    "a3-desktop": {
+      "tags": [
+        "CT 残り1"
+      ],
+      "disabled": true,
+      "opacity": "0.45",
+      "border": "dashed",
+      "text": "\n      神聖の庇護\n      \n      CT 残り1\n      あと1ラウンド\n    "
+    },
+    "a3-many-desktop": {
+      "total": 10,
+      "ctIndex": 5,
+      "shown": [
+        "威力 2d6+str/2",
+        "回復 1d4",
+        "命中 90%",
+        "炎",
+        "全体",
+        "CT 残り1"
+      ],
+      "ctVisible": true
+    },
+    "a3-mobile": {
+      "tags": [
+        "CT 残り1"
+      ],
+      "disabled": true,
+      "opacity": "0.45",
+      "border": "dashed",
+      "text": "\n      神聖の庇護\n      \n      CT 残り1\n      あと1ラウンド\n    "
+    },
+    "a3-many-mobile": {
+      "total": 10,
+      "ctIndex": 5,
+      "shown": [
+        "威力 2d6+str/2",
+        "回復 1d4",
+        "命中 90%",
+        "炎",
+        "全体",
+        "CT 残り1"
+      ],
+      "ctVisible": true
+    },
+    "a4-desktop": {
+      "buff": {
+        "color": "rgb(211, 239, 213)",
+        "bg": "rgb(27, 42, 29)",
+        "borderStyle": "solid",
+        "borderColor": "rgb(111, 191, 115)",
+        "mark": "▲",
+        "stacks": "",
+        "rounds": "残3",
+        "contrast": 12.237071050355025,
+        "stacksBox": null,
+        "box": {
+          "x": 536,
+          "y": 327.859375,
+          "w": 79.5625,
+          "h": 21.59375,
+          "right": 615.5625,
+          "bottom": 349.453125
+        }
+      },
+      "debuff": {
+        "color": "rgb(255, 214, 214)",
+        "bg": "rgb(46, 28, 30)",
+        "borderStyle": "dashed",
+        "borderColor": "rgb(224, 112, 112)",
+        "mark": "▼",
+        "stacks": "",
+        "rounds": "残2",
+        "contrast": 12.176342761249831,
+        "stacksBox": null,
+        "box": {
+          "x": 621.5625,
+          "y": 327.859375,
+          "w": 79.5625,
+          "h": 21.59375,
+          "right": 701.125,
+          "bottom": 349.453125
+        }
+      },
+      "dot": {
+        "color": "rgb(255, 226, 189)",
+        "bg": "rgb(46, 34, 20)",
+        "borderStyle": "double",
+        "borderColor": "rgb(240, 160, 80)",
+        "mark": "✹",
+        "stacks": "2",
+        "rounds": "残3",
+        "contrast": 12.446023398064995,
+        "stacksBox": {
+          "x": 596.5625,
+          "y": 351.453125,
+          "w": 15,
+          "h": 15,
+          "right": 611.5625,
+          "bottom": 366.453125
+        },
+        "box": {
+          "x": 536,
+          "y": 355.453125,
+          "w": 71.5625,
+          "h": 25.59375,
+          "right": 607.5625,
+          "bottom": 381.046875
+        }
+      },
+      "playerCategories": [
+        "",
+        "",
+        ""
+      ]
+    },
+    "a4-mobile": {
+      "buff": {
+        "color": "rgb(211, 239, 213)",
+        "bg": "rgb(27, 42, 29)",
+        "borderStyle": "solid",
+        "borderColor": "rgb(111, 191, 115)",
+        "mark": "▲",
+        "stacks": "",
+        "rounds": "残3",
+        "contrast": 12.237071050355025,
+        "stacksBox": null,
+        "box": {
+          "x": 21,
+          "y": 406.75,
+          "w": 79.5625,
+          "h": 21.59375,
+          "right": 100.5625,
+          "bottom": 428.34375
+        }
+      },
+      "debuff": {
+        "color": "rgb(255, 214, 214)",
+        "bg": "rgb(46, 28, 30)",
+        "borderStyle": "dashed",
+        "borderColor": "rgb(224, 112, 112)",
+        "mark": "▼",
+        "stacks": "",
+        "rounds": "残2",
+        "contrast": 12.176342761249831,
+        "stacksBox": null,
+        "box": {
+          "x": 21,
+          "y": 434.34375,
+          "w": 79.5625,
+          "h": 21.59375,
+          "right": 100.5625,
+          "bottom": 455.9375
+        }
+      },
+      "dot": {
+        "color": "rgb(255, 226, 189)",
+        "bg": "rgb(46, 34, 20)",
+        "borderStyle": "double",
+        "borderColor": "rgb(240, 160, 80)",
+        "mark": "✹",
+        "stacks": "2",
+        "rounds": "残3",
+        "contrast": 12.446023398064995,
+        "stacksBox": {
+          "x": 81.5625,
+          "y": 457.9375,
+          "w": 15,
+          "h": 15,
+          "right": 96.5625,
+          "bottom": 472.9375
+        },
+        "box": {
+          "x": 21,
+          "y": 461.9375,
+          "w": 71.5625,
+          "h": 25.59375,
+          "right": 92.5625,
+          "bottom": 487.53125
+        }
+      },
+      "playerCategories": [
+        "",
+        "",
+        ""
+      ]
+    },
+    "a5-375x812-cooldown.session": {
+      "size": 2,
+      "total": 2,
+      "deck": [
+        532.015625,
+        800
+      ],
+      "buttons": [
+        [
+          594,
+          688
+        ],
+        [
+          594,
+          688
+        ],
+        [
+          696,
+          791
+        ],
+        [
+          696,
+          791
+        ]
+      ]
+    },
+    "a5-375x812-charge.steps[0].session": {
+      "size": 1,
+      "total": 1,
+      "deck": [
+        634.609375,
+        800
+      ],
+      "buttons": [
+        [
+          696,
+          791
+        ],
+        [
+          696,
+          791
+        ]
+      ]
+    },
+    "a5-375x812-statuses.session": {
+      "size": 2,
+      "total": 2,
+      "deck": [
+        532.015625,
+        800
+      ],
+      "buttons": [
+        [
+          594,
+          688
+        ],
+        [
+          594,
+          688
+        ],
+        [
+          696,
+          791
+        ],
+        [
+          696,
+          791
+        ]
+      ]
+    },
+    "a5-375x812-many_tags": {
+      "size": 2,
+      "total": 2,
+      "deck": [
+        511.765625,
+        800
+      ],
+      "buttons": [
+        [
+          574,
+          688
+        ],
+        [
+          574,
+          688
+        ],
+        [
+          696,
+          791
+        ],
+        [
+          696,
+          791
+        ]
+      ]
+    },
+    "a5-320x640-cooldown.session": {
+      "size": 2,
+      "total": 2,
+      "deck": [
+        360.015625,
+        628
+      ],
+      "buttons": [
+        [
+          422,
+          516
+        ],
+        [
+          422,
+          516
+        ],
+        [
+          524,
+          619
+        ],
+        [
+          524,
+          619
+        ]
+      ]
+    },
+    "a5-320x640-charge.steps[0].session": {
+      "size": 1,
+      "total": 1,
+      "deck": [
+        462.609375,
+        628
+      ],
+      "buttons": [
+        [
+          524,
+          619
+        ],
+        [
+          524,
+          619
+        ]
+      ]
+    },
+    "a5-320x640-statuses.session": {
+      "size": 2,
+      "total": 2,
+      "deck": [
+        360.015625,
+        628
+      ],
+      "buttons": [
+        [
+          422,
+          516
+        ],
+        [
+          422,
+          516
+        ],
+        [
+          524,
+          619
+        ],
+        [
+          524,
+          619
+        ]
+      ]
+    },
+    "a5-320x640-many_tags": {
+      "size": 2,
+      "total": 2,
+      "deck": [
+        339.765625,
+        628
+      ],
+      "buttons": [
+        [
+          402,
+          516
+        ],
+        [
+          402,
+          516
+        ],
+        [
+          524,
+          619
+        ],
+        [
+          524,
+          619
+        ]
+      ]
+    },
+    "a6-desktop": {
+      "text": "⚠ 無造作に置かれた木箱だが、留め金のあたりに不自然な細工が見える。",
+      "expected": "⚠ 無造作に置かれた木箱だが、留め金のあたりに不自然な細工が見える。",
+      "color": "rgb(240, 160, 80)",
+      "visible": true,
+      "inRisk": false
+    },
+    "a6-mobile": {
+      "text": "⚠ 無造作に置かれた木箱だが、留め金のあたりに不自然な細工が見える。",
+      "expected": "⚠ 無造作に置かれた木箱だが、留め金のあたりに不自然な細工が見える。",
+      "color": "rgb(240, 160, 80)",
+      "visible": true,
+      "inRisk": false
+    },
+    "a7-false": {
+      "name": "combat-charge-pulse",
+      "running": 1
+    },
+    "a7-true": {
+      "name": "none",
+      "running": 0
+    }
+  },
+  "errors": []
+}

@@ -2046,3 +2046,45 @@ ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spa
 .passive-card:hover, .passive-card:focus-visible { border-color: #d5b866; }
 #passiveConfirmation button { margin-right: 12px; padding: 10px 20px; }
 @media (max-width: 520px) { #passiveOptions { grid-template-columns: 1fr; } #passiveDialog { padding: 16px; } }
+/* 057: charge warnings, cooldowns, status categories and hazard lines. */
+:root { --amber: #f0a050; --amber-text: #ffd9a8; }
+.combat-charge { display: block; margin-top: 6px; padding: 5px 7px; border: 1px solid var(--amber); border-left-width: 4px; border-radius: 4px; background: #2a1f12; color: var(--amber-text); font-size: 11px; line-height: 1.4; animation: combat-charge-pulse 1.4s ease-in-out infinite; }
+.combat-charge strong { display: block; color: var(--amber); font-size: 12px; overflow-wrap: anywhere; }
+.combat-charge-timing { display: block; font-weight: 800; }
+.combat-charge-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.combat-charge-tags i { padding: 1px 4px; border: 1px solid rgba(240, 160, 80, .45); border-radius: 3px; color: var(--amber-text); font-size: 9px; font-style: normal; font-weight: 800; line-height: 1.25; }
+@keyframes combat-charge-pulse { 50% { box-shadow: 0 0 0 2px rgba(240, 160, 80, .35); } }
+.combat-log-entry.warning { margin-left: -6px; padding-left: 6px; border-left: 3px solid var(--amber); background: rgba(240, 160, 80, .08); }
+.combat-log-entry.warning span { color: var(--amber-text); }
+.combat-log-entry.warning span::before { content: "⚠ "; color: var(--amber); }
+.combat-effect-tags i, .combat-charge-tags i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-action.on-cooldown { border-style: dashed; }
+.combat-statuses { gap: 6px; }
+.combat-status.status-buff { border: 1px solid #6fbf73; background: #1b2a1d; color: #d3efd5; }
+.combat-status.status-debuff { border: 1px dashed #e07070; background: #2e1c1e; color: #ffd6d6; }
+.combat-status.status-dot { border: 3px double var(--amber); background: #2e2214; color: #ffe2bd; }
+.status-mark { margin-right: 3px; font-size: 9px; }
+.status-rounds { margin-left: 4px; font-size: 10px; font-weight: 800; }
+.status-stacks { position: absolute; top: -7px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #f4e5bf; color: #141618; font-size: 9px; font-weight: 900; line-height: 15px; text-align: center; }
+.combat-status:has(.status-stacks) { margin-right: 4px; }
+.choice-hazard { grid-column: 1 / -1; margin-top: 4px; color: var(--amber); font-size: 12px; font-weight: 700; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .combat-charge { animation: none; } }
+/* Desktop combatant panels have a fixed height: portraits, then descriptions, give way before HP, statuses and charge warnings. */
+@media (width >= 768px) {
+  .combat-enemy .combat-enemy-image, .player-combatant .combat-player-image { flex: 0 1 auto; min-height: 48px; }
+  .combat-enemy > :not(.combat-enemy-image, p, .combat-effect-tags), .player-combatant > :not(.combat-player-image) { flex-shrink: 0; }
+  .combat-enemy > :is(p, .combat-effect-tags) { flex-shrink: 1000; min-height: 0; overflow: hidden; }
+  .player-combatant { display: flex; flex-direction: column; }
+  .player-combatant .combat-player-image { margin: -4px auto 10px; object-fit: contain; }
+  .combat-enemy:has(.combat-charge) > .combatant-side { display: none; }
+  .combat-enemy:has(.combat-charge) > h3 { margin: 4px 0 6px; }
+}
+@media (width < 768px) {
+  .combat-command-deck { max-height: max(34vh, 320px); }
+  .combat-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: 4px; min-height: 0; padding: 6px 7px; }
+  .combat-action > strong { grid-column: 1; overflow-wrap: anywhere; }
+  .combat-action > em { grid-column: 2; grid-row: 1; align-self: center; white-space: nowrap; }
+  .combat-action > .combat-effect-tags, .combat-action > span { grid-column: 1 / -1; }
+  .combat-action > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combat-action .combat-effect-tags { margin-top: 4px; gap: 3px; }
+}
