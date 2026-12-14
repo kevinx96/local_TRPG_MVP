@@ -2004,7 +2004,7 @@ class StateTests(unittest.TestCase):
         expected_groups = {
             "inn": {
                 "ask_ian": ["ask_ian_legend", "ask_ian_advice", "ask_ian_dragon_tale"],
-                "ask_robin": ["invite_robin", "ask_robin_rumor", "ask_robin_stolen_scale"],
+                "ask_robin": ["invite_robin", "ask_robin_rumor", "ask_robin_stolen_scale", "visit_robin_after_escape"],
             },
         }
         expected_once = {
