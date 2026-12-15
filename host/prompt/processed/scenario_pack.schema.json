@@ -82,6 +82,15 @@
                 },
                 "recommended": {
                   "type": "string"
+                },
+                "difficulty_only": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "baby",
+                      "normal"
+                    ]
+                  }
                 }
               }
             }
@@ -105,6 +114,15 @@
                   "type": "string"
                 }
               }
+            }
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
+              ]
             }
           }
         }
@@ -190,6 +208,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
+              ]
+            }
           }
         }
       }
@@ -245,6 +272,15 @@
                     "null"
                   ],
                   "minimum": 0
+                },
+                "difficulty_only": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "baby",
+                      "normal"
+                    ]
+                  }
                 }
               }
             }
@@ -258,7 +294,17 @@
                 "equipment",
                 "material",
                 "loot",
-                "key"
+                "key",
+                "spellbook"
+              ]
+            }
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
               ]
             }
           }
@@ -284,6 +330,56 @@
         },
         "initial_scene": {
           "type": "string"
+        },
+        "difficulty": {
+          "type": "object",
+          "required": [
+            "default",
+            "base",
+            "modes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "default": {
+              "const": "normal"
+            },
+            "base": {
+              "const": "baby"
+            },
+            "modes": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "baby",
+                      "normal"
+                    ]
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "difficulty_only": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "baby",
+                        "normal"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -355,6 +451,15 @@
                   }
                 }
               }
+            }
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
+              ]
             }
           }
         }
@@ -492,6 +597,12 @@
                       "scripted_loss",
                       "guest"
                     ]
+                  },
+                  "encounter_modifiers": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/encounter_modifier"
+                    }
                   }
                 }
               },
@@ -511,6 +622,15 @@
                     },
                     "observe_reveals": {
                       "$ref": "#/$defs/observe_reveals"
+                    },
+                    "difficulty_only": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "baby",
+                          "normal"
+                        ]
+                      }
                     }
                   }
                 }
@@ -550,7 +670,8 @@
                   "equipment",
                   "material",
                   "loot",
-                  "key"
+                  "key",
+                  "spellbook"
                 ]
               },
               "key_item": {
@@ -562,6 +683,25 @@
               "sell_price": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "awakening_only": {
+                "type": "boolean"
+              },
+              "awakening_origin": {
+                "type": "object",
+                "required": [
+                  "item",
+                  "description_suffix"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "description_suffix": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -669,7 +809,37 @@
               "quantity": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "difficulty_only": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "baby",
+                    "normal"
+                  ]
+                }
               }
+            }
+          },
+          "status_immunity": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status_allow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
+              ]
             }
           }
         }
@@ -700,6 +870,15 @@
           "initial_value": {
             "type": "number",
             "default": 8
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
+              ]
+            }
           }
         }
       }
@@ -795,6 +974,15 @@
             "items": {
               "$ref": "#/$defs/combat_skill"
             }
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
+              ]
+            }
           }
         }
       }
@@ -827,6 +1015,274 @@
           "requirements": {},
           "text": {
             "type": "string"
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "baby",
+                "normal"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "difficulty_overlays": {
+      "type": "object",
+      "required": [
+        "normal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "normal": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "entity",
+              "id",
+              "path"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "entity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "set": {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "add": {
+                "type": "number"
+              },
+              "mul": {
+                "type": "number"
+              },
+              "difficulty_only": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "baby",
+                    "normal"
+                  ]
+                }
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "set"
+                ]
+              },
+              {
+                "required": [
+                  "add"
+                ]
+              },
+              {
+                "required": [
+                  "mul"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status_defs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/status_definition"
+      }
+    },
+    "companions": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/record"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "round_start_effects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/companion_effect"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "progression": {
+      "type": "object",
+      "properties": {
+        "level_model": {
+          "enum": [
+            "milestone",
+            "exp"
+          ]
+        },
+        "max_level": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "exp_table": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "exp_rewards": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "level_gains": {
+          "type": "object",
+          "required": [
+            "hero",
+            "cleric",
+            "mage",
+            "thief"
+          ]
+        }
+      }
+    },
+    "class_progression": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "difficulty_only",
+          "actives",
+          "passive_groups",
+          "passives"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "hero",
+              "cleric",
+              "mage",
+              "thief"
+            ]
+          },
+          "difficulty_only": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "normal",
+                "baby"
+              ]
+            }
+          },
+          "actives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "level",
+                "skill"
+              ],
+              "properties": {
+                "level": {
+                  "enum": [
+                    3,
+                    5,
+                    7
+                  ]
+                },
+                "skill": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "passive_groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "level",
+                "options"
+              ],
+              "properties": {
+                "level": {
+                  "enum": [
+                    2,
+                    4,
+                    6,
+                    8
+                  ]
+                },
+                "options": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "passives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "tiers"
+              ],
+              "properties": {
+                "stackable": {
+                  "type": "boolean"
+                },
+                "tiers": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "tier",
+                      "description",
+                      "effects"
+                    ],
+                    "properties": {
+                      "tier": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "effects": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -872,6 +1328,15 @@
         },
         "rare": {
           "type": "boolean"
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
         }
       }
     },
@@ -934,6 +1399,15 @@
         },
         "log_text": {
           "type": "string"
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
         }
       }
     },
@@ -971,6 +1445,15 @@
           "items": {
             "type": "object"
           }
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
         }
       }
     },
@@ -986,7 +1469,13 @@
             "equipment",
             "heal",
             "restore",
-            "damage"
+            "damage",
+            "status",
+            "cleanse",
+            "flee",
+            "shrink",
+            "passive",
+            "permanent"
           ]
         },
         "name": {
@@ -1065,6 +1554,45 @@
               "status"
             ]
           }
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "requires_target_weakness": {
+          "type": "string"
+        },
+        "all_targets": {
+          "type": "boolean"
+        },
+        "on_hit_status": {
+          "$ref": "#/$defs/status_application"
+        },
+        "cleanse": {
+          "$ref": "#/$defs/cleanse"
+        },
+        "self_status": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/status_application"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/status_application"
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     },
@@ -1113,6 +1641,49 @@
         "max_rounds": {
           "type": "integer",
           "minimum": 1
+        },
+        "evade_model": {
+          "enum": [
+            "fixed",
+            "dex"
+          ]
+        },
+        "evade_formula": {
+          "type": "object",
+          "required": [
+            "base",
+            "per_dex",
+            "cap"
+          ],
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "per_dex": {
+              "type": "number"
+            },
+            "cap": {
+              "type": "number"
+            }
+          }
+        },
+        "enemy_accuracy_override": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "total_evade_cap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "temporary_evade_max_rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
         }
       }
     },
@@ -1129,6 +1700,10 @@
         },
         "evade": {
           "type": "integer"
+        },
+        "evade_cap": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },
@@ -1149,6 +1724,45 @@
         },
         "element": {
           "type": "string"
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requires_target_weakness": {
+          "type": "string"
+        },
+        "all_targets": {
+          "type": "boolean"
+        },
+        "on_hit_status": {
+          "$ref": "#/$defs/status_application"
+        },
+        "cleanse": {
+          "$ref": "#/$defs/cleanse"
+        },
+        "self_status": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/status_application"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/status_application"
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     },
@@ -1170,7 +1784,9 @@
             "attack",
             "heal",
             "defend",
-            "status"
+            "status",
+            "cleanse",
+            "stance"
           ]
         },
         "description": {
@@ -1219,6 +1835,57 @@
           "minimum": 1
         },
         "status_effect": {
+          "type": "string"
+        },
+        "cooldown": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requires_target_weakness": {
+          "type": "string"
+        },
+        "all_targets": {
+          "type": "boolean"
+        },
+        "on_hit_status": {
+          "$ref": "#/$defs/status_application"
+        },
+        "cleanse": {
+          "$ref": "#/$defs/cleanse"
+        },
+        "self_status": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/status_application"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/status_application"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
+        },
+        "log_text": {
           "type": "string"
         }
       }
@@ -1324,6 +1991,18 @@
               "type": "array",
               "items": {
                 "$ref": "#/$defs/choice"
+              }
+            },
+            "guidance": {
+              "type": "boolean"
+            },
+            "difficulty_only": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "baby",
+                  "normal"
+                ]
               }
             }
           }
@@ -1431,6 +2110,36 @@
               }
             }
           }
+        },
+        "hazard": {
+          "type": "object",
+          "required": [
+            "kind",
+            "warning"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "trap",
+                "rockfall"
+              ]
+            },
+            "warning": {
+              "type": "string"
+            }
+          }
+        },
+        "guidance": {
+          "type": "boolean"
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
         }
       }
     },
@@ -1438,11 +2147,50 @@
       "type": "object",
       "additionalProperties": true,
       "properties": {
+        "skill": {
+          "enum": [
+            "運動",
+            "軽業",
+            "隠密",
+            "知覚",
+            "洞察",
+            "説得",
+            "信仰",
+            "調査",
+            "魔法学",
+            "はったり"
+          ]
+        },
+        "advantage": {
+          "$ref": "#/$defs/check_conditions"
+        },
+        "disadvantage": {
+          "$ref": "#/$defs/check_conditions"
+        },
         "dice_type": {
           "type": "string"
         },
         "dc": {
           "type": "integer"
+        }
+      }
+    },
+    "check_conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "requirements",
+          "reason"
+        ],
+        "properties": {
+          "requirements": {
+            "$ref": "#/$defs/choice_requirements"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -1478,6 +2226,37 @@
         },
         "next_location": {
           "type": "string"
+        },
+        "damage_player": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "dice": {
+              "type": "string"
+            },
+            "flat": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max_hp_ratio": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "apply_status": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/status_application"
+            }
+          ]
+        },
+        "cleanse": {
+          "$ref": "#/$defs/cleanse"
         }
       }
     },
@@ -1561,6 +2340,10 @@
             "item_quantity_gte": {
               "type": "integer",
               "minimum": 1
+            },
+            "equipped_item": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }
@@ -1632,6 +2415,15 @@
               }
             }
           }
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
         }
       }
     },
@@ -1702,6 +2494,15 @@
           "items": {
             "type": "string"
           }
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
         }
       }
     },
@@ -1739,6 +2540,294 @@
         },
         "failure_text": {
           "type": "string"
+        }
+      }
+    },
+    "status_application": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "chance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "target": {
+          "enum": [
+            "target",
+            "self"
+          ]
+        },
+        "stacks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
+        }
+      }
+    },
+    "status_definition": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "duration",
+        "modifiers",
+        "cleansable"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "dot",
+            "modifier",
+            "skip_turn"
+          ]
+        },
+        "stackable": {
+          "type": "boolean"
+        },
+        "max_stacks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "duration": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "cleansable": {
+          "type": "boolean"
+        },
+        "tick": {
+          "type": "object",
+          "properties": {
+            "damage": {
+              "type": "string"
+            },
+            "element": {
+              "type": "string"
+            },
+            "ignore_defense": {
+              "type": "boolean"
+            }
+          }
+        },
+        "modifiers": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "damage_dealt_multiplier": {
+              "type": "number",
+              "minimum": 0
+            },
+            "accuracy_penalty": {
+              "type": "number"
+            },
+            "evade_bonus": {
+              "type": "number"
+            },
+            "received_damage_multiplier": {
+              "type": "number",
+              "minimum": 0
+            },
+            "damage_taken_multipliers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "skip_chance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "baby",
+              "normal"
+            ]
+          }
+        }
+      }
+    },
+    "cleanse": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "oneOf": [
+            {
+              "const": "all"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "companion_effect": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "scale_from_damage": {
+          "type": "object",
+          "required": [
+            "source",
+            "ratio"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "previous_damage_enemy"
+            },
+            "ratio": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "lethal_awakening": {
+      "type": "object",
+      "required": [
+        "id",
+        "transform_item",
+        "restore",
+        "set_flag",
+        "lock_text",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "transform_item": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          }
+        },
+        "restore": {
+          "type": "object",
+          "required": [
+            "hp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hp": {
+              "const": "full"
+            }
+          }
+        },
+        "set_flag": {
+          "type": "string"
+        },
+        "lock_text": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "encounter_modifier": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "difficulty_only": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "normal",
+              "baby"
+            ]
+          }
+        },
+        "requirements": {
+          "$ref": "#/$defs/choice_requirements"
+        },
+        "lethal_awakening": {
+          "$ref": "#/$defs/lethal_awakening"
+        },
+        "enemy_damage_multiplier": {
+          "type": "number",
+          "minimum": 0
+        },
+        "extra_enemy_skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/combat_skill"
+          }
+        },
+        "log_kind": {
+          "enum": [
+            "support",
+            "warning"
+          ]
         }
       }
     }

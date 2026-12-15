@@ -8,7 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/styles.css?v=20261018-tutorial" />
+    <link rel="stylesheet" href="/static/styles.css?v=20261021-progression-050" />
+    <link rel="preload" as="image" href="/static/images/dice_ruby.webp" />
+    <link rel="preload" as="image" href="/static/images/dice_ruby_cracked.webp" />
+    <link rel="preload" as="image" href="/static/images/dice_tray.webp" />
   </head>
   <body>
 
@@ -21,6 +24,18 @@
         <p class="start-subtitle">AIのGMと紡ぐ、あなただけの冒険</p>
         <div class="start-form">
           <div id="characterCards" class="char-cards" role="group" aria-label="キャラクター"></div>
+          <fieldset class="difficulty-select">
+            <legend class="start-label">難易度</legend>
+            <!-- TODO(design): 難易度の説明文を確定する。 -->
+            <label class="difficulty-option">
+              <input type="radio" name="difficulty" value="baby">
+              <span><strong>やさしい</strong><small>これまでの数値のまま、気軽に物語を楽しめます。</small></span>
+            </label>
+            <label class="difficulty-option">
+              <input type="radio" name="difficulty" value="normal" checked>
+              <span><strong>ふつう</strong><small>準備と判断が勝敗を分ける、標準の難易度です。</small></span>
+            </label>
+          </fieldset>
           <div class="start-identity">
             <div class="start-name">
               <label for="heroNameInput" class="start-label">名前</label>
@@ -98,6 +113,7 @@
           <p class="eyebrow">現在の場面</p>
           <h1 id="sceneTitle">開始準備</h1>
           <div id="enemyPanel" class="enemy-panel" style="display:none"></div>
+          <div id="progressionHud" hidden></div>
         </div>
         <div class="map-controls">
           <div><button id="mapToggleBtn" type="button" class="gal-icon-btn" disabled>MAP</button>
@@ -133,6 +149,7 @@
             <div class="combat-resource hp"><span>HP</span><i><b id="combatPlayerHpBar"></b></i><strong id="combatPlayerHp">0/0</strong></div>
             <div class="combat-resource mp"><span>MP</span><i><b id="combatPlayerMpBar"></b></i><strong id="combatPlayerMp">0/0</strong></div>
             <div class="combat-resource sp"><span>SP</span><i><b id="combatPlayerSpBar"></b></i><strong id="combatPlayerSp">0/0</strong></div>
+            <div id="combatPlayerStatuses" class="combat-statuses"></div>
           </article>
 
           <div class="combat-center">
@@ -162,7 +179,40 @@
       </div>
 
       <!-- Bottom UI Area -->
+      <div id="diceCheckBackdrop" class="dice-check-backdrop" hidden></div>
       <div class="gal-bottom-area">
+        <section id="diceCheckCard" class="dice-check-card" style="display:none" role="dialog" aria-modal="true" aria-labelledby="diceCheckTitle" aria-describedby="diceCheckSummary diceCheckFormula diceCheckAdvantage diceCheckCrucial" tabindex="-1">
+          <h3 id="diceCheckTitle"></h3>
+          <p id="diceCheckSummary"></p>
+          <p id="diceCheckFormula" class="dice-check-formula"></p>
+          <p id="diceCheckAdvantage" hidden></p>
+          <p id="diceCheckCrucial" class="dice-check-crucial" hidden></p>
+          <div id="diceCheckAnimation" class="dice-check-animation" hidden>
+            <div class="dice-check-dice" aria-hidden="true">
+              <div id="diceFirst" class="dice-d20">
+                <div class="dice-shadow"></div>
+                <div class="dice-flight"><div class="dice-body">
+                  <span id="diceNatural" class="dice-number" hidden>?</span>
+                </div></div>
+              </div>
+              <div id="diceSecond" class="dice-d20" hidden>
+                <div class="dice-shadow"></div>
+                <div class="dice-flight"><div class="dice-body">
+                  <span id="diceNaturalSecond" class="dice-number" hidden>?</span>
+                </div></div>
+              </div>
+            </div>
+            <div class="dice-check-result" role="status" aria-live="polite" aria-atomic="true">
+              <p id="diceCalculation" hidden></p>
+              <p id="diceOutcome">判定中…</p>
+              <strong id="diceCritical" hidden></strong>
+            </div>
+          </div>
+          <div id="diceCheckActions" class="dice-check-actions">
+            <button id="diceCheckRoll" class="dice-check-primary" type="button">ダイスを振る</button>
+            <button id="diceCheckCancel" type="button">やめる</button>
+          </div>
+        </section>
         <div id="diceBanner" class="gal-dice-banner" style="display:none" aria-live="polite">
           <span class="dice-roll-face">?</span>
           <span id="diceBannerText" class="dice-banner-text">判定中…</span>
@@ -220,6 +270,8 @@
           <aside class="sidebar">
             <h2 id="characterName" class="char-name-display">アルス</h2>
             <p id="characterDescription">世界を救うため旅立つ若き勇者。</p>
+            <p id="sessionDifficulty" class="session-difficulty"></p>
+            <div id="progressionStatus" hidden></div>
             <div id="companionInfo" class="companion-info" hidden></div>
             <div class="meters">
               <div class="meter-row"><span class="meter-label">HP</span><div class="meter hp-meter"><i id="hpBar"></i></div><strong id="hpText">20/20</strong></div>
@@ -268,7 +320,18 @@
       </div>
     </main>
 
-    <script src="/static/battle-fx.js?v=20261014-companions"></script>
-    <script src="/static/app.js?v=20261018-tutorial"></script>
+    <script src="/static/battle-fx.js?v=20261020-mechanics-051"></script>
+    <dialog id="passiveDialog" aria-labelledby="passiveTitle">
+      <button id="passiveClose" type="button" aria-label="閉じる">×</button>
+      <h2 id="passiveTitle"></h2>
+      <div id="passiveOptions"></div>
+      <div id="passiveConfirmation" hidden>
+        <p>一度選んだパッシブは変更できません。</p>
+        <button id="passiveConfirm" type="button">決定</button>
+        <button id="passiveBack" type="button">戻る</button>
+      </div>
+      <p id="passiveError" role="alert"></p>
+    </dialog>
+    <script src="/static/app.js?v=20261021-progression-050c"></script>
   </body>
 </html>

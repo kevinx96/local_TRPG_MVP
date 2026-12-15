@@ -15,7 +15,10 @@ const state = {
   scenarioPath: "host/prompt/processed/dragon_rpg_hybrid.json",
   lastDiceLogLength: 0,
   lastDiceSignature: "",
+  diceBannerTurn: 0,
   diceAnimationTimer: null,
+  pendingCheck: null,
+  dicePresentation: null,
   nextDiceDc: 0,
   nextDiceType: "1d20",
   character: null,
@@ -72,6 +75,24 @@ const els = {
   diceBanner:      document.querySelector("#diceBanner"),
   diceBannerText:  document.querySelector("#diceBannerText"),
   diceRollFace:    document.querySelector(".dice-roll-face"),
+  diceCheckCard:   document.querySelector("#diceCheckCard"),
+  diceCheckBackdrop: document.querySelector("#diceCheckBackdrop"),
+  diceCheckTitle:  document.querySelector("#diceCheckTitle"),
+  diceCheckSummary: document.querySelector("#diceCheckSummary"),
+  diceCheckFormula: document.querySelector("#diceCheckFormula"),
+  diceCheckAdvantage: document.querySelector("#diceCheckAdvantage"),
+  diceCheckCrucial: document.querySelector("#diceCheckCrucial"),
+  diceCheckActions: document.querySelector("#diceCheckActions"),
+  diceCheckRoll:   document.querySelector("#diceCheckRoll"),
+  diceCheckCancel: document.querySelector("#diceCheckCancel"),
+  diceCheckAnimation: document.querySelector("#diceCheckAnimation"),
+  diceNatural:     document.querySelector("#diceNatural"),
+  diceFirst:       document.querySelector("#diceFirst"),
+  diceSecond:      document.querySelector("#diceSecond"),
+  diceNaturalSecond: document.querySelector("#diceNaturalSecond"),
+  diceCalculation: document.querySelector("#diceCalculation"),
+  diceOutcome:     document.querySelector("#diceOutcome"),
+  diceCritical:    document.querySelector("#diceCritical"),
   logToggleBtn:    document.querySelector("#logToggleBtn"),
   inputToggleBtn:  document.querySelector("#inputToggleBtn"),
   logOverlay:      document.querySelector("#logOverlay"),
@@ -118,6 +139,7 @@ const els = {
   combatPlayerHpBar: document.querySelector("#combatPlayerHpBar"),
   combatPlayerMpBar: document.querySelector("#combatPlayerMpBar"),
   combatPlayerSpBar: document.querySelector("#combatPlayerSpBar"),
+  combatPlayerStatuses: document.querySelector("#combatPlayerStatuses"),
   combatEnemies: document.querySelector("#combatEnemies"),
   combatLog: document.querySelector("#combatLog"),
   combatLogToggle: document.querySelector("#combatLogToggle"),
@@ -226,6 +248,9 @@ function ensureDiceBannerElement() {
 
 async function init() {
   ensureDiceBannerElement();
+  window.addEventListener("resize", () => { closeSkillDetail(); refitCombat(); });
+  // Web fonts change badge widths once they arrive.
+  document.fonts?.ready.then(() => refitCombat());
   restoreGmMode();
   await loadConfig();
   await loadScenarios();
@@ -331,6 +356,8 @@ async function onScenarioChange() {
     const data = await fetchJson(`/api/scenarios/${encodeURIComponent(filename)}`);
     const characters = (data.scenario?.characters || []).filter((char) => char.selectable !== false);
     state.scenarioPath = `host/prompt/processed/${filename}`;
+    // Player statuses arrive without tags/kind; the scenario's status_defs supply them by id.
+    state.statusDefs = Object.fromEntries((data.scenario?.status_defs || []).map((definition) => [definition.id, definition]));
     els.startTitle.textContent = data.scenario?.meta?.title || els.scenarioSelect.selectedOptions[0].textContent;
     document.title = `${els.startTitle.textContent} — AI GM TRPG`;
     renderCharacterCards(characters);
@@ -408,6 +435,7 @@ async function startGame() {
   const backend = els.backendSelect ? els.backendSelect.value : "gemini";
   const model = els.modelSelect ? els.modelSelect.value : "";
   const gmMode = document.querySelector('input[name="gmMode"]:checked')?.value || "semi";
+  const difficulty = document.querySelector('input[name="difficulty"]:checked')?.value || "normal";
   const scenarioPath = state.scenarioPath;
   const selectedCharacter = currentSelectedCharacter();
   const characterId = selectedCharacter?.id || state.selectedCharacterId;
@@ -434,6 +462,7 @@ async function startGame() {
       body: JSON.stringify({
         scenario_path: scenarioPath,
         gm_mode: gmMode,
+        difficulty,
         character_id: characterId,
         character: charPayload,
       }),
@@ -486,6 +515,7 @@ function setStartBusy(busy) {
 /* New session from game screen */
 async function newSession() {
   /* Show start screen again */
+  closeDiceCheck();
   state.pendingChoices = [];
   state.choiceStack = [];
   state.choicesRevealed = false;
@@ -512,43 +542,27 @@ async function newSession() {
 
 async function submitTurn(event) {
   event.preventDefault();
-  if (state.serviceBusy || state.turnBusy) return;
+  if (state.serviceBusy || state.turnBusy || state.pendingCheck) return;
   const text = els.input.value.trim();
   if (!text || !state.sessionId) return;
   els.input.value = "";
-  addMessage("user", "プレイヤー", text);
-  hideChoices();
-  clearPendingChoices();
-  hideDiceBanner();
-  setBusy(true);
-  try {
-    const body = { text };
-    const response = await fetch(`/api/sessions/${state.sessionId}/turn`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!response.ok || !response.body) {
-      throw new Error(await response.text());
-    }
-    renderSession(await response.json());
-  } catch (error) {
-    stopDiceRollAnimation();
-    addMessage("assistant", "GM", `エラー: ${error.message}`);
-  } finally {
-    setBusy(false);
-  }
+  await submitChoice(text);
 }
 
-async function submitChoice(choiceText, actionId = "") {
-  if (state.serviceBusy || state.turnBusy) return;
+async function submitChoice(choiceText, actionId = "", check = null) {
+  if (state.serviceBusy || state.turnBusy || state.pendingCheck) return;
   choiceDebug("submit-choice-start", { choiceText, actionId });
   if (!choiceText || !state.sessionId) return;
+  const previousChoices = {
+    choices: state.pendingChoices, stack: state.choiceStack,
+    portrait: state.choicePortrait, revealed: state.choicesRevealed,
+  };
   addMessage("user", "プレイヤー", choiceText);
+  hideDiceBanner();
   hideChoices();
   clearPendingChoices();
-  hideDiceBanner();
   setBusy(true);
+  if (check && !state.session?.in_combat) startDicePresentation(check, choiceText);
   try {
     const body = { text: choiceText };
     if (actionId) body.action_id = actionId;
@@ -560,11 +574,21 @@ async function submitChoice(choiceText, actionId = "") {
     if (!response.ok) {
       throw new Error(await response.text());
     }
-    renderSession(await response.json());
+    await renderTurnResponse(await response.json(), choiceText);
   } catch (error) {
     choiceDebug("submit-choice-error", { choiceText, error: error.message });
-    stopDiceRollAnimation();
+    closeDiceCheck();
     addMessage("assistant", "GM", `エラー: ${error.message}`);
+    state.pendingChoices = previousChoices.choices;
+    state.choiceStack = previousChoices.stack;
+    state.choicesRevealed = previousChoices.revealed;
+    restoreChoicePortrait(previousChoices.portrait);
+    if (state.choicesRevealed) {
+      renderChoices(state.pendingChoices);
+      els.choicesList.querySelector(".choice-card")?.focus();
+    } else {
+      updateDialogueAdvanceState();
+    }
   } finally {
     setBusy(false);
   }
@@ -583,6 +607,8 @@ function renderSession(session) {
     document.querySelector("#notifications").replaceChildren();
   }
   state.session = session;
+  const difficultyStatus = document.querySelector("#sessionDifficulty");
+  if (difficultyStatus) difficultyStatus.textContent = `難易度：${session.difficulty_label || (session.difficulty === "normal" ? "ふつう" : "やさしい")}`;
   state.sessionId = session.id;
   renderMaps();
   if (els.input) els.input.placeholder = session.free_input_hint || "行動や台詞を自由に入力してください";
@@ -593,7 +619,7 @@ function renderSession(session) {
 
   /* Scene */
   if (els.sceneTitle) {
-    els.sceneTitle.textContent = session.current_location_title || session.current_scene_title || session.current_location || session.current_scene || session.scenario_title || "開始";
+    els.sceneTitle.innerHTML = rubyHtml(session.current_location_title || session.current_scene_title || session.current_location || session.current_scene || session.scenario_title || "開始");
     els.sceneTitle.title = session.current_scene_title && session.current_location_title !== session.current_scene_title
       ? session.current_scene_title
       : "";
@@ -623,11 +649,12 @@ function renderSession(session) {
   if (els.characterName) els.characterName.textContent = character.name || "冒険者";
   if (els.characterDescription) els.characterDescription.textContent = character.description || "";
   renderCharacterAttributes(character.attributes || {});
+  renderProgression(session);
   if (els.companionInfo) {
     const companion = session.companion;
     els.companionInfo.hidden = !companion;
     els.companionInfo.innerHTML = companion
-      ? `${companion.image ? `<img src="${escapeAttr(companion.image)}" alt="" />` : ""}<span>同行者　${escapeHtml(companion.name || companion.id || "不明")}${companion.description ? `<small class="companion-role">${escapeHtml(companion.description)}</small>` : ""}</span>`
+      ? `${companion.image ? `<img src="${escapeAttr(companion.image)}" alt="" />` : ""}<span>同行者　${rubyHtml(companion.name || companion.id || "不明")}${companion.description ? `<small class="companion-role">${rubyHtml(companion.description)}</small>` : ""}</span>`
       : "";
   }
 
@@ -657,11 +684,12 @@ function renderSession(session) {
   renderEnding(session.game_over);
 
   /* Dice log */
-  renderLatestDiceResult(session.dice_log || []);
+  renderLatestDiceResult(session.dice_log || [], (session.messages || []).length);
+  if (session.last_turn_narrated === false) hideDiceBanner();
   renderList(
     els.diceLog,
     (session.dice_log || []).slice(-5).reverse().map(
-      (roll) => `🎲 ${roll.expression}: ${roll.rolls.join(", ")} = ${roll.total}`
+      (roll) => `🎲 ${roll.expression}: ${diceFacesText(roll)} = ${roll.total}`
     ),
     "判定なし",
   );
@@ -671,6 +699,7 @@ function renderSession(session) {
     els.systemLogs,
     (session.system_logs || []).slice(-8).reverse().map((entry) => entry.text),
     "ログなし",
+    true,
   );
 
   /* Messages */
@@ -730,7 +759,7 @@ function renderInventory(items) {
     return;
   }
   // TODO(design): Items without category stay ungrouped until their category is specified.
-  const groups = { consumable: "消耗品", equipment: "装備", material: "素材", loot: "戦利品", key: "重要", "": "" };
+  const groups = { consumable: "消耗品", spellbook: "術式巻物", equipment: "装備", material: "素材", loot: "戦利品", key: "重要", "": "" };
   for (const [category, label] of Object.entries(groups)) {
     const grouped = items.filter(item => (item.category || "") === category);
     if (!grouped.length) continue;
@@ -772,9 +801,10 @@ function renderInventory(items) {
       </div>
       ${hasDetails ? `
         <div class="item-details">
-          ${desc ? `<div class="item-desc">${escapeHtml(desc)}</div>` : ''}
-          ${effect ? `<div class="item-effect">${escapeHtml(effect)}</div>` : ''}
+          ${desc ? `<div class="item-desc">${rubyHtml(desc)}</div>` : ''}
+          ${effect ? `<div class="item-effect">${rubyHtml(effect)}</div>` : ''}
           ${usable ? `<button type="button" class="start-btn item-use">${equippable ? escapeHtml(equipLabel) : "使う"}</button>` : ''}
+          ${item.learn && idle ? `<button type="button" class="start-btn item-learn" ${item.learn.enabled ? "" : "disabled"}>解析する</button><p>${escapeHtml(item.learn.reason || "")}</p>` : ""}
         </div>
       ` : ''}
     `;
@@ -790,11 +820,116 @@ function renderInventory(items) {
       });
     }
     li.querySelector(".item-use")?.addEventListener("click", () => useInventoryItem(item.id || name));
+    li.querySelector(".item-learn")?.addEventListener("click", async event => {
+      event.currentTarget.disabled = true;
+      try {
+        renderSession(await fetchJson(`/api/sessions/${state.sessionId}/items/learn`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item_id: item.id }),
+        }));
+      } catch (error) {
+        showNotification(error.message);
+        event.currentTarget.disabled = !item.learn.enabled;
+      }
+    });
 
     els.inventory.append(li);
     }
   }
 }
+
+let passiveAutoKey = "";
+let passiveSelection = null;
+
+function renderProgression(session) {
+  const panel = document.querySelector("#progressionStatus");
+  const hud = document.querySelector("#progressionHud");
+  const progress = session.progression;
+  panel.hidden = !progress;
+  hud.hidden = !progress;
+  if (!progress) return;
+  const pending = progress.pending || [];
+  const total = progress.exp_to_next === null ? 1 : progress.exp + progress.exp_to_next;
+  hud.innerHTML = `<strong>Lv ${progress.level}</strong>
+    <span>EXP ${progress.exp_to_next === null ? "MAX" : `${progress.exp} / ${total}`}</span>
+    <progress max="${total}" value="${progress.exp_to_next === null ? 1 : progress.exp}" aria-label="EXP"></progress>
+    ${pending.length ? `<span>未選択のパッシブがあります</span><button type="button" ${session.in_combat ? 'disabled title="戦闘終了後に選択できます。"' : ""}>パッシブを選ぶ（${pending.length}）</button>` : ""}`;
+  hud.querySelector("button")?.addEventListener("click", openPassiveDialog);
+  panel.innerHTML = `<strong>Lv ${progress.level}</strong>
+    <span>EXP ${progress.exp_to_next === null ? "MAX" : `${progress.exp} / ${total}`}</span>
+    <progress max="${total}" value="${progress.exp_to_next === null ? 1 : progress.exp}" aria-label="EXP"></progress>
+    ${progress.passives.map(p => `<p title="${escapeAttr(p.description)}">${escapeHtml(p.name)}</p>`).join("")}
+    ${pending.length ? `<p>未選択のパッシブがあります</p><button id="choosePassiveButton" type="button" ${session.in_combat ? "disabled" : ""}>パッシブを選ぶ（${pending.length}）</button>${session.in_combat ? "<small>戦闘終了後に選択できます。</small>" : ""}` : ""}`;
+  document.querySelector("#choosePassiveButton")?.addEventListener("click", openPassiveDialog);
+  const key = `${session.id}:${pending.map(p => p.level).join(",")}`;
+  if (pending.length && !session.in_combat && !session.game_over && passiveAutoKey !== key) {
+    passiveAutoKey = key;
+    // Wait until the result render has completed before opening the choice.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (state.session?.id === session.id && !state.session.in_combat) openPassiveDialog();
+    }));
+  }
+}
+
+function openPassiveDialog() {
+  if (state.session?.in_combat) return;
+  const group = state.session?.progression?.pending?.[0];
+  if (!group) return;
+  const dialog = document.querySelector("#passiveDialog");
+  passiveSelection = null;
+  document.querySelector("#passiveTitle").textContent = `Lv${group.level} パッシブ選択`;
+  document.querySelector("#passiveConfirmation").hidden = true;
+  document.querySelector("#passiveError").textContent = "";
+  const options = document.querySelector("#passiveOptions");
+  options.hidden = false;
+  options.replaceChildren();
+  for (const option of group.options) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "passive-card";
+    const isNew = !option.current_description;
+    const heading = isNew
+      ? `<strong>${escapeHtml(option.next_name)}</strong><span class="passive-badge">新規習得</span>`
+      : `<strong>${escapeHtml(option.name)} → ${escapeHtml(option.next_name)}</strong>`;
+    const description = isNew
+      ? option.next_description
+      : `${option.current_description} → ${option.next_description}`;
+    button.innerHTML = `${heading}<p>${escapeHtml(description)}</p>`;
+    button.addEventListener("click", () => {
+      passiveSelection = { level: group.level, passive_id: option.id };
+      options.hidden = true;
+      document.querySelector("#passiveConfirmation").hidden = false;
+      document.querySelector("#passiveConfirm").focus();
+    });
+    options.append(button);
+  }
+  if (!dialog.open) dialog.showModal();
+}
+
+document.querySelector("#passiveClose").addEventListener("click", () => document.querySelector("#passiveDialog").close());
+document.querySelector("#passiveDialog").addEventListener("click", event => {
+  if (event.target !== event.currentTarget) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+    event.currentTarget.close();
+  }
+});
+document.querySelector("#passiveBack").addEventListener("click", openPassiveDialog);
+document.querySelector("#passiveConfirm").addEventListener("click", async event => {
+  if (!passiveSelection) return;
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const session = await fetchJson(`/api/sessions/${state.sessionId}/passives/choose`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(passiveSelection),
+    });
+    document.querySelector("#passiveDialog").close();
+    renderSession(session);
+  } catch (error) {
+    document.querySelector("#passiveError").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function showNotification(text) {
   const toast = document.createElement("div");
@@ -815,13 +950,13 @@ function renderQuests(quests) {
     card.className = `inventory-item quest-card quest-${quest.kind}`;
     card.dataset.questId = quest.id;
     if (ended) card.open = expanded.has(quest.id);
-    const heading = `<span class="item-qty quest-kind">${labels[quest.kind] || ""}</span> <strong>${escapeHtml(quest.title)}</strong>
+    const heading = `<span class="item-qty quest-kind">${labels[quest.kind] || ""}</span> <strong>${rubyHtml(quest.title)}</strong>
       ${ended ? `<span class="quest-${quest.status}">${quest.status === "completed" ? "達成" : "失敗"}</span>` : ""}`;
     card.innerHTML = `${ended ? `<summary>${heading}</summary>` : `<div>${heading}</div>`}
-      <p class="item-desc">${escapeHtml(quest.description)}</p>
+      <p class="item-desc">${rubyHtml(quest.description)}</p>
       ${quest.clue_count !== undefined ? `<p class="item-desc">手がかり：${quest.clue_count}</p>` : ""}
-      ${(quest.completed_stages || []).map(text => `<p class="quest-done">${escapeHtml(text)}</p>`).join("")}
-      ${quest.current_objective ? `<p>▶ ${escapeHtml(quest.current_objective)}</p>` : ""}`;
+      ${(quest.completed_stages || []).map(text => `<p class="quest-done">${rubyHtml(text)}</p>`).join("")}
+      ${quest.current_objective ? `<p>▶ ${rubyHtml(quest.current_objective)}</p>` : ""}`;
     root.append(card);
   }
 }
@@ -907,7 +1042,7 @@ function renderShop() {
     row.classList.toggle("sold-out", item.stock === 0);
     row.setAttribute("aria-pressed", item.item_id === state.shopItemId);
     row.disabled = state.serviceBusy;
-    row.innerHTML = `<div class="item-name">${escapeHtml(item.name)}</div><div class="item-desc shop-effect">${escapeHtml(item.effect || "")}</div>
+    row.innerHTML = `<div class="item-name">${escapeHtml(item.name)}</div><div class="item-desc shop-effect">${rubyHtml(item.effect || "")}</div>
       <div class="shop-row-bottom"><span class="shop-price ${!selling && item.price > shop.gold ? "unaffordable" : ""}">${item.price} G</span>
       <span class="item-qty">${item.stock === null ? "∞" : `${selling ? "所持：" : "在庫 "}${item.stock}`}</span>
       ${item.stock === 0 ? '<span class="item-desc">売り切れ</span>' : ""}</div>`;
@@ -929,8 +1064,8 @@ function renderShop() {
   const owned = (state.character.inventory || []).find(entry => entry.id === item.item_id || entry.name === item.name)?.quantity || 0;
   const reason = selling ? "" : item.stock === 0 ? "売り切れ" : item.enabled === false ? item.reason : limit < 1 ? shop.poor_line : "";
   if (reason === shop.poor_line) document.querySelector("#shopLine").textContent = shop.poor_line;
-  detail.innerHTML = `<h3>${escapeHtml(item.name)}</h3><p class="item-desc">${escapeHtml(item.description || "")}</p>
-    <p class="item-effect">${escapeHtml(item.effect || "")}</p><p>所持：${owned}</p>
+  detail.innerHTML = `<h3>${escapeHtml(item.name)}</h3><p class="item-desc">${rubyHtml(item.description || "")}</p>
+    <p class="item-effect">${rubyHtml(item.effect || "")}</p><p>所持：${owned}</p>
     <div class="shop-purchase"><div class="shop-quantity">
       <button type="button" class="gal-menu-btn" id="shopMinus" ${state.shopQuantity <= 1 || state.serviceBusy ? "disabled" : ""}>−</button>
       <output>${state.shopQuantity}</output>
@@ -987,7 +1122,7 @@ function renderEnemies(enemies) {
         <span>HP ${hp}/${maxHp}</span>
       </div>
       <div class="enemy-hp"><i style="width:${percent}%"></i></div>
-      ${enemy.description ? `<p>${escapeHtml(enemy.description)}</p>` : ""}
+      ${enemy.description ? `<p>${rubyHtml(enemy.description)}</p>` : ""}
       ${skills ? `<div class="enemy-skills">${skills}</div>` : ""}
     </section>`;
   }).join("");
@@ -1010,16 +1145,250 @@ function stopDiceRollAnimation() {
     state.diceAnimationTimer = null;
   }
   if (els.diceBanner) els.diceBanner.classList.remove("rolling");
+  if (els.diceCheckCard) els.diceCheckCard.classList.remove("rolling", "settling");
+}
+
+function settleDice() {
+  for (const die of [els.diceFirst, els.diceSecond]) {
+    const body = window.getComputedStyle(die.querySelector(".dice-body"));
+    const flight = window.getComputedStyle(die.querySelector(".dice-flight"));
+    const shadow = window.getComputedStyle(die.querySelector(".dice-shadow"));
+    die.style.setProperty("--dice-settle-transform", body.transform);
+    die.style.setProperty("--dice-settle-flight", flight.transform);
+    die.style.setProperty("--dice-settle-shadow-transform", shadow.transform);
+    die.style.setProperty("--dice-settle-shadow-opacity", shadow.opacity);
+  }
+  stopDiceRollAnimation();
+  els.diceCheckCard.classList.add("settling");
+}
+
+function openDiceCheck(choice, focus) {
+  if (!choice.check || state.session?.in_combat || state.turnBusy || state.serviceBusy) return;
+  state.pendingCheck = { choice, focus };
+  showDiceCheckCard(choice.check, choice.text);
+  els.choicesArea.style.display = "none";
+  els.diceCheckActions.hidden = false;
+  els.diceCheckAnimation.hidden = true;
+  els.diceCheckRoll.focus();
+}
+
+function showDiceCheckCard(check, title) {
+  els.diceCheckTitle.innerHTML = rubyHtml(title || "判定");
+  const label = check?.skill ? `${check.skill}（${check.attribute_label}）` : check?.attribute_label || "";
+  els.diceCheckSummary.textContent = check ? `${label}判定　DC ${check.dc}` : "";
+  els.diceCheckFormula.textContent = check
+    ? `${check.dice} ${check.modifier < 0 ? "−" : "＋"} ${Math.abs(check.modifier)}${check.attribute_label ? `（${check.attribute_label}${check.proficiency_bonus ? "＋熟練" : ""}）` : ""}`
+    : "";
+  showDiceAdvantage(check);
+  showDiceCrucial(check);
+  els.diceSecond.hidden = !check?.advantage;
+  for (const die of [els.diceFirst, els.diceSecond]) die.classList.remove("selected", "discarded");
+  els.diceOutcome.classList.remove("success", "failure");
+  els.diceCheckSummary.hidden = !check;
+  els.diceCheckFormula.hidden = !check;
+  els.diceCheckCard.classList.remove("rolling", "settling", "faces-visible", "critical-success", "critical-failure", "crucial-failure", "instant-result");
+  els.diceCheckCard.style.display = "";
+  els.diceCheckBackdrop.hidden = false;
+  els.gameScreen.classList.add("dice-active");
+}
+
+function showDiceAdvantage(check) {
+  els.diceCheckAdvantage.textContent = check?.advantage
+    ? `${check.advantage === "advantage" ? "有利" : "不利"}：${(check.advantage_reasons || []).join("、")}` : "";
+  els.diceCheckAdvantage.hidden = !check?.advantage;
+}
+
+function showDiceCrucial(check) {
+  els.diceCheckCrucial.textContent = check?.crucial
+    ? (check.crucial_reason === "game_over" ? "失敗すると危険" : "失敗すると戦闘") : "";
+  els.diceCheckCrucial.hidden = !check?.crucial;
+}
+
+function selectedDiceFace(roll) {
+  return Number(roll.selected_roll ?? roll.rolls[0]);
+}
+
+function diceFacesText(roll) {
+  return roll.advantage && roll.rolls?.length === 2
+    ? `[${roll.rolls.join(", ")}] → ${selectedDiceFace(roll)}` : (roll.rolls || []).join(" + ");
+}
+
+function showDiceFaces(roll) {
+  els.diceNatural.textContent = String(roll.rolls[0]);
+  els.diceNatural.hidden = false;
+  els.diceSecond.hidden = !(roll.advantage && roll.rolls.length === 2);
+  els.diceNaturalSecond.textContent = String(roll.rolls[1] ?? "?");
+  els.diceNaturalSecond.hidden = els.diceSecond.hidden;
+  for (const number of [els.diceNatural, els.diceNaturalSecond]) {
+    number.classList.toggle("two-digits", number.textContent.length === 2);
+  }
+  els.diceCheckCard.classList.add("faces-visible");
+  [els.diceFirst, els.diceSecond].forEach((die, index) => {
+    die.classList.toggle("selected", !els.diceSecond.hidden && index === roll.selected_index);
+    die.classList.toggle("discarded", !els.diceSecond.hidden && index !== roll.selected_index);
+  });
+}
+
+function cancelDiceCheck() {
+  const pending = state.pendingCheck;
+  if (!pending) return;
+  closeDiceCheck();
+  els.choicesArea.style.display = "";
+  pending.focus?.focus();
+}
+
+function confirmDiceCheck() {
+  const pending = state.pendingCheck;
+  if (!pending || state.turnBusy || state.serviceBusy) return;
+  state.pendingCheck = null;
+  const choice = pending.choice;
+  return submitChoice(choice.text, choice.action_id || choice.id || "", choice.check);
+}
+
+function closeDiceCheck() {
+  const presentation = state.dicePresentation;
+  state.dicePresentation = null;
+  state.pendingCheck = null;
+  stopDiceRollAnimation();
+  presentation?.wake?.();
+  els.diceCheckCard.style.display = "none";
+  els.diceCheckBackdrop.hidden = true;
+  els.gameScreen.classList.remove("dice-active");
+}
+
+function startDicePresentation(check, title) {
+  showDiceCheckCard(check, title);
+  const presentation = {
+    startedAt: performance.now(), minimum: check ? 900 : 600,
+    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    skipped: false, roll: null, wake: null,
+  };
+  state.dicePresentation = presentation;
+  els.diceCheckActions.hidden = true;
+  els.diceCheckAnimation.hidden = false;
+  els.diceNatural.textContent = "?";
+  els.diceNaturalSecond.textContent = "?";
+  els.diceNatural.hidden = true;
+  els.diceNaturalSecond.hidden = true;
+  els.diceCalculation.hidden = true;
+  els.diceCritical.hidden = true;
+  els.diceOutcome.textContent = "判定中…";
+  els.diceCheckCard.focus();
+  if (!presentation.reducedMotion) {
+    els.diceCheckCard.classList.add("rolling");
+  } else {
+    els.diceCheckCard.classList.add("instant-result");
+  }
+  return presentation;
+}
+
+function waitForDice(presentation, milliseconds) {
+  if (state.dicePresentation !== presentation || milliseconds <= 0) return Promise.resolve();
+  return new Promise(resolve => {
+    const timer = window.setTimeout(() => presentation.wake?.(), milliseconds);
+    presentation.wake = () => {
+      window.clearTimeout(timer);
+      presentation.wake = null;
+      resolve();
+    };
+  });
+}
+
+function showDiceCalculation(roll) {
+  const modifier = Number(roll.attr_mod || 0);
+  els.diceCalculation.textContent = `${modifier < 0 ? "−" : "＋"}${Math.abs(modifier)} ＝ ${roll.total}`;
+  els.diceCalculation.setAttribute("aria-label", `${diceFacesText(roll)} ${els.diceCalculation.textContent}`);
+  els.diceCalculation.hidden = false;
+}
+
+function diceCheckSucceeded(roll) {
+  if (roll.outcome) return ["success", "critical_success"].includes(roll.outcome);
+  if (roll.critical_enabled !== false && roll.critical_failure) return false;
+  if (roll.critical_enabled !== false && roll.critical_success) return true;
+  return roll.success === true || Number(roll.total) >= Number(roll.dc);
+}
+
+function showDiceOutcome(roll) {
+  const natural = roll.critical_enabled === false ? null : selectedDiceFace(roll);
+  const success = diceCheckSucceeded(roll);
+  els.diceOutcome.textContent = `DC ${roll.dc}　${success ? "成功" : "失敗"}`;
+  els.diceOutcome.classList.toggle("success", success);
+  els.diceOutcome.classList.toggle("failure", !success);
+  els.diceCritical.textContent = natural === 20 ? "大成功" : natural === 1 ? "大失敗" : "";
+  els.diceCritical.hidden = !els.diceCritical.textContent;
+  els.diceCheckCard.classList.toggle("critical-success", natural === 20);
+  els.diceCheckCard.classList.toggle("critical-failure", natural === 1);
+  els.diceCheckCard.classList.toggle("crucial-failure", roll.crucial === true && !success);
+}
+
+function skipDicePresentation() {
+  const presentation = state.dicePresentation;
+  if (!presentation) return;
+  presentation.skipped = true;
+  stopDiceRollAnimation();
+  els.diceCheckCard.classList.add("instant-result");
+  // Until the response arrives, no final number is known on the client.
+  els.diceNatural.textContent = "?";
+  els.diceNaturalSecond.textContent = "?";
+  if (presentation.roll) {
+    showDiceFaces(presentation.roll);
+    showDiceCalculation(presentation.roll);
+    showDiceOutcome(presentation.roll);
+  }
+  presentation.wake?.();
+}
+
+async function renderTurnResponse(session, title = "判定") {
+  const log = session.dice_log || [];
+  const previousLog = state.session?.dice_log || [];
+  const roll = log[log.length - 1];
+  const isNew = log.length !== previousLog.length || diceSignature(roll) !== diceSignature(previousLog[previousLog.length - 1]);
+  if (!state.session?.in_combat && (!session.in_combat || roll?.crucial === true) && isNew && isCheckRoll(roll)
+      && Number(roll.dc) < 100 && roll.rolls?.length) {
+    document.querySelector("#mapOverlay").style.display = "none";
+    const presentation = state.dicePresentation || startDicePresentation(null, title);
+    presentation.roll = roll;
+    els.diceSecond.hidden = !(roll.advantage && roll.rolls.length === 2);
+    showDiceAdvantage(roll);
+    showDiceCrucial(roll);
+    const immediate = () => presentation.skipped || presentation.reducedMotion;
+    await waitForDice(presentation, immediate() ? 0 : presentation.minimum - (performance.now() - presentation.startedAt));
+    if (state.dicePresentation !== presentation) return;
+    els.diceOutcome.textContent = "";
+    // Settle and fade within 039's existing 200ms face reveal budget.
+    els.diceCheckCard.style.setProperty("--dice-settle-duration", "120ms");
+    els.diceCheckCard.style.setProperty("--dice-number-duration", "80ms");
+    if (immediate()) stopDiceRollAnimation();
+    else settleDice();
+    await waitForDice(presentation, immediate() ? 0 : 120);
+    if (state.dicePresentation !== presentation) return;
+    els.diceCheckCard.classList.remove("settling");
+    showDiceFaces(roll);
+    await waitForDice(presentation, immediate() ? 0 : 80);
+    if (state.dicePresentation !== presentation) return;
+    showDiceCalculation(roll);
+    await waitForDice(presentation, immediate() ? 0 : 200);
+    if (state.dicePresentation !== presentation) return;
+    showDiceOutcome(roll);
+    await waitForDice(presentation, 1200);
+    if (state.dicePresentation !== presentation) return;
+  }
+  closeDiceCheck();
+  renderSession(session);
+  if (!session.in_combat && !session.game_over) {
+    (state.choicesRevealed ? els.choicesList.querySelector(".choice-card") : els.dialogueBox)?.focus();
+  }
 }
 
 function hideDiceBanner() {
   if (els.diceBanner) els.diceBanner.style.display = "none";
 }
 
-function renderLatestDiceResult(diceLog) {
+function renderLatestDiceResult(diceLog, turnKey = 0) {
   if (!Array.isArray(diceLog) || !diceLog.length) {
     state.lastDiceLogLength = 0;
     state.lastDiceSignature = "";
+    hideDiceBanner();
     return;
   }
   const latest = diceLog[diceLog.length - 1];
@@ -1027,7 +1396,12 @@ function renderLatestDiceResult(diceLog) {
   const hasNewRoll = diceLog.length !== state.lastDiceLogLength || signature !== state.lastDiceSignature;
   state.lastDiceLogLength = diceLog.length;
   state.lastDiceSignature = signature;
-  if (!hasNewRoll) return;
+  // The banner belongs to the turn that rolled; a later turn without a new roll clears it.
+  if (!hasNewRoll) {
+    if (turnKey !== state.diceBannerTurn) hideDiceBanner();
+    return;
+  }
+  state.diceBannerTurn = turnKey;
   if (isCheckRoll(latest)) {
     showDiceResult(latest);
   }
@@ -1036,7 +1410,7 @@ function renderLatestDiceResult(diceLog) {
 function diceSignature(roll) {
   if (!roll || typeof roll !== "object") return "";
   const rolls = Array.isArray(roll.rolls) ? roll.rolls.join(",") : "";
-  return [roll.expression || "", rolls, roll.total ?? "", roll.dc ?? "", roll.success ?? ""].join("|");
+  return [roll.created_at || "", roll.expression || "", rolls, roll.total ?? "", roll.dc ?? "", roll.success ?? ""].join("|");
 }
 
 function isCheckRoll(roll) {
@@ -1046,18 +1420,17 @@ function isCheckRoll(roll) {
 function showDiceResult(roll) {
   if (!els.diceBanner || !els.diceRollFace || !els.diceBannerText || !roll) return;
   stopDiceRollAnimation();
-  const rolls = Array.isArray(roll.rolls) ? roll.rolls : [];
   const total = Number(roll.total ?? 0);
   const dc = Number(roll.dc ?? 0);
   const hasCheck = dc > 0;
-  const success = !roll.critical_failure && (roll.success === true || (hasCheck && total >= dc));
+  const success = diceCheckSucceeded(roll);
   els.diceBanner.style.display = "";
   els.diceBanner.classList.toggle("success", hasCheck && success);
   els.diceBanner.classList.toggle("failure", hasCheck && !success);
   els.diceBanner.classList.toggle("neutral", !hasCheck);
   els.diceRollFace.textContent = String(total);
 
-  const parts = [`${roll.expression || "判定"}: ${rolls.join(" + ") || total}`];
+  const parts = [`${roll.expression || "判定"}: ${diceFacesText(roll) || total}`];
   if (typeof roll.attr_mod === "number" && roll.attr_mod !== 0) {
     const sign = roll.attr_mod > 0 ? "+" : "";
     parts.push(`${sign}${roll.attr_mod}`);
@@ -1065,8 +1438,8 @@ function showDiceResult(roll) {
   parts.push(`= ${total}`);
   if (hasCheck) {
     parts.push(` / DC${dc}`);
-    if (roll.critical_success) parts.push("大成功");
-    else if (roll.critical_failure) parts.push("大失敗");
+    if (roll.critical_enabled !== false && roll.critical_success) parts.push("大成功");
+    else if (roll.critical_enabled !== false && roll.critical_failure) parts.push("大失敗");
     else parts.push(success ? "成功" : "失敗");
   }
   els.diceBannerText.textContent = parts.join(" ");
@@ -1122,6 +1495,7 @@ function renderChoices(choices) {
     const text = typeof choice === "string" ? choice : (choice.text || "");
     const preview = typeof choice === "object" ? (choice.preview || "") : "";
     const risk = typeof choice === "object" ? (choice.risk || "") : "";
+    const hazardWarning = typeof choice === "object" ? String(choice.hazard?.warning || "") : "";
     const enabled = typeof choice === "object" && choice.enabled === false ? false : true;
     const disabledReason = typeof choice === "object" ? (choice.disabled_reason || "") : "";
     const unknown = choice.visibility === "unknown";
@@ -1139,19 +1513,29 @@ function renderChoices(choices) {
       card.dataset.choiceParent = "true";
       card.className = `choice-card choice-group ${enabled ? "" : "disabled-choice"}`;
     } else {
-      card.className = `choice-card ${isCombatChoice(text, preview, risk) ? "combat-choice" : ""} ${enabled ? "" : "disabled-choice"}`;
+      card.className = `choice-card ${isCombatChoice(text, preview, [risk, hazardWarning].filter(Boolean).join(" / ")) ? "combat-choice" : ""} ${enabled ? "" : "disabled-choice"}`;
     }
     card.classList.toggle("unknown-choice", unknown);
+    const guidance = choice.guidance === true && !unknown;
+    card.classList.toggle("guidance-choice", guidance);
 
     const riskClass = classifyRisk(risk);
 
     const numberDiv = document.createElement("div");
     numberDiv.className = "choice-number";
     numberDiv.textContent = String(i + 1);
+    if (guidance) {
+      const marker = document.createElement("span");
+      marker.className = "guidance-marker";
+      marker.textContent = "★";
+      marker.setAttribute("role", "img");
+      marker.setAttribute("aria-label", "メイン");
+      numberDiv.prepend(marker);
+    }
 
     const textDiv = document.createElement("div");
     textDiv.className = "choice-text";
-    textDiv.textContent = text;
+    textDiv.innerHTML = rubyHtml(text);
 
     const bodyDiv = document.createElement("div");
     bodyDiv.className = "choice-body";
@@ -1163,10 +1547,11 @@ function renderChoices(choices) {
       hintSpan.textContent = Array.isArray(choice.children) ? `${choice.children.length}件` : "";
       bodyDiv.appendChild(hintSpan);
     }
-    if (preview && !unknown) {
+    // Hazard data repeats its warning as the preview; the warning line replaces that duplicate.
+    if (preview && !unknown && preview !== hazardWarning) {
       const previewDiv = document.createElement("div");
       previewDiv.className = "choice-preview";
-      previewDiv.textContent = preview;
+      previewDiv.innerHTML = rubyHtml(preview);
       bodyDiv.appendChild(previewDiv);
     }
     if (risk && !hasChildren && !unknown) {
@@ -1174,6 +1559,12 @@ function renderChoices(choices) {
       riskSpan.className = `choice-risk ${riskClass}`;
       riskSpan.textContent = risk;
       bodyDiv.appendChild(riskSpan);
+    }
+    if (hazardWarning && !unknown) {
+      const hazardDiv = document.createElement("div");
+      hazardDiv.className = "choice-hazard";
+      hazardDiv.textContent = `⚠ ${hazardWarning}`;
+      bodyDiv.appendChild(hazardDiv);
     }
     if (disabledReason) {
       const reasonSpan = document.createElement("span");
@@ -1200,7 +1591,7 @@ function highlightChoice(card) {
   for (const row of els.choicesList.querySelectorAll(".choice-card")) {
     row.classList.toggle("highlighted", row === card);
   }
-  els.choiceDescription.textContent = card.dataset.description || "";
+  els.choiceDescription.innerHTML = rubyHtml(card.dataset.description || "");
 }
 
 function isCombatChoice(text, preview, risk) {
@@ -1240,7 +1631,7 @@ function renderScenePortraits(session, character) {
   els.spriteLayer.classList.toggle("solo-mode", !dialogueActive && locationNpcs.length === 0 && Boolean(playerImage));
 
   els.locationPortraits.innerHTML = dialogueActive ? "" : locationNpcs.map((npc) => (
-    `<figure class="location-portrait"><img src="${escapeAttr(npc.image)}" alt="" /><figcaption>${escapeHtml(npc.name || "")}</figcaption></figure>`
+    `<figure class="location-portrait"><img src="${escapeAttr(npc.image)}" alt="" /><figcaption>${rubyHtml(npc.name || "")}</figcaption></figure>`
   )).join("");
   els.locationPortraits.dataset.count = String(locationNpcs.length);
   els.locationPortraits.style.display = !dialogueActive && locationNpcs.length ? "" : "none";
@@ -1291,12 +1682,12 @@ function renderEnding(gameOver) {
   els.endingOverlay.classList.toggle("complete", complete);
   const endingLabel = document.querySelector("#endingLabel");
   if (endingLabel) endingLabel.textContent = complete ? "ADVENTURE COMPLETE" : "GAME OVER";
-  els.endingReason.textContent = gameOver.reason || "物語はここで終わりました。";
+  els.endingReason.innerHTML = rubyHtml(gameOver.reason || "物語はここで終わりました。");
   const epilogue = document.querySelector("#endingEpilogue");
   if (epilogue) {
     epilogue.replaceChildren(...(gameOver.epilogue || []).map((line, index) => {
       const item = document.createElement("li");
-      item.textContent = line;
+      item.innerHTML = rubyHtml(line);
       item.style.animationDelay = `${0.6 + index * 0.5}s`;
       return item;
     }));
@@ -1332,12 +1723,14 @@ function revealPendingChoices() {
   choiceDebug("reveal-choices", {
     blocked: state.choicesRevealed || !state.pendingChoices.length,
   });
-  if (state.choicesRevealed || !state.pendingChoices.length) return;
+  if (state.turnBusy || state.pendingCheck || state.choicesRevealed || !state.pendingChoices.length) return;
   state.choicesRevealed = true;
+  hideDiceBanner();
   renderChoices(state.pendingChoices);
 }
 
 function handleChoiceListClick(event) {
+  if (state.turnBusy || state.serviceBusy || state.pendingCheck) return;
   const card = event.target.closest(".choice-card");
   choiceDebug("choice-click", {
     targetTag: event.target?.tagName || "",
@@ -1378,7 +1771,8 @@ function handleChoiceListClick(event) {
   }
 
   const text = card.dataset.choiceText || (typeof choice === "string" ? choice : (choice && typeof choice === "object" ? choice.text : ""));
-  if (text) submitChoice(text, card.dataset.actionId || "");
+  if (choice.check && !state.session?.in_combat) openDiceCheck(choice, card);
+  else if (text) submitChoice(text, card.dataset.actionId || "");
 }
 
 function renderCombat(session) {
@@ -1395,6 +1789,7 @@ function renderCombat(session) {
   }
 
   els.combatScreen.style.display = "";
+  closeSkillDetail();
   if (state.combatLogId !== combat.id) {
     state.combatLogId = combat.id;
     state.combatLogExpanded = false;
@@ -1409,19 +1804,20 @@ function renderCombat(session) {
     state.combatTargetId = alive[0]?.id || "";
   }
   els.combatTitle.textContent = enemies.length
-    ? `VS ${enemies.map((enemy) => enemy.name || enemy.id).join(" / ")}`
+    ? `VS ${enemies.map((enemy) => displayText(enemy.name || enemy.id)).join(" / ")}`
     : "戦闘";
   els.combatRound.textContent = String(combat.round || 1);
-  els.combatPlayerName.textContent = session.character?.name || "冒険者";
+  els.combatPlayerName.textContent = displayText(session.character?.name || "冒険者");
   const playerImage = session.player_portrait_image || session.character?.character_image || "";
   els.combatPlayerImage.src = playerImage;
   els.combatPlayerImage.style.display = playerImage ? "" : "none";
   setCombatResource("PlayerHp", session.character, "hp");
   setCombatResource("PlayerMp", session.character, "mp");
   setCombatResource("PlayerSp", session.character, "sp");
+  els.combatPlayerStatuses.innerHTML = combatStatusMarkup(combat.player_statuses || []);
 
   els.combatEnemies.classList.toggle("many-enemies", enemies.length >= 3);
-  els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id])).join("");
+  els.combatEnemies.innerHTML = enemies.map(enemy => combatEnemyMarkup(enemy, combat.presentation_state?.[enemy.id], combat.round)).join("");
 
   const logs = Array.isArray(combat.log) ? combat.log : [];
   els.combatLog.innerHTML = logs.length
@@ -1441,12 +1837,14 @@ function renderCombat(session) {
     renderCombatTutorial();
     const labels = { victory: "勝利", defeat: "敗北", fled: "撤退成功", purified: "浄化" };
     els.combatResultTitle.textContent = labels[combat.status] || "戦闘終了";
-    els.combatResultText.textContent = combat.result?.summary || "戦闘結果が確定しました。";
+    els.combatResultText.innerHTML = rubyHtml(combat.result?.summary || "戦闘結果が確定しました。");
     els.combatResolveButton.disabled = state.combatBusy || !combat.pending_resolution;
   } else {
     state.combatActions = Array.isArray(combat.actions) ? combat.actions : [];
     renderCombatActions(state.combatActions);
   }
+  // Status rows fold against the final layout, so they are fitted only once everything else is in place.
+  refitCombat();
 }
 
 function renderCombatLogToggle() {
@@ -1456,10 +1854,42 @@ function renderCombatLogToggle() {
 }
 
 function combatLogMarkup(entry) {
-  return `<div class="combat-log-entry ${escapeAttr(entry.kind || "")}" data-event-sequence="${entry.sequence || 0}"><strong>R${entry.round || 1}</strong><span>${escapeHtml(entry.text || "")}</span></div>`;
+  return `<div class="combat-log-entry ${escapeAttr(entry.kind || "")}" data-event-sequence="${entry.sequence || 0}"><strong>R${entry.round || 1}</strong><span>${rubyHtml(entry.text || "")}</span></div>`;
 }
 
-function combatEnemyMarkup(enemy, resources) {
+// Draft data marks unfinished text with a placeholder prefix; it is never shown to the player.
+const PLACEHOLDER_MARK = String.fromCharCode(0x3010, 0x4EEE, 0x3011);
+function displayText(text) {
+  return String(text ?? "").split(PLACEHOLDER_MARK).join("");
+}
+
+// The engine releases a charge in the enemy phase of `release_round` (host/combat.py _enemy_phase),
+// and the player acts first in each round, so the current round's enemy phase is turn 1.
+function chargeTurnsLeft(charging, round) {
+  return Math.max(1, Number(charging?.release_round || 0) - Number(round || 1) + 1);
+}
+
+function chargeTimingText(charging, round) {
+  const turns = chargeTurnsLeft(charging, round);
+  return turns <= 1 ? "次の敵の行動で発動" : `発動まであと${turns}ターン`;
+}
+
+function combatChargeMarkup(enemy, round) {
+  const charging = enemy.charging;
+  if (!charging || typeof charging !== "object") return "";
+  const listed = (enemy.skills || []).find((skill) => skill?.id && skill.id === charging.ability?.id);
+  // public_combat rewrites enemy.skills accuracy to the engine's hit chance; the stored charge keeps the raw value.
+  const ability = { ...(charging.ability || {}), ...(listed?.accuracy !== undefined ? { accuracy: listed.accuracy } : {}) };
+  const name = ability.name || ability.id || "";
+  const tags = abilityTagTexts([ability]);
+  const title = displayText(ability.description || "");
+  return `<span class="combat-charge" role="status" data-turns-left="${chargeTurnsLeft(charging, round)}"${title ? ` title="${escapeAttr(title)}"` : ""}>
+        <strong>⚠ 溜め中：${rubyHtml(name)}</strong>
+        <span class="combat-charge-line"><span class="combat-charge-timing">${escapeHtml(chargeTimingText(charging, round))}</span>${tags.length ? `<span class="combat-charge-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</span>` : ""}</span>
+      </span>`;
+}
+
+function combatEnemyMarkup(enemy, resources, round = state.session?.combat?.round) {
     const hp = Number(enemy.hp || 0);
     const maxHp = Math.max(1, Number(enemy.max_hp || hp || 1));
     const percent = Math.max(0, Math.min(100, (hp / maxHp) * 100));
@@ -1472,10 +1902,12 @@ function combatEnemyMarkup(enemy, resources) {
       data-combat-target="${escapeAttr(enemy.id || "")}" ${defeated ? "disabled" : ""}>
       ${enemyImage}
       <span class="combatant-side">ENEMY</span>
-      <h3>${escapeHtml(enemy.name || enemy.id || "敵")}</h3>
+      <h3>${rubyHtml(enemy.name || enemy.id || "敵")}</h3>
       <div class="combat-resource hp"><span>HP</span><i><b style="width:${percent}%"></b></i><strong>${hp}/${maxHp}</strong></div>
-      ${enemy.description ? `<p>${escapeHtml(enemy.description)}</p>` : ""}
-      ${renderAbilityTags(enemy.skills || [], true)}
+      <span class="combat-statuses">${combatStatusMarkup(enemy.statuses || [])}</span>
+      ${defeated ? "" : combatChargeMarkup(enemy, round)}
+      ${enemy.description ? `<p title="${escapeAttr(displayText(enemy.description))}">${rubyHtml(enemy.description)}</p>` : ""}
+      ${renderEnemySkillTags(enemy.skills || [], defeated ? null : enemy.charging)}
     </button>`;
 }
 
@@ -1484,6 +1916,134 @@ function setCombatResource(suffix, actor, stat) {
   const max = Math.max(1, Number(actor?.[`max_${stat}`] || value || 1));
   els[`combat${suffix}`].textContent = `${value}/${max}`;
   els[`combat${suffix}Bar`].style.width = `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
+}
+
+// Most urgent first: damage over time, other debuffs, buffs, then unclassified; stable within each group.
+function sortStatuses(statuses) {
+  const order = { dot: 0, debuff: 1, buff: 2 };
+  return statuses.map((status, index) => ({ status, index, rank: order[statusCategory(status)] ?? 3 }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index).map((entry) => entry.status);
+}
+
+function combatStatusMarkup(statuses) {
+  return sortStatuses(statuses).map((status, index) => {
+    const stacks = Number(status.stacks || 1);
+    const rounds = status.remaining_rounds;
+    const category = statusCategory(status);
+    const description = displayText(status.description || "");
+    const mark = { buff: "▲", debuff: "▼", dot: "✹" }[category] || "";
+    const name = displayText(status.name || status.id);
+    const hasRounds = rounds !== undefined && rounds !== null;
+    const summary = `${status.icon || "◇"} ${name}${hasRounds ? ` 残${rounds}` : ""}${stacks > 1 ? ` ×${stacks}` : ""}`;
+    return `<span class="combat-status${category ? ` status-${category}` : ""}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="combatSkillDetail" data-status-detail="${index}" data-status-category="${category}" data-summary="${escapeAttr(summary)}" title="${escapeAttr(description)}" data-description="${escapeAttr(description)}">`
+      + `${mark ? `<span class="status-mark" aria-hidden="true">${mark}</span>` : ""}`
+      + `<span class="status-icon" aria-hidden="true">${escapeHtml(status.icon || "◇")}</span><span class="status-name">${escapeHtml(name)}</span>`
+      + `${hasRounds ? `<small class="status-rounds">残${escapeHtml(String(rounds))}</small>` : ""}`
+      + `${stacks > 1 ? `<sup class="status-stacks" aria-label="${stacks}層">${stacks}</sup>` : ""}</span>`;
+  }).join("");
+}
+
+// Classified from the status's own `tags` / `kind`, else the scenario status_defs entry with the same id.
+function statusCategory(status) {
+  const definition = state.statusDefs?.[status?.id] || {};
+  const tags = Array.isArray(status?.tags) ? status.tags : Array.isArray(definition.tags) ? definition.tags : [];
+  const kind = status?.kind || definition.kind;
+  if (tags.includes("buff")) return "buff";
+  if (tags.includes("debuff")) return kind === "dot" ? "dot" : "debuff";
+  return "";
+}
+
+// Everything that folds against the final layout; run after any render, tab, log or viewport change.
+function refitCombat() {
+  fitStatusRows(els.combatScreen);
+  fitChargeRoom();
+  fitCombatLog();
+}
+
+// Narrow screens: a charge warning must be seen without scrolling the enemy area. Two-card layouts first give up
+// portrait height (never below 64px, the same for every card); if a warning is still cut off, it moves up to sit
+// right under its enemy's name and HP so the status row and skill tags are what falls out of view instead. Last, the
+// command deck gives up height, keeping its tabs and one full row of buttons (the rest scrolls inside the deck).
+const CHARGE_PORTRAIT_MIN = 64;
+function fitChargeRoom() {
+  const box = els.combatEnemies;
+  if (!box) return;
+  const deck = document.querySelector(".combat-command-deck");
+  box.classList.remove("portrait-fit", "charge-first");
+  box.style.removeProperty("--enemy-portrait");
+  deck?.style.removeProperty("max-height");
+  const hints = [...box.querySelectorAll(".combat-charge")];
+  if (!hints.length || !matchMedia("(width < 768px)").matches || !box.getClientRects().length) return;
+  const cut = () => Math.max(0, ...hints.map((hint) => hint.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom));
+  if (!box.classList.contains("many-enemies")) {
+    const overflow = Math.max(cut(), box.scrollHeight - box.clientHeight);
+    const portrait = box.querySelector(".combat-enemy-image");
+    if (overflow > 0.5 && portrait) {
+      const height = portrait.getBoundingClientRect().height;
+      box.style.setProperty("--enemy-portrait", `${Math.max(CHARGE_PORTRAIT_MIN, Math.floor(height - overflow - 1))}px`);
+      box.classList.add("portrait-fit");
+    }
+  }
+  if (cut() > 0.5) box.classList.add("charge-first");
+  const firstAction = deck?.querySelector("#combatActions > *");
+  for (let pass = 0; pass < 2 && cut() > 0.5 && firstAction; pass++) {
+    const rect = deck.getBoundingClientRect();
+    const style = getComputedStyle(deck);
+    const floor = firstAction.getBoundingClientRect().bottom - rect.top + deck.scrollTop + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+    const height = Math.max(Math.ceil(floor), Math.floor(rect.height - cut() - 1));
+    if (height >= rect.height - 0.5) break;
+    deck.style.maxHeight = `${height}px`;
+  }
+}
+
+// Narrow screens: a collapsed log squeezed below one whole entry is hidden instead of showing a sliver.
+function fitCombatLog() {
+  const log = els.combatLog;
+  if (!log) return;
+  log.classList.remove("log-squeezed");
+  if (state.combatLogExpanded || !matchMedia("(width < 768px)").matches || !log.getClientRects().length) return;
+  const last = log.lastElementChild;
+  const style = getComputedStyle(log);
+  const need = (last ? last.getBoundingClientRect().height : 0) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  if (log.clientHeight + 0.5 < need) log.classList.add("log-squeezed");
+}
+
+// The "+N" chip opens the folded statuses in the shared detail panel.
+function markStatusMore(more, count) {
+  for (const [name, value] of [["role", "button"], ["tabindex", "0"], ["aria-haspopup", "dialog"], ["aria-expanded", "false"],
+    ["aria-controls", "combatSkillDetail"], ["aria-label", `ほか${count}件の状態`], ["data-status-detail", "more"]]) more.setAttribute(name, value);
+  more.textContent = `+${count}`;
+}
+
+// Status rows keep one line: badges that would wrap fold into a "+N" chip whose title lists them all.
+function fitStatusRows(root) {
+  // The "+N" chips are rebuilt below, so an open status detail would point at stale nodes.
+  if (root?.querySelector("[data-status-detail][aria-expanded=true]")) closeSkillDetail();
+  for (const row of root?.querySelectorAll(".combat-statuses") || []) {
+    row.querySelector(".status-more")?.remove();
+    row.removeAttribute("title");
+    const badges = [...row.querySelectorAll(".combat-status")];
+    badges.forEach((badge) => { badge.hidden = false; });
+    if (badges.length < 2 || !row.getClientRects().length) continue;
+    // The desktop player card has room below its bars; every other status row stays on one line.
+    const maxLines = row.id === "combatPlayerStatuses" && matchMedia("(width >= 768px)").matches ? 3 : 1;
+    const lines = (nodes) => nodes.map((node) => node.getBoundingClientRect().top).sort((x, y) => x - y)
+      .filter((top, index, tops) => index === 0 || top - tops[index - 1] > 4).length;
+    // A fixed-height panel can also run out of room before the line limit.
+    const panel = row.closest(".combatant-panel");
+    const limit = panel ? panel.getBoundingClientRect().bottom - parseFloat(getComputedStyle(panel).paddingBottom) / 2 : Infinity;
+    const wraps = (nodes) => lines(nodes) > maxLines || nodes.some((node) => node.getBoundingClientRect().bottom > limit);
+    if (!wraps(badges)) continue;
+    const more = document.createElement("span");
+    more.className = "status-more";
+    more.title = row.title = badges.map((badge) => badge.dataset.summary).join(" / ");
+    row.append(more);
+    for (let shown = badges.length - 1; shown >= 1; shown--) {
+      badges[shown].hidden = true;
+      markStatusMore(more, badges.length - shown);
+      if (!wraps([...badges.slice(0, shown), more])) break;
+    }
+  }
 }
 
 function renderCombatActions(actions) {
@@ -1500,11 +2060,18 @@ function renderCombatActions(actions) {
   const current = groups.find((group) => group.id === state.combatActionTab);
   const visible = current ? actions.filter((action) => current.types.includes(action.type)) : [];
   els.combatActions.innerHTML = visible.map((action) => {
-    const cost = action.cost ? `${String(action.cost_item_name || action.cost_type || "").toUpperCase()} ${action.cost}` : "";
-    const description = action.enabled === false ? (action.disabled_reason || "使用できません") : (action.description || "");
-    const label = [action.name || action.id || "行動", ...abilityTagTexts([action]), cost, description].filter(Boolean).join(" ");
-    return `<button type="button" class="combat-action" aria-label="${escapeAttr(label)}" data-combat-action-type="${escapeAttr(action.type || "")}" data-combat-action-id="${escapeAttr(action.id || "")}" ${action.enabled === false ? "disabled" : ""}>
-      <strong>${escapeHtml(action.name || action.id || "行動")}</strong>
+    const validTarget = !action.valid_target_ids || action.valid_target_ids.includes(state.combatTargetId);
+    const coolingDown = Number(action.cooldown_remaining || 0) > 0;
+    action = { ...action, enabled: action.enabled !== false && validTarget && !coolingDown,
+      disabled_reason: action.enabled === false ? action.disabled_reason : (!validTarget ? action.target_disabled_reason : ""),
+      accuracy: action.hit_chance_by_target?.[state.combatTargetId] ?? action.accuracy };
+    const cost = action.costs ? Object.entries(action.costs).filter(([, n]) => n > 0).map(([key, n]) => `${key.toUpperCase()} ${n}`).join(" + ")
+      : action.cost ? `${String(action.cost_item_name || action.cost_type || "").toUpperCase()} ${action.cost}` : "";
+    const description = displayText(action.enabled === false ? (action.disabled_reason || "使用できません") : (action.description || ""));
+    const name = displayText(action.name || action.id || "行動");
+    const label = [name, ...abilityTagTexts([action]), cost, description].filter(Boolean).join(" ");
+    return `<button type="button" class="combat-action${coolingDown ? " on-cooldown" : ""}" aria-label="${escapeAttr(label)}" data-combat-action-type="${escapeAttr(action.type || "")}" data-combat-action-id="${escapeAttr(action.id || "")}" ${action.enabled === false ? "disabled" : ""}>
+      <strong>${escapeHtml(name)}</strong>
       ${cost ? `<em>${escapeHtml(cost)}</em>` : ""}
       ${renderAbilityTags([action])}
       <span>${escapeHtml(description)}</span>
@@ -1514,6 +2081,8 @@ function renderCombatActions(actions) {
     if (action.type === "item") prependItemIcon(els.combatActions.children[index].querySelector("strong"), action);
   });
   renderCombatTutorial();
+  // The command deck's height moves the arena's lower edge; refit after every tab or target change.
+  refitCombat();
 }
 
 // The first fight teaches attack -> heal after the slime's acid -> skill. Hints never block other actions.
@@ -1557,35 +2126,219 @@ function renderCombatIntro(combat) {
   const introText = String(combat?.intro_text || "").trim();
   const visible = Boolean(combatId && introText && combat?.status === "active" && state.combatIntroSeenId !== combatId);
   els.combatIntro.dataset.combatId = combatId;
-  els.combatIntroText.textContent = introText;
+  els.combatIntroText.innerHTML = rubyHtml(introText);
   els.combatIntro.style.display = visible ? "" : "none";
   els.combatScreen.classList.toggle("intro-active", visible);
 }
 
-function abilityTagTexts(abilities, compact = false) {
-  const tags = [];
+// Fixed damage wins; otherwise a share of the player's max HP (damage_max_hp_ratio). Zero damage shows no power tag.
+function powerTag(ability) {
+  if (ability?.damage && String(ability.damage).trim() !== "0") return `威力 ${ability.damage}`;
+  const ratio = Number(ability?.damage_max_hp_ratio);
+  return !ability?.damage && ratio > 0 ? `威力 最大HPの${Math.round(ratio * 100)}%` : "";
+}
+
+function abilityTagTexts(abilities) {
+  const all = [];
   for (const ability of abilities || []) {
     if (!ability || typeof ability !== "object") continue;
-    if (ability.damage) tags.push(`威力 ${ability.damage}`);
+    const tags = [];
+    const power = powerTag(ability);
+    if (power) tags.push(power);
     if (ability.healing) tags.push(`回復 ${ability.healing}`);
     if (ability.accuracy !== undefined) tags.push(`命中 ${ability.accuracy}%`);
-    if (ability.element) tags.push(String(ability.element).toUpperCase());
+    if (ability.element) tags.push(elementLabel(ability.element));
     if (ability.all_targets) tags.push("全体");
+    if (Number(ability.cooldown_remaining || 0) > 0) tags.push(`CT 残り${ability.cooldown_remaining}`);
+    else if (ability.cooldown > 0) tags.push(`CT${ability.cooldown}`);
     if (ability.hits_per_element) tags.push(`${ability.hits_per_element}回×${(ability.multi_elements || []).length || 1}属性`);
     if (ability.check?.dc) tags.push(`判定 DC${ability.check.dc}`);
     for (const followup of ability.followups || []) {
       if (followup?.damage) tags.push(`追撃 ${followup.damage}`);
-      if (followup?.element) tags.push(`追撃 ${String(followup.element).toUpperCase()}`);
+      if (followup?.element) tags.push(`追撃 ${elementLabel(followup.element)}`);
     }
-    if (compact && ability.name) tags.unshift(ability.name);
+    all.push(...tags.map(displayText));
   }
-  return tags;
+  return all;
 }
 
-function renderAbilityTags(abilities, compact = false) {
-  const tags = abilityTagTexts(abilities, compact);
+// Keeps the cooldown tag inside the visible limit so a long tag list never hides it.
+function limitTags(tags, limit) {
+  if (tags.length <= limit) return tags;
+  const cooldown = tags.findIndex((tag) => tag.startsWith("CT"));
+  return cooldown < limit ? tags.slice(0, limit) : [...tags.slice(0, limit - 1), tags[cooldown]];
+}
+
+function renderAbilityTags(abilities) {
+  const tags = abilityTagTexts(abilities);
   if (!tags.length) return "";
-  return `<div class="combat-effect-tags">${tags.slice(0, compact ? 4 : 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>`;
+  return `<div class="combat-effect-tags">${limitTags(tags, 6).map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>`;
+}
+
+// What an enemy skill's name tag says on hover: its description, then every tag (hit chance and element included).
+function enemySkillTitle(skill) {
+  return [displayText(skill.description || ""), ...abilityTagTexts([skill])].filter(Boolean).join(" / ");
+}
+
+// One name tag per enemy skill. A lone skill keeps its power, hit chance and element beside the name;
+// several show names only, at most four, with the rest folded into "+N". Name tags and "+N" open the skill detail.
+const ENEMY_SKILL_LIMIT = 4;
+function enemySkillList(skills) {
+  return (skills || []).filter((skill) => skill && typeof skill === "object" && (skill.name || skill.id));
+}
+
+function renderEnemySkillTags(skills, charging = null) {
+  const named = enemySkillList(skills);
+  if (!named.length) return "";
+  // The charge warning already names a lone skill with all its tags; compact desktop cards drop this repeat.
+  const repeat = named.length === 1 && charging?.ability?.id && charging.ability.id === named[0].id;
+  const trigger = (key, label, className, title) => `<span class="skill-tag ${className}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="combatSkillDetail" data-skill-detail="${key}" title="${escapeAttr(title)}">${escapeHtml(label)}</span>`;
+  const nameTag = (skill, index) => trigger(index, displayText(skill.name || skill.id), "skill-name", enemySkillTitle(skill));
+  let tags;
+  if (named.length === 1) {
+    const skill = named[0];
+    const own = [powerTag(skill), skill.accuracy !== undefined ? `命中 ${skill.accuracy}%` : "", skill.element ? elementLabel(skill.element) : ""].filter(Boolean);
+    tags = [nameTag(skill, 0), ...own.map((tag) => `<span class="skill-tag">${escapeHtml(displayText(tag))}</span>`)];
+  } else {
+    const rest = named.slice(ENEMY_SKILL_LIMIT);
+    tags = named.slice(0, ENEMY_SKILL_LIMIT).map(nameTag);
+    if (rest.length) {
+      const title = rest.map((skill) => `${displayText(skill.name || skill.id)}: ${enemySkillTitle(skill)}`).join("\n");
+      tags.push(trigger("rest", `+${rest.length}`, "skill-more", title));
+    }
+  }
+  return `<div class="combat-effect-tags enemy-skill-tags${repeat ? " repeats-charge" : ""}">${tags.join("")}</div>`;
+}
+
+// Read-only detail for one enemy skill: name, description, power / hit / element, and charge or cooldown when active.
+function enemySkillDetailMarkup(enemy, skill) {
+  const tags = abilityTagTexts([{ ...skill, cooldown_remaining: 0 }]).filter((tag) => !tag.startsWith("CT"));
+  const lines = [];
+  const charging = enemy.charging?.ability?.id && enemy.charging.ability.id === skill.id;
+  if (charging) lines.push(`<p class="skill-detail-alert">⚠ 溜め中：${escapeHtml(chargeTimingText(enemy.charging, state.session?.combat?.round))}</p>`);
+  if (Number(skill.cooldown_remaining || 0) > 0) lines.push(`<p class="skill-detail-alert">CT 残り${escapeHtml(String(skill.cooldown_remaining))}</p>`);
+  const description = displayText(skill.description || "");
+  return `<section class="skill-detail-item"><h4>${rubyHtml(skill.name || skill.id)}</h4>`
+    + `${description ? `<p>${rubyHtml(description)}</p>` : ""}`
+    + `${tags.length ? `<div class="skill-detail-tags">${tags.map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>` : ""}`
+    + `${lines.join("")}</section>`;
+}
+
+const STATUS_CATEGORY_LABELS = { buff: "強化効果", debuff: "弱体効果", dot: "継続ダメージ" };
+
+// Read-only detail for one status: name (the icon is itself a kanji, so it is left out), category / remaining rounds / stacks, and the full description.
+function statusDetailMarkup(status) {
+  const rounds = status.remaining_rounds;
+  const stacks = Number(status.stacks || 1);
+  const tags = [
+    STATUS_CATEGORY_LABELS[statusCategory(status)] || "",
+    rounds !== undefined && rounds !== null ? `残り${rounds}ターン` : "",
+    stacks > 1 ? `${stacks}層` : "",
+  ].filter(Boolean);
+  const description = displayText(status.description || "");
+  return `<section class="skill-detail-item status-detail-item"><h4>${escapeHtml(displayText(status.name || status.id))}</h4>`
+    + `${tags.length ? `<div class="skill-detail-tags">${tags.map((tag) => `<i>${escapeHtml(tag)}</i>`).join("")}</div>` : ""}`
+    + `<p>${escapeHtml(description || "説明はありません。")}</p></section>`;
+}
+
+function skillDetailElement() {
+  let panel = document.querySelector("#combatSkillDetail");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "combatSkillDetail";
+    panel.className = "combat-skill-detail";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-live", "polite");
+    panel.hidden = true;
+    els.combatScreen.append(panel);
+  }
+  return panel;
+}
+
+function closeSkillDetail() {
+  const panel = document.querySelector("#combatSkillDetail");
+  if (panel) panel.hidden = true;
+  els.combatScreen?.querySelectorAll("[data-skill-detail][aria-expanded=true], [data-status-detail][aria-expanded=true]").forEach((tag) => tag.setAttribute("aria-expanded", "false"));
+}
+
+// Skill tags and status badges share one detail panel, so opening either closes the other.
+function toggleCombatDetail(trigger) {
+  if (trigger.dataset.statusDetail !== undefined) toggleStatusDetail(trigger);
+  else toggleSkillDetail(trigger);
+}
+
+function toggleStatusDetail(trigger) {
+  const wasOpen = trigger.getAttribute("aria-expanded") === "true";
+  closeSkillDetail();
+  if (wasOpen) return;
+  const combat = state.session?.combat || {};
+  const card = trigger.closest("[data-combat-target]");
+  const owner = trigger.closest("#combatPlayerStatuses") ? combat.player_statuses
+    : (combat.enemies || []).find((candidate) => candidate.id === card?.dataset.combatTarget)?.statuses;
+  const statuses = sortStatuses(owner || []);
+  const key = trigger.dataset.statusDetail;
+  const indexes = key === "more"
+    ? [...trigger.parentElement.querySelectorAll(".combat-status[hidden]")].map((badge) => Number(badge.dataset.statusDetail))
+    : [Number(key)];
+  const shown = indexes.map((index) => statuses[index]).filter(Boolean);
+  if (!shown.length) return;
+  const panel = skillDetailElement();
+  panel.innerHTML = shown.map(statusDetailMarkup).join("");
+  panel.setAttribute("aria-label", key === "more" ? `ほか${shown.length}件の状態` : displayText(shown[0].name || shown[0].id));
+  panel.classList.toggle("compact", shown.length > 1);
+  panel.hidden = false;
+  trigger.setAttribute("aria-expanded", "true");
+  placeSkillDetail(panel, trigger);
+}
+
+function toggleSkillDetail(trigger) {
+  const wasOpen = trigger.getAttribute("aria-expanded") === "true";
+  closeSkillDetail();
+  if (wasOpen) return;
+  const card = trigger.closest("[data-combat-target]");
+  const enemy = (state.session?.combat?.enemies || []).find((candidate) => candidate.id === card?.dataset.combatTarget);
+  if (!enemy) return;
+  const skills = enemySkillList(enemy.skills);
+  const key = trigger.dataset.skillDetail;
+  const shown = key === "rest" ? skills.slice(ENEMY_SKILL_LIMIT) : [skills[Number(key)]].filter(Boolean);
+  if (!shown.length) return;
+  const panel = skillDetailElement();
+  panel.innerHTML = shown.map((skill) => enemySkillDetailMarkup(enemy, skill)).join("");
+  panel.setAttribute("aria-label", key === "rest" ? `${displayText(enemy.name || enemy.id)}の技` : displayText(shown[0].name || shown[0].id));
+  panel.classList.toggle("compact", shown.length > 1);
+  panel.hidden = false;
+  trigger.setAttribute("aria-expanded", "true");
+  placeSkillDetail(panel, trigger);
+}
+
+// Floats above the battle without moving anything: below the tag when it fits above the command deck, else above it.
+function placeSkillDetail(panel, trigger) {
+  const margin = 8;
+  const screen = els.combatScreen.getBoundingClientRect();
+  const deck = document.querySelector(".combat-command-deck");
+  const deckRect = deck && deck.getClientRects().length ? deck.getBoundingClientRect() : null;
+  const floor = Math.min(innerHeight, deckRect ? deckRect.top : innerHeight) - margin;
+  // The MAP / MENU buttons float over the battle screen; stay below them.
+  const hud = [...document.querySelectorAll(".map-controls button")].filter((button) => button.getClientRects().length);
+  const ceiling = Math.max(margin, ...hud.map((button) => button.getBoundingClientRect().bottom + margin));
+  panel.style.maxHeight = `${Math.max(80, floor - ceiling)}px`;
+  panel.style.left = "0px";
+  panel.style.top = "0px";
+  const tag = trigger.getBoundingClientRect();
+  let box = panel.getBoundingClientRect();
+  const left = Math.min(Math.max(margin, tag.left), innerWidth - margin - box.width);
+  const below = floor - tag.bottom - 4;
+  const above = tag.top - 4 - ceiling;
+  // Too tall for either side: scroll inside on the roomier side rather than cover the trigger.
+  if (box.height > below && box.height > above && Math.max(below, above) >= 80) {
+    panel.style.maxHeight = `${Math.max(below, above)}px`;
+    box = panel.getBoundingClientRect();
+  }
+  let top = tag.bottom + 4;
+  if (top + box.height > floor) top = tag.top - 4 - box.height;
+  top = Math.min(Math.max(ceiling, top), floor - box.height);
+  panel.style.left = `${left - screen.left + els.combatScreen.scrollLeft}px`;
+  panel.style.top = `${top - screen.top + els.combatScreen.scrollTop}px`;
 }
 
 async function submitCombatAction(actionType, actionId) {
@@ -1668,11 +2421,11 @@ function addMessage(role, speaker, text) {
 
   const speakerNode = document.createElement("span");
   speakerNode.className = "speaker";
-  speakerNode.textContent = speaker || (role === "user" ? "プレイヤー" : "GM");
+  speakerNode.innerHTML = rubyHtml(speaker || (role === "user" ? "プレイヤー" : "GM"));
 
   const textNode = document.createElement("div");
   textNode.className = "text";
-  textNode.textContent = text || "";
+  textNode.innerHTML = rubyHtml(text || "");
 
   node.append(speakerNode, textNode);
   if (els.messages) {
@@ -1681,8 +2434,8 @@ function addMessage(role, speaker, text) {
   }
 
   // Update galgame dialog box
-  if (els.speakerName) els.speakerName.textContent = speaker || (role === "user" ? "プレイヤー" : "GM");
-  if (els.messageText) els.messageText.textContent = text || "";
+  if (els.speakerName) els.speakerName.innerHTML = rubyHtml(speaker || (role === "user" ? "プレイヤー" : "GM"));
+  if (els.messageText) els.messageText.innerHTML = rubyHtml(text || "");
 
   return textNode;
 }
@@ -1691,12 +2444,13 @@ function addMessage(role, speaker, text) {
    GENERIC LIST RENDERER
    ═══════════════════════════════════════════════════ */
 
-function renderList(target, items, emptyText) {
+function renderList(target, items, emptyText, rich = false) {
   target.innerHTML = "";
   const values = items.length ? items : [emptyText];
   for (const item of values) {
     const li = document.createElement("li");
-    li.textContent = item;
+    if (rich) li.innerHTML = rubyHtml(item);
+    else li.textContent = item;
     target.append(li);
   }
 }
@@ -1728,6 +2482,53 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// Proper names show their English spelling with the katakana as ruby; element labels keep the kanji with the id as ruby.
+// Only the first mention in each block carries the ruby; later names stay in English.
+let rubyCache = { source: undefined, pattern: null, lookup: new Map() };
+
+function rubyMatcher() {
+  const ruby = state.session?.ruby;
+  if (rubyCache.source === ruby) return rubyCache;
+  const lookup = new Map();
+  for (const [kana, english] of Object.entries(ruby?.names || {})) {
+    const entry = { key: english, first: `<ruby>${escapeHtml(english)}<rt>${escapeHtml(kana)}</rt></ruby>`, rest: escapeHtml(english) };
+    lookup.set(kana, entry);
+    lookup.set(english, entry);
+  }
+  const elements = new Map(Object.entries(ruby?.elements || {}).map(([id, label]) =>
+    [`${label}属性`, { key: id, first: `<ruby>${escapeHtml(label)}<rt>${escapeHtml(id)}</rt></ruby>属性`, rest: `${escapeHtml(label)}属性` }]));
+  const alternation = (keys) => [...keys].sort((a, b) => b.length - a.length).map(escapeRegExp).join("|");
+  const parts = [];
+  if (lookup.size) parts.push(`(?<![ァ-ヶーA-Za-z])(?:${alternation(lookup.keys())})(?![ァ-ヶーA-Za-z])`);
+  if (elements.size) parts.push(alternation(elements.keys()));
+  elements.forEach((entry, key) => lookup.set(key, entry));
+  rubyCache = { source: ruby, lookup, pattern: parts.length ? new RegExp(parts.join("|"), "g") : null };
+  return rubyCache;
+}
+
+function rubyHtml(text) {
+  const html = escapeHtml(displayText(text));
+  const { pattern, lookup } = rubyMatcher();
+  if (!pattern) return html;
+  const seen = new Set();
+  return html.replace(pattern, (term) => {
+    const entry = lookup.get(term);
+    if (!entry) return term;
+    if (seen.has(entry.key)) return entry.rest;
+    seen.add(entry.key);
+    return entry.first;
+  });
+}
+
+function elementLabel(element) {
+  const id = String(element || "");
+  return state.session?.ruby?.elements?.[id] || id.toUpperCase();
+}
+
+function escapeRegExp(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function escapeAttr(value) {
   return escapeHtml(value).replaceAll('"', "&quot;");
 }
@@ -1737,6 +2538,31 @@ function escapeAttr(value) {
    ═══════════════════════════════════════════════════ */
 
 els.form.addEventListener("submit", submitTurn);
+els.diceCheckRoll.addEventListener("click", confirmDiceCheck);
+els.diceCheckCancel.addEventListener("click", cancelDiceCheck);
+document.addEventListener("click", event => {
+  if (state.dicePresentation || (state.pendingCheck && !els.diceCheckCard.contains(event.target))) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    skipDicePresentation();
+  }
+}, true);
+document.addEventListener("keydown", event => {
+  if (!state.pendingCheck && !state.dicePresentation) return;
+  if (!["Enter", " ", "Escape", "Tab"].includes(event.key)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.repeat) return;
+  if (state.dicePresentation) {
+    if (event.key !== "Tab") skipDicePresentation();
+  } else if (event.key === "Escape") {
+    cancelDiceCheck();
+  } else if (event.key === "Tab") {
+    (document.activeElement === els.diceCheckRoll ? els.diceCheckCancel : els.diceCheckRoll).focus();
+  } else {
+    confirmDiceCheck();
+  }
+}, true);
 els.startButton.addEventListener("click", startGame);
 els.newSessionButton.addEventListener("click", newSession);
 if (els.endingRestartButton) els.endingRestartButton.addEventListener("click", newSession);
@@ -1803,12 +2629,20 @@ if (els.choicesList) {
 }
 if (els.combatScreen) {
   els.combatScreen.addEventListener("click", (event) => {
+    // Skill tags and status badges only open their detail: no target change, no action.
+    const detail = event.target.closest("[data-skill-detail], [data-status-detail]");
+    if (detail) {
+      toggleCombatDetail(detail);
+      return;
+    }
+    if (!event.target.closest("#combatSkillDetail")) closeSkillDetail();
     const target = event.target.closest("[data-combat-target]");
     if (target && !target.disabled) {
       state.combatTargetId = target.dataset.combatTarget || "";
       els.combatEnemies.querySelectorAll(".combat-enemy").forEach((enemy) => {
         enemy.classList.toggle("selected", enemy.dataset.combatTarget === state.combatTargetId);
       });
+      renderCombatActions(state.combatActions);
       return;
     }
     const tab = event.target.closest("[data-combat-tab]");
@@ -1823,12 +2657,33 @@ if (els.combatScreen) {
     }
   });
 }
+if (els.combatScreen) {
+  els.combatScreen.addEventListener("keydown", (event) => {
+    const detail = event.target.closest?.("[data-skill-detail], [data-status-detail]");
+    if (detail && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) toggleCombatDetail(detail);
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || document.querySelector("#combatSkillDetail")?.hidden !== false) return;
+    const open = els.combatScreen.querySelector("[data-skill-detail][aria-expanded=true], [data-status-detail][aria-expanded=true]");
+    closeSkillDetail();
+    open?.focus();
+  });
+  // Clicks outside the battle screen close the detail too.
+  document.addEventListener("click", (event) => {
+    if (!els.combatScreen.contains(event.target)) closeSkillDetail();
+  });
+}
 if (els.combatResolveButton) els.combatResolveButton.addEventListener("click", resolveCombatResult);
 if (els.combatLogToggle) {
   els.combatLogToggle.parentElement.addEventListener("click", () => {
     if (!window.matchMedia("(width < 768px)").matches) return;
     state.combatLogExpanded = !state.combatLogExpanded;
     renderCombatLogToggle();
+    refitCombat();
     els.combatLog.scrollTop = state.combatLogExpanded ? 0 : els.combatLog.scrollHeight;
     if (state.combatLogExpanded) els.combatLogToggle.scrollIntoView({ block: "start" });
   });
@@ -1926,7 +2781,7 @@ function renderMaps(selectedId) {
         return;
       }
       state.turnBusy = true;
-      try { renderSession(await serviceRequest('map/move', {node_id: node.id})); }
+      try { await renderTurnResponse(await serviceRequest('map/move', {node_id: node.id})); }
       catch (error) { document.querySelector('#mapDetail').textContent = error.message; }
       finally { state.turnBusy = false; }
     });

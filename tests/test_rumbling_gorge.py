@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from scripts.scenario.holy_sword_049 import migrate as holy_sword
+from scripts.scenario.levels_skills_v2 import migrate as levels
+
 import json
 import random
 import unittest
@@ -12,6 +15,8 @@ from scripts.balance import gorge, liese
 from scripts.balance.checkpoints import DEFAULT_SCENARIO, fresh_session
 from scripts.scenario.rumbling_gorge import BATTLES, CLUES, DESCRIPTIONS, ENEMIES, apply
 from tests.test_map_layout import edge_node_collisions
+
+from scripts.scenario.spring_postgame import apply as apply_spring_postgame
 
 
 class RumblingGorgeTests(unittest.TestCase):
@@ -194,7 +199,7 @@ class RumblingGorgeTests(unittest.TestCase):
         self.resolve(session, "gorge_to_rockfall")
         choices = {c["action_id"]: c for c in self.choices(session)}
         self.assertEqual(choices["fight_gorge_rockfall_path"]["risk"], "危険（戦闘）")
-        self.assertEqual(choices["sneak_gorge_rockfall_path"]["risk"], "1d20+dex判定（DC13）")
+        self.assertEqual(choices["sneak_gorge_rockfall_path"]["risk"], "隠密（敏捷）判定・DC10")
         self.assertFalse(combat.ensure_combat_started(session))
 
     def test_water_curtain_reduces_actual_multi_hit_attacks_without_affecting_outgoing_damage(self):
@@ -284,7 +289,7 @@ class RumblingGorgeTests(unittest.TestCase):
 
     def test_outside_comparison_covers_every_non_scripted_companion_encounter(self):
         locations = set(gorge.outside_locations(self.pack))
-        self.assertEqual(len(locations), 32)
+        self.assertEqual(len(locations), 33)
         self.assertTrue({"merchant_battle", "mansion_corridor", "inn_night_ambush", "grave_chapel", "draco_battle"} <= locations)
         self.assertFalse(locations & {"xanxus_battle", "warlock_rescue_battle", *gorge.BATTLES})
 
@@ -294,6 +299,22 @@ class RumblingGorgeTests(unittest.TestCase):
             pack = json.loads(DEFAULT_SCENARIO.with_name(filename).read_text(encoding="utf-8"))
             upgraded = deepcopy(pack)
             apply(upgraded)
+            apply_spring_postgame(upgraded)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            upgraded = normal_tuning(upgraded)
+            upgraded = holy_sword(levels(upgraded))
+            from scripts.scenario.mina_reborrow_055 import migrate as mina_reborrow
+            upgraded = mina_reborrow(upgraded)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            upgraded = normal_tuning(upgraded)
+            from scripts.scenario.status_content_054 import migrate as status_content
+            from scripts.scenario.chain_tail import replay_after_052
+            upgraded = replay_after_052(normal_tuning(status_content(upgraded)))
+            # Legacy migrations reappend overrides; compare their full content in the source order.
+            order = {(e["entity"], e["id"], e["path"]): i
+                     for i, e in enumerate(pack["difficulty_overlays"]["normal"])}
+            upgraded["difficulty_overlays"]["normal"].sort(
+                key=lambda e: order.get((e["entity"], e["id"], e["path"]), len(order)))
             self.assertEqual(upgraded, pack)
             for loc in pack["locations"]:
                 if loc["id"] in DESCRIPTIONS:

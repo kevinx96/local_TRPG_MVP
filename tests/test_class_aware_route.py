@@ -6,13 +6,14 @@ import unittest
 from unittest.mock import patch
 
 from host import combat, state
+from spring_legacy_balance import legacy_spring_balance_pack
 from scripts.balance import checkpoints, class_aware, route
 
 
 class ClassAwareRouteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.pack = state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO)
+        cls.pack = legacy_spring_balance_pack(state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO))
         cls.cp = json.loads(checkpoints.DEFAULT_CHECKPOINTS.read_text(encoding="utf-8"))
 
     def session(self, location: str, character: str = "thief", **attributes: int):
@@ -22,15 +23,15 @@ class ClassAwareRouteTests(unittest.TestCase):
         session["character"].update(hp=20, max_hp=20)
         return session
 
-    def test_check_distribution_uses_full_attribute_and_naturals(self):
+    def test_check_distribution_uses_v2_modifier_and_naturals(self):
         session = self.session("valley_entrance", dex=4)
         result = class_aware.check_distribution(session, "1d20+dex", 14)
         probabilities = {k: v[0] for k, v in result.items()}
-        self.assertEqual(probabilities, {"critical_failure": .05, "failure": .4, "success": .5, "critical_success": .05})
-        self.assertEqual(result["success"][1] + 4, 14)
+        self.assertEqual(probabilities, {"critical_failure": .05, "failure": .6, "success": .3, "critical_success": .05})
+        self.assertEqual(result["success"][1], 14)
         plain = class_aware.check_distribution(session, "1d20+dex", 14, critical=False, natural_one_fails=True)
-        self.assertAlmostEqual(plain["success"][0], .55)
-        self.assertAlmostEqual(plain["failure"][0], .45)
+        self.assertAlmostEqual(plain["success"][0], .35)
+        self.assertAlmostEqual(plain["failure"][0], .65)
         self.assertAlmostEqual(class_aware.check_distribution(session, "1d30", 4, critical=False)["success"][0], 27 / 30)
 
     def test_resource_score_counts_consumables_and_death(self):
@@ -56,9 +57,12 @@ class ClassAwareRouteTests(unittest.TestCase):
             values = class_aware.Evaluator(depth=0).values(session, "valley_entrance")
         score = class_aware.resource_score(session)
         self.assertAlmostEqual(values["fight"], .5)
-        self.assertAlmostEqual(values["sneak"], .55 * score + .45 * .25)
+        self.assertAlmostEqual(values["sneak"], .65 * score + .35 * .25)
         self.assertIn(True, seen)
 
+    # E's scouting macros (call_*) change the follow-up values; pin the original options here.
+    @patch.dict(class_aware.NODES, {"burning_house": [option for option in class_aware.NODES["burning_house"]
+                                                      if not option[0].startswith("call_")]})
     def test_retry_check_value_and_lethal_attempts(self):
         session = self.session("burning_house", str=8, dex=16)
         evaluator = class_aware.Evaluator(["riku"], depth=0)
@@ -66,12 +70,12 @@ class ClassAwareRouteTests(unittest.TestCase):
         self.assertEqual(set(values), {"beam", "climb"})
         score = class_aware.resource_score(session)
         # Past the lookahead a still-blocked node is worth 0.
-        self.assertAlmostEqual(values["climb"], .95 * score)
-        self.assertAlmostEqual(values["beam"], .8 * score)
+        self.assertAlmostEqual(values["climb"], .8 * score)
+        self.assertAlmostEqual(values["beam"], .55 * score)
         hurt = class_aware.clone(session)
         hurt["character"]["hp"] -= 3
         deeper = class_aware.Evaluator(["riku"], depth=1).values(session, "burning_house")
-        self.assertAlmostEqual(deeper["climb"], .95 * score + .05 * .95 * class_aware.resource_score(hurt))
+        self.assertAlmostEqual(deeper["climb"], .8 * score + .2 * .8 * class_aware.resource_score(hurt))
         self.assertLess(deeper["beam"], deeper["climb"])
         session["character"]["hp"] = 4
         self.assertEqual([o[0] for o in class_aware.node_options(session, "burning_house", frozenset({"riku"}))], ["climb"])
@@ -138,6 +142,17 @@ class ClassAwareRouteTests(unittest.TestCase):
         ])
         self.assertEqual(stats["decisions"], {"burning_house": {"climb": 2, "beam": 1}})
         self.assertEqual(stats["first_choice_per_trial"], {"burning_house": {"climb": 1, "beam": 1}})
+
+
+class CurrentSpringTests(unittest.TestCase):
+    def test_old_run_rest_finishes_in_current_topology(self):
+        for decisions in ('backbone', 'class_aware'):
+            run = class_aware.Run(state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO), [], 'hero', 4, decisions=decisions)
+            run.session['world_state'] = {'scene_id': 'dark_forest', 'location_id': 'elf_spring'}
+            run.session['character'].update(hp=100, max_hp=500)
+            run.rest_point()
+            self.assertEqual(run.location, 'forest_wolves')
+            self.assertEqual(len(run.rests), 1)
 
 
 if __name__ == "__main__":

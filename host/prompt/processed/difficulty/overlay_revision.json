@@ -1,0 +1,10 @@
+{
+  "dragon_rpg.json": {
+    "content_revision": "2026-12-14-combat-text-061",
+    "overlay_sha256": "ad3e0ff258ef802075efc5e40584ef55b25d813317150a13e37d98e88e5a0932"
+  },
+  "dragon_rpg_hybrid.json": {
+    "content_revision": "2026-12-14-combat-text-061",
+    "overlay_sha256": "ad3e0ff258ef802075efc5e40584ef55b25d813317150a13e37d98e88e5a0932"
+  }
+}

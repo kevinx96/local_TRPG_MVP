@@ -5,6 +5,7 @@ import unittest
 from host import state
 from scripts.balance import checkpoints
 from scripts.scenario.epilogues import EPILOGUES
+from scripts.scenario.story_polish_058 import NEW_EPILOGUE_IDS
 
 
 def _session(filename="dragon_rpg.json"):
@@ -25,7 +26,14 @@ class EpilogueTests(unittest.TestCase):
     def test_both_packs_carry_the_same_epilogues(self):
         for filename in ("dragon_rpg.json", "dragon_rpg_hybrid.json"):
             with self.subTest(pack=filename):
-                self.assertEqual(_session(filename)["scenario_pack"]["epilogues"], EPILOGUES)
+                entries = _session(filename)["scenario_pack"]["epilogues"]
+                self.assertEqual([{k: v for k, v in entry.items() if k != "npc_ids_required"}
+                                  for entry in entries if entry["id"] not in {"town_blood", "defeated_xanxus", *NEW_EPILOGUE_IDS}],
+                                 EPILOGUES)
+                # 058 entries are pinned in test_story_polish_058.
+                self.assertEqual(sum(entry["id"] in NEW_EPILOGUE_IDS for entry in entries), len(NEW_EPILOGUE_IDS))
+                self.assertEqual(sum(entry["id"] == "town_blood" for entry in entries), 1)
+                self.assertEqual(sum(entry["id"] == "defeated_xanxus" for entry in entries), 1)
 
     def test_lines_follow_earned_flags_including_flags_set_in_the_final_delta(self):
         lines = _end(_session(), "draco_defeated_with_ignis",

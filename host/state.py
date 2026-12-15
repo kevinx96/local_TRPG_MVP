@@ -15,6 +15,7 @@ from typing import Any, Optional, Union
 from .intent_resolver import resolve_intent
 from .item_mechanics import equipped_items, item_combat_spec, item_slot, structured_item_effect
 from .quests import public_quests, record_quest_changes
+from . import progression
 from .maps import public_maps
 from .shops import item_category
 from .scenario_context import (
@@ -79,7 +80,7 @@ DEFAULT_CHARACTER: dict[str, Any] = {
     "attributes": {},
     "skills": [],
     "inventory": [
-        {"name": "鉄の剣", "description": DEFAULT_ITEM_CATALOG["鉄の剣"]["description"], "effect": "通常攻撃 1d8+str/3ダメージ / 命中率90% / physical属性", "combat": deepcopy(DEFAULT_ITEM_CATALOG["鉄の剣"]["combat"]), "quantity": 1},
+        {"name": "鉄の剣", "description": DEFAULT_ITEM_CATALOG["鉄の剣"]["description"], "effect": "通常攻撃 1d8+str/3ダメージ / 命中率90% / 物理属性", "combat": deepcopy(DEFAULT_ITEM_CATALOG["鉄の剣"]["combat"]), "quantity": 1},
         {"name": "革の鎧", "description": DEFAULT_ITEM_CATALOG["革の鎧"]["description"], "effect": "被ダメージを1軽減", "combat": deepcopy(DEFAULT_ITEM_CATALOG["革の鎧"]["combat"]), "quantity": 1},
         {"name": "薬草", "description": DEFAULT_ITEM_CATALOG["薬草"]["description"], "effect": "HPを10回復 / 消耗品", "combat": deepcopy(DEFAULT_ITEM_CATALOG["薬草"]["combat"]), "quantity": 1},
     ],
@@ -194,10 +195,14 @@ def create_session(
     character_overrides: Optional[dict[str, Any]] = None,
     gm_mode: Optional[str] = None,
     character_id: Optional[str] = None,
+    difficulty: Optional[str] = None,
 ) -> dict[str, Any]:
+    from .difficulty import apply_difficulty
+
+    difficulty = "normal" if difficulty is None else difficulty
     normalized_gm_mode = _normalize_gm_mode(gm_mode)
     path = _scenario_path_for_gm_mode(resolve_local_path(scenario_path), normalized_gm_mode)
-    scenario_pack = load_scenario_pack(path)
+    scenario_pack = apply_difficulty(load_scenario_pack(path), difficulty)
     character = deepcopy(DEFAULT_CHARACTER)
 
     if character_id:
@@ -221,6 +226,7 @@ def create_session(
         "scenario_path": str(path),
         "scenario_title": str(meta.get("title") or path.stem),
         "gm_mode": normalized_gm_mode,
+        "difficulty": difficulty,
         "scenario_pack": scenario_pack,
         "world_state": {
             "scene_id": str(meta.get("initial_scene") or "start"),
@@ -247,6 +253,7 @@ def create_session(
         "created_at": utc_now(),
         "updated_at": utc_now(),
     }
+    progression.initialize(session)
     capture_entries(session, None, set())
     ensure_combat_started(session)
     record_quest_changes(session, [])
@@ -280,11 +287,14 @@ def load_session(session_id: str) -> dict[str, Any]:
     if not path.exists():
         raise FileNotFoundError(f"Session not found: {session_id}")
     session = json.loads(path.read_text(encoding="utf-8"))
+    legacy_difficulty = "difficulty" not in session
+    session.setdefault("difficulty", "baby")
     ensure_world_state(session)
     session.setdefault("event_log", [])
     session.setdefault("area_snapshots", {})
     session.setdefault("retry_count", 0)
-    changed = _refresh_session_scenario_pack(session)
+    changed = _refresh_session_scenario_pack(session) or legacy_difficulty
+    changed = progression.initialize(session) or changed
     if session.get('scenario_pack', {}).get('meta', {}).get('chapter5_v5') and current_scene_id(session) == 'castle_return':
         if not session.setdefault('flags', {}).get('returned_to_capital'):
             session['flags']['returned_to_capital'] = True
@@ -329,6 +339,8 @@ def load_session(session_id: str) -> dict[str, Any]:
 
 
 def _refresh_session_scenario_pack(session: dict[str, Any]) -> bool:
+    from .difficulty import apply_difficulty
+
     scenario_path = str(session.get("scenario_path") or "").strip()
     current_pack = session.get("scenario_pack") if isinstance(session.get("scenario_pack"), dict) else {}
     current_revision = str((current_pack.get("meta") or {}).get("content_revision") or "")
@@ -336,8 +348,9 @@ def _refresh_session_scenario_pack(session: dict[str, Any]) -> bool:
         return False
     try:
         latest_pack = load_scenario_pack(HOST_ROOT / "prompt" / "processed" / Path(scenario_path).name)
-    except (OSError, ValueError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError):
         return False
+    latest_pack = apply_difficulty(latest_pack, session.get("difficulty", "baby"))
     latest_revision = str((latest_pack.get("meta") or {}).get("content_revision") or "")
     if not latest_revision or current_revision >= latest_revision:
         return False
@@ -353,6 +366,17 @@ def _refresh_session_scenario_pack(session: dict[str, Any]) -> bool:
     for actor in actors:
         if not isinstance(actor, dict):
             continue
+        previous_template = _find_character_in_pack(current_pack, actor.get("character_id")) or {}
+        latest_template = _find_character_in_pack(latest_pack, actor.get("character_id")) or {}
+        previous_skills = {skill.get("id"): skill for skill in previous_template.get("skills", [])}
+        latest_skills = {skill.get("id"): skill for skill in latest_template.get("skills", [])}
+        for skill in actor.get("skills", []):
+            if not isinstance(skill, dict) or skill.get("id") not in latest_skills:
+                continue
+            prior = previous_skills.get(skill["id"], {})
+            latest = latest_skills[skill["id"]]
+            if "cooldown" in latest and skill.get("cooldown") == prior.get("cooldown"):
+                skill["cooldown"] = latest["cooldown"]
         for item in actor.get("inventory", []):
             if not isinstance(item, dict) or item.get("id") not in changed_items:
                 continue
@@ -440,9 +464,15 @@ def save_session(session: dict[str, Any]) -> None:
 
 
 def public_session(session: dict[str, Any]) -> dict[str, Any]:
+    from .difficulty import DIFFICULTY_LABELS
+    from .npc_combat import gone
+
+    progression.initialize(session)
     world = ensure_world_state(session)
     combat = public_combat(session)
     public = deepcopy(session)
+    public["difficulty"] = session.get("difficulty", "baby")
+    public["difficulty_label"] = DIFFICULTY_LABELS[public["difficulty"]]
     public.pop("scenario_prompt", None)
     public.pop("scenario_pack", None)
     public.pop("last_intent_resolution", None)
@@ -451,16 +481,29 @@ def public_session(session: dict[str, Any]) -> dict[str, Any]:
     public.pop("known_item_names", None)
     public.pop("shop_stock", None)
     public.pop("area_snapshots", None)
+    public.pop("pending_npc_attack", None)
+    public.pop("llm_failed_keys", None)
     public["can_retry_area"] = retry_snapshot(session) is not None
+    from .item_mechanics import ELEMENT_LABELS
+    meta = (session.get("scenario_pack") or {}).get("meta") or {}
+    public["ruby"] = {"names": dict(meta.get("ruby_names") or {}), "elements": dict(ELEMENT_LABELS)}
     public["last_action_result"] = {key: deepcopy(value)
                                     for key, value in (session.get("last_action_result") or {}).items()
                                     if key in {"action_id", "event_id", "open_shop"}}
     public["quests"] = public_quests(session)
+    progress = progression.public_progression(session)
+    if progress is not None:
+        public["progression"] = progress
     public["map"] = public_maps(session)
     public["character"]["inventory"] = [
         _enrich_item(item if isinstance(item, dict) else {"name": item}, session.get("scenario_pack"))
         for item in session["character"].get("inventory", [])
     ]
+    if progress is not None:
+        for item in public["character"]["inventory"]:
+            if item.get("category") == "spellbook":
+                reason = progression.learn_reason(session, item)
+                item["learn"] = {"enabled": not reason, "reason": reason}
     public["current_scene"] = world["scene_id"]
     public["current_location"] = world["location_id"]
     public["current_scene_title"] = scene_title(session)
@@ -470,6 +513,8 @@ def public_session(session: dict[str, Any]) -> dict[str, Any]:
         public["free_input_hint"] = str(location.get("free_input_hint") or "行動や台詞を自由に入力してください")
         public["location_background_image"] = str(location.get("background_image") or "")
         public["location_portrait_image"] = str(location.get("portrait_image") or "")
+        if location.get("npc_ids") and all(gone(session, identifier) for identifier in location["npc_ids"]):
+            public["location_portrait_image"] = ""
     else:
         public["location_background_image"] = ""
         public["location_portrait_image"] = ""
@@ -485,6 +530,12 @@ def public_session(session: dict[str, Any]) -> dict[str, Any]:
     location_npcs = _location_npc_portraits(session, location)
     dialogue_portrait = str((action or {}).get("portrait_image")
                             or (session.get("last_action_result") or {}).get("arrival_portrait_image") or "")
+    from .npc_combat import portrait_available
+
+    if not portrait_available(session, dialogue_portrait):
+        dialogue_portrait = ""
+    if not portrait_available(session, public["location_portrait_image"]):
+        public["location_portrait_image"] = ""
     dialogue_active = bool(dialogue_portrait and dialogue_portrait != player_portrait)
     public["player_portrait_image"] = player_portrait
     public["location_npc_portraits"] = location_npcs
@@ -528,6 +579,12 @@ def public_session(session: dict[str, Any]) -> dict[str, Any]:
     public["choices"] = annotate_choices_for_session(public.get("choices"), session)
     public["choices"] = annotate_choices_for_character(public.get("choices"), public.get("character", {}))
     public["choices"] = player_choices_for_session(public["choices"], session)
+    if session.get("pending_npc_attack"):
+        public["choices"] = player_choices_for_session(fallback_choices_for_session(session), session)
+    elif any(value for key, value in session.get("flags", {}).items()
+             if key.startswith("npc_gone_") or key == "dragon_knight_defeated"):
+        public["choices"] = [] if public["in_combat"] else player_choices_for_session(
+            annotate_choices_for_session(fallback_choices_for_session(session), session), session)
     if session.get("game_over"):
         public["choices"] = []
     public["system_logs"] = [
@@ -551,6 +608,8 @@ def _location_npc_portraits(
     session: dict[str, Any],
     location: Optional[dict[str, Any]],
 ) -> list[dict[str, str]]:
+    from .npc_combat import gone
+
     if not isinstance(location, dict):
         return []
     pack = session.get("scenario_pack")
@@ -566,7 +625,7 @@ def _location_npc_portraits(
     if not isinstance(portrait_overrides, dict):
         portrait_overrides = {}
     for npc_id in location.get("npc_ids", []):
-        if not _session_requirement_passes(location.get("npc_requirements", {}).get(npc_id), session):
+        if gone(session, npc_id) or not _session_requirement_passes(location.get("npc_requirements", {}).get(npc_id), session):
             continue
         record = catalogs.get(str(npc_id))
         if not isinstance(record, dict) or not record.get("image"):
@@ -576,7 +635,8 @@ def _location_npc_portraits(
             "name": str(record.get("name") or npc_id),
             "image": str(portrait_overrides.get(str(npc_id)) or record["image"]),
         })
-    if not portraits and location.get("portrait_image"):
+    if (not portraits and location.get("portrait_image")
+            and not any(gone(session, identifier) for identifier in location.get("npc_ids", []))):
         portraits.append({
             "id": str(location.get("id") or "location_npc"),
             "name": "",
@@ -693,7 +753,17 @@ def player_choices_for_session(choices: list[dict[str, Any]], session: dict[str,
                            "disabled_reason": "まだ知らない何かが必要なようだ。"})
             continue
         choice = {key: deepcopy(value) for key, value in source.items()
-                  if key in {"id", "action_id", "text", "preview", "risk", "enabled", "disabled_reason", "children", "open_shop", "portrait_image"}}
+                  if key in {"id", "action_id", "text", "preview", "risk", "enabled", "disabled_reason", "children", "open_shop", "portrait_image", "guidance"}}
+        if not (session.get("flags", {}).get("defeated_ignis") or session.get("flags", {}).get("ignis_purified")):
+            choice.pop("guidance", None)
+        if isinstance(source.get("roll"), dict) and choice.get("text") != "？？？":
+            expression, dc = action_dice_settings(source, session=session)
+            if 0 < dc < 100:
+                try:
+                    choice["check"] = dice_check_info(session, expression, dc, roll=source["roll"])
+                    choice["check"].update(action_failure_risk(source, session))
+                except ValueError:
+                    pass  # Invalid checks still use the turn endpoint's existing error handling.
         if source.get("risk_source") == "destination":
             from .maps import public_maps
             destinations = _risk_destinations_for_session(source.get("effects", []), session)
@@ -731,6 +801,42 @@ def _risk_destinations_for_session(effects: list[Any], session: dict[str, Any]) 
     return destinations
 
 
+def action_failure_risk(action: dict[str, Any], session: dict[str, Any]) -> dict[str, Any]:
+    """Describe ordinary failure consequences without applying them to the session."""
+    effects = [*_as_list(action.get("effects")), *_as_list(action.get("failure_effects"))]
+    delta = _effects_to_state_delta(effects, session)
+    if "game_over" in delta:
+        return {"crucial": True, "crucial_reason": "game_over"}
+    if delta.get("start_combat") is True:
+        return {"crucial": True, "crucial_reason": "combat"}
+    if not any(delta.get(key) for key in ("current_location", "current_scene")):
+        return {}
+
+    from .combat import _encounter_for_session
+
+    preview = {**session, "visited_locations": list(session.get("visited_locations", [])),
+               "flags": dict(session.get("flags", {}))}
+    for flag in delta.get("flags_set", []):
+        preview["flags"][flag] = True
+    for flag in delta.get("flags_unset", []):
+        preview["flags"].pop(flag, None)
+    accepted, _ = commit_world_position(preview, scene_id=delta.get("current_scene"),
+                                       location_id=delta.get("current_location"))
+    if not accepted:
+        return {}
+    location_id = current_location_id(preview)
+    if preview.get("combat_blocked_location") == location_id:
+        return {}
+    pack = preview.get("scenario_pack", {})
+    encounter = _encounter_for_session(preview, pack)
+    enemy_ids = {enemy["id"] for enemy in pack.get("enemies", [])}
+    if encounter.get("auto_start", True) is not False and any(
+            enemy in enemy_ids and not preview["flags"].get(f"combat_defeated:{location_id}:{enemy}")
+            for enemy in encounter["enemy_ids"]):
+        return {"crucial": True, "crucial_reason": "combat"}
+    return {}
+
+
 def _current_scene_enemies(session: dict[str, Any]) -> list[dict[str, Any]]:
     pack = session.get("scenario_pack")
     if not isinstance(pack, dict):
@@ -758,6 +864,9 @@ def add_player_message(session: dict[str, Any], text: str, speaker: str = "プ�
 
 
 def add_assistant_message(session: dict[str, Any], text: str, speaker: str = "GM") -> None:
+    from .npc_combat import absence_text
+
+    text = absence_text(session, text)
     session["messages"].append({"role": "assistant", "speaker": speaker, "text": text, "created_at": utc_now()})
     session["last_turn_narrated"] = bool(str(text).strip())
 
@@ -775,6 +884,10 @@ def record_state_event(
     *,
     visible: bool = True,
 ) -> dict[str, Any]:
+    if kind == "location_hint":
+        from .npc_combat import absence_text
+
+        text = absence_text(session, text)
     event = {
         "id": uuid.uuid4().hex,
         "kind": str(kind),
@@ -788,6 +901,9 @@ def record_state_event(
     if kind == "item_added":
         session["known_item_names"] = sorted(known_item_names(session) | {str(event["data"]["item"])})
     if len(events) > 240:
+        battle = session.get("combat")
+        if progression.enabled(session) and isinstance(battle, dict):
+            battle["event_cursor"] = max(0, int(battle.get("event_cursor", 0)) - (len(events) - 240))
         session["event_log"] = events[-240:]
     if visible and text:
         session.setdefault("system_logs", []).append({
@@ -818,10 +934,21 @@ def _valid_client_roll(val: Any, sides: int) -> bool:
         return False
 
 
-def roll_dice(session: dict[str, Any], expression: str = "1d20", dc: Optional[int] = None, client_rolls: Optional[list[int]] = None) -> dict[str, Any]:
-    expr = str(expression or "").strip() or "1d20"
-    dice_part = expr
-    attr_key = ""
+CHECK_SKILLS = {
+    "運動": "str", "軽業": "dex", "隠密": "dex", "知覚": "wis", "洞察": "wis",
+    "説得": "wis", "信仰": "wis", "調査": "int", "魔法学": "int", "はったり": "int",
+}
+CHECK_ATTRIBUTE_LABELS = {"str": "筋力", "dex": "敏捷", "int": "知力", "wis": "知恵", "end": "耐久", "cha": "魅力"}
+
+
+def dice_check_info(session: dict[str, Any], expression: str = "1d20", dc: Optional[int] = None, *,
+                    roll: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """Resolve the dice and modifier once for both previews and server rolls."""
+    spec = roll or {}
+    skill = str(spec.get("skill") or "")
+    if skill and skill not in CHECK_SKILLS:
+        raise ValueError(f"Unknown check skill: {skill}")
+    expr = f"1d20+{CHECK_SKILLS[skill]}" if skill else str(expression or "").strip() or "1d20"
     dice_match = _DICE_ATTR_RE.match(expr)
     if not dice_match:
         raise ValueError(f"Unsupported dice expression: {expr}")
@@ -831,29 +958,72 @@ def roll_dice(session: dict[str, Any], expression: str = "1d20", dc: Optional[in
     fixed_modifier = sign * int(modifier) if modifier.isdigit() else 0
     attr_key = _canonical_attr_key(modifier) if modifier and not modifier.isdigit() else ""
     attrs = _normalize_attribute_map(session.get("character", {}).get("attributes", {}))
-    if attr_key and attr_key not in attrs:
+    if attr_key and attr_key not in attrs and attr_key not in CHECK_ATTRIBUTE_LABELS:
         raise ValueError(f"Unknown dice attribute: {attr_key}")
-    count, sides = _parse_dice_expression(dice_part)
+    attr_mod = sign * max(0, (_attr_value(attrs, attr_key) - 10) // 2) if attr_key else fixed_modifier
+    actor = session.get("character", {})
+    pack = session.get("scenario_pack", {})
+    template = _find_character_in_pack(pack, actor.get("character_id", "")) or actor
+    proficient = bool(skill and skill in template.get("check_proficiencies", []))
+    proficiency = (3 if int(actor.get("level", 1)) >= 4 else 2) if proficient else 0
+    reasons: dict[str, list[str]] = {"advantage": [], "disadvantage": []}
+    for mode in reasons:
+        for condition in spec.get(mode, []):
+            if _session_requirement_passes(condition.get("requirements"), session):
+                reasons[mode].append(str(condition["reason"]))
+    companion = session.get("companion") or {}
+    companion = next((c for c in pack.get("companions", []) if c.get("id") == companion.get("id")), companion)
+    assistance = companion.get("check_assistance", {})
+    if skill and skill in assistance.get("skills", []):
+        reasons["advantage"].append(assistance["reason"])
+    if skill in {"運動", "軽業", "隠密"} and 0 <= actor.get("hp", 0) * 4 < actor.get("max_hp", 0):
+        reasons["disadvantage"].append("傷が痛む")
+    mode = None
+    if bool(reasons["advantage"]) != bool(reasons["disadvantage"]):
+        mode = "advantage" if reasons["advantage"] else "disadvantage"
+    if mode and dice_part != "1d20":
+        raise ValueError("Advantage requires 1d20")
+    return {"dice": dice_part, "attribute": attr_key, "attribute_label": CHECK_ATTRIBUTE_LABELS.get(attr_key, attr_key),
+            "modifier": attr_mod + proficiency, "dc": dc, "skill": skill, "proficiency_bonus": proficiency,
+            "advantage": mode, "advantage_reasons": list(dict.fromkeys(reasons["advantage"] + reasons["disadvantage"]))}
+
+
+def roll_dice(session: dict[str, Any], expression: str = "1d20", dc: Optional[int] = None,
+              client_rolls: Optional[list[int]] = None, *, roll: Optional[dict[str, Any]] = None,
+              rng: Any = None, critical_enabled: bool = True) -> dict[str, Any]:
+    expr = str(expression or "").strip() or "1d20"
+    check = dice_check_info(session, expr, dc, roll=roll)
+    if check["skill"]:
+        expr = f"1d20+{check['attribute']}"
+    count, sides = _parse_dice_expression(check["dice"])
+    if check["advantage"]:
+        count = 2
     if client_rolls and isinstance(client_rolls, list) and len(client_rolls) == count and all(_valid_client_roll(r, sides) for r in client_rolls):
         rolls = [int(r) for r in client_rolls]
     else:
-        rolls = [random.randint(1, sides) for _ in range(count)]
+        rolls = [(rng or random).randint(1, sides) for _ in range(count)]
     base_total = sum(rolls)
-    attr_mod = fixed_modifier
-    if attr_key:
-        attr_mod = sign * _attr_value(attrs, attr_key)
+    selected_index = 0
+    if check["advantage"]:
+        base_total = (max if check["advantage"] == "advantage" else min)(rolls)
+        selected_index = rolls.index(base_total)
+    attr_mod = check["modifier"]
     total = base_total + attr_mod
     entry: dict[str, Any] = {"expression": expr, "rolls": rolls, "total": total, "created_at": utc_now()}
-    entry["critical_success"] = bool(rolls and all(value == sides for value in rolls))
-    entry["critical_failure"] = bool(rolls and all(value == 1 for value in rolls))
+    entry.update({key: check[key] for key in ("skill", "proficiency_bonus", "advantage", "advantage_reasons")})
+    entry["critical_enabled"] = critical_enabled
+    entry["selected_roll"] = base_total
+    entry["selected_index"] = selected_index
+    entry["critical_success"] = critical_enabled and base_total == (sides if check["advantage"] else count * sides)
+    entry["critical_failure"] = critical_enabled and base_total == (1 if check["advantage"] else count)
     if isinstance(dc, int):
         entry["dc"] = dc
         if dc > 0:
             entry["success"] = total >= dc
-    if modifier:
+    if expr != check["dice"]:
         entry["base_total"] = base_total
         entry["attr_mod"] = attr_mod
-        entry["attr_key"] = attr_key
+        entry["attr_key"] = check["attribute"]
     session["dice_log"].append(entry)
     return entry
 
@@ -1228,6 +1398,10 @@ def intent_control_prompt(session: dict[str, Any]) -> str:
 
 
 def action_requirement_status(action: dict[str, Any], session: dict[str, Any]) -> tuple[bool, str]:
+    from .npc_combat import related_available
+
+    if not related_available(session, action):
+        return False, "この行動は現在選択できません。"
     flags = session.get("flags") if isinstance(session.get("flags"), dict) else {}
     if not _session_requirement_passes(action.get("visible_requirements"), session):
         return False, "この行動はまだ選択できません。"
@@ -1254,6 +1428,8 @@ def action_dice_settings(action: Optional[dict[str, Any]], default_type: str = "
         return default_type, max(int(default_dc or 0), 0)
     roll = action.get("roll") if isinstance(action.get("roll"), dict) else {}
     dice_type = str(roll.get("dice_type") or roll.get("dice") or action.get("dice_type") or default_type or "1d20")
+    if roll.get("skill") in CHECK_SKILLS:
+        dice_type = f"1d20+{CHECK_SKILLS[roll['skill']]}"
     dice_dc = roll.get("dc", roll.get("dice_dc", action.get("dice_dc", default_dc)))
     for variant in roll.get("dc_overrides", []):
         if session is not None and _session_requirement_passes(variant.get("requirements"), session):
@@ -1267,7 +1443,16 @@ def action_dice_settings(action: Optional[dict[str, Any]], default_type: str = "
 
 
 def apply_action_result(session: dict[str, Any], action: dict[str, Any], latest_roll: dict[str, Any]) -> dict[str, Any]:
+    from .npc_combat import absence_text, dragon_action
+
     source_location_id = current_location_id(session)
+    if action.get("dragon_knight"):
+        text = dragon_action(session)
+        result = {"action_id": action["id"], "text": action["text"], "outcome": "neutral",
+                  "result_text": text, "state_delta": {}, "source_location_id": source_location_id}
+        session["last_action_result"] = result
+        session["choices"] = [] if session.get("combat") else fallback_choices_for_session(session)
+        return result
     if action.get("free_action"):
         from .free_actions import adjudicate
 
@@ -1283,6 +1468,10 @@ def apply_action_result(session: dict[str, Any], action: dict[str, Any], latest_
             record_state_event(session, "preparation_warning", action["preparation_warning"],
                                {"action_id": action["id"], "location_id": source_location_id})
     outcome = _action_outcome(latest_roll, action.get("critical_enabled") is not False)
+    if latest_roll.get("rolls"):
+        latest_roll["outcome"] = outcome
+        latest_roll["critical_enabled"] = action.get("critical_enabled") is not False
+        latest_roll.update(action_failure_risk(action, session))
     base_effects = _as_list(action.get("effects"))
     branch_outcome = {
         "critical_success": "success",
@@ -1338,7 +1527,7 @@ def apply_action_result(session: dict[str, Any], action: dict[str, Any], latest_
         "prepared_turn_id": str(action.get("prepared_turn_id") or ""),
         "source_location_id": source_location_id,
         "extra_text": "".join(extra_text),
-        "result_text": result_text,
+        "result_text": absence_text(session, result_text),
         "arrival_portrait_image": arrival_portraits[-1] if arrival_portraits else "",
     }
     if action.get("open_shop"):
@@ -1503,7 +1692,8 @@ def _validated_model_items(session: dict[str, Any], raw_items: Any, *, removing:
             source = catalog.get(requested_name)
         label = requested_id or requested_name or "invalid"
         quantity = _strict_int(item.get("quantity", 1))
-        if source is None or quantity is None or quantity < 1 or quantity > MODEL_MAX_ITEM_QUANTITY:
+        if (source is None or source.get("awakening_only") or quantity is None
+                or quantity < 1 or quantity > MODEL_MAX_ITEM_QUANTITY):
             rejected.append(label)
             continue
         if removing:
@@ -1631,8 +1821,15 @@ def _effects_to_state_delta(effects: list[Any], session: Optional[dict[str, Any]
         if effect.get("restore_full") is True:
             delta["restore_full"] = True
         if isinstance(effect.get("restore_ratio"), (int, float)) and session:
+            delta["clear_statuses"] = True
             for resource in ("hp", "mp", "sp"):
                 delta[f"{resource}_change"] = int(session["character"][f"max_{resource}"] * effect["restore_ratio"])
+        if isinstance(effect.get("damage_player"), dict):
+            delta.setdefault("damage_player", []).append(deepcopy(effect["damage_player"]))
+        if isinstance(effect.get("apply_status"), (str, dict)):
+            delta.setdefault("apply_status", []).append(deepcopy(effect["apply_status"]))
+        if isinstance(effect.get("cleanse"), dict):
+            delta.setdefault("cleanse", []).append(deepcopy(effect["cleanse"]))
         if effect.get("enemy_first") is True:
             delta["enemy_first"] = True
         if isinstance(effect.get("set_flag"), str):
@@ -1682,7 +1879,9 @@ def _epilogue_lines(session: dict[str, Any], game_over: dict[str, Any]) -> list[
         endings = entry.get("endings") or []
         if endings and ending not in endings:
             continue
-        if _session_requirement_passes(entry.get("requirements"), session):
+        from .npc_combat import related_available
+
+        if related_available(session, entry) and _session_requirement_passes(entry.get("requirements"), session):
             lines.append(str(entry["text"]))
     return lines
 
@@ -1825,6 +2024,9 @@ def _requirement_passes(requirement: Any, attrs: dict[str, Any], character: dict
     max_gold = requirement.get("gold_lte", requirement.get("max_gold"))
     if isinstance(max_gold, (int, float)):
         return int(character.get("gold", 0)) <= int(max_gold)
+    if "equipped_item" in requirement:
+        wanted = requirement["equipped_item"]
+        return any(wanted in {item.get("id"), item.get("name")} for item in equipped_items(character))
     has_item = _requirement_item_name(requirement, ("has_item", "inventory_has", "requires_item"))
     if has_item:
         quantity = sum(max(0, _safe_int(item.get("quantity", 1))) if isinstance(item, dict) else 1
@@ -2028,6 +2230,9 @@ def apply_state_delta(
     _sync_scenario_item_flags(session)
     _unlock_visible_actions(session)
     record_quest_changes(session, before)
+    progression.quest_rewards(session, before)
+    if delta.get("_exp_reward"):
+        progression.reward(session, int(delta["_exp_reward"]["amount"]), str(delta["_exp_reward"]["source"]))
     if current_location_id(session) != previous_location:
         capture_entries(session, previous_location, previous_areas)
 
@@ -2060,6 +2265,10 @@ def _apply_state_delta(
 ) -> None:
     _initialize_milestones(session)
     character = session["character"]
+    if delta.get("restore_full") is True or delta.get("clear_statuses") is True:
+        from .status_effects import clear
+
+        clear(character)
     if delta.get("restore_full") is True:
         for stat in ("hp", "mp", "sp"):
             character[stat] = int(character.get(f"max_{stat}", character.get(stat, 0)))
@@ -2087,6 +2296,27 @@ def _apply_state_delta(
                 f"{stat.upper()}が{abs(actual_change)}減少しました。",
                 {"resource": stat, "before": before, "after": int(character[stat]), "change": actual_change},
             )
+
+    for damage_spec in _as_list(delta.get("damage_player")):
+        if not isinstance(damage_spec, dict):
+            continue
+        from .combat import _roll_formula
+
+        rolled, _ = _roll_formula(str(damage_spec.get("dice", "0")), character, random)
+        amount = max(0, rolled + int(damage_spec.get("flat", 0))
+                     + int(math.floor(character["max_hp"] * float(damage_spec.get("max_hp_ratio", 0)) + .5)))
+        before = character["hp"]
+        character["hp"] = max(1, before - amount)
+        record_state_event(session, "resource_changed", f"HPが{before - character['hp']}減少しました。",
+                           {"resource": "hp", "before": before, "after": character["hp"], "change": character["hp"] - before})
+    for status_spec in _as_list(delta.get("apply_status")):
+        from .status_effects import apply
+
+        apply(session, character, status_spec, {}, random)
+    for cleanse_spec in _as_list(delta.get("cleanse")):
+        from .status_effects import cleanse
+
+        cleanse(session, character, cleanse_spec)
 
     if isinstance(delta.get("gold_change"), (int, float)):
         before = int(character.get("gold", 0))
@@ -2204,6 +2434,8 @@ def _apply_state_delta(
         removed_skills = len(character.get("skills") or [])
         character["skills"] = []
         character["skills_cleared_through_level"] = character.get("level", 1)
+        if progression.enabled(session):
+            character["learned_spells"] = []
         record_state_event(
             session,
             "skills_cleared",
@@ -2320,6 +2552,9 @@ def _milestone_flags(milestone: dict[str, Any]) -> list[str]:
 
 
 def _initialize_milestones(session: dict[str, Any]) -> None:
+    if progression.enabled(session):
+        session["character"].setdefault("level", 1)
+        return
     character = session["character"]
     if "level" not in character:
         character["level"] = 1
@@ -2333,6 +2568,8 @@ def _initialize_milestones(session: dict[str, Any]) -> None:
 
 
 def _apply_milestones(session: dict[str, Any]) -> None:
+    if progression.enabled(session):
+        return
     character = session["character"]
     completed = session["completed_milestones"]
     milestones = sorted(session.get("scenario_pack", {}).get("milestones", []), key=lambda m: m["level"])
@@ -2364,6 +2601,8 @@ def _apply_milestones(session: dict[str, Any]) -> None:
 
 
 def _unlock_level_skills(session: dict[str, Any], *, restoring: bool = False) -> None:
+    if progression.enabled(session):
+        return
     character = session["character"]
     template = _find_character_in_pack(session["scenario_pack"], character["character_id"]) or {}
     skills = character.setdefault("skills", [])
@@ -2416,6 +2655,10 @@ def _set_companion(session: dict[str, Any], raw_companion: Any) -> None:
         if companion is None:
             companion = {"id": companion_id, "name": companion_id}
 
+    from .npc_combat import gone
+
+    if companion and gone(session, str(companion.get("npc_id") or companion.get("id") or "")):
+        return
     previous_id = str(previous.get("id") or "") if previous else ""
     companion_id = str(companion.get("id") or "") if companion else ""
     if previous and previous_id != companion_id:
@@ -2491,6 +2734,33 @@ def _reforge_equipped_armor(session: dict[str, Any], spec: dict[str, Any]) -> No
     _equip_inventory_item(session, upgraded["id"])
 
 
+def replace_equipped_item(session: dict[str, Any], source: str, destination: str) -> bool:
+    character = session["character"]
+    item = next((item for item in equipped_items(character)
+                 if source in {item.get("id"), item.get("name")}), None)
+    template = next((item for item in session["scenario_pack"].get("items", [])
+                     if item.get("id") == destination), None)
+    if item is None or template is None:
+        return False
+    replacement = _enrich_item(template, session["scenario_pack"])
+    replacement["quantity"] = item.get("quantity", 1)
+    character["inventory"][character["inventory"].index(item)] = replacement
+    character["equipment"] = [replacement["name"] if entry in {item.get("name"), item.get("id")}
+                              else entry for entry in character["equipment"]]
+    _synchronize_equipment(character)
+    return True
+
+
+def _apply_awakening_origin(item: dict[str, Any], scenario_pack: Optional[dict[str, Any]]) -> None:
+    for rule in (scenario_pack or {}).get("items", []):
+        origin = rule.get("awakening_origin", {})
+        if origin.get("item") and origin["item"] in {item.get("name"), item.get("id")}:
+            item["key_item"] = True
+            hint = origin["description_suffix"]
+            if hint not in str(item.get("description", "")):
+                item["description"] = str(item.get("description", "")) + hint
+
+
 def _enrich_item(item: dict[str, Any], scenario_pack: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     name = _item_name_from_dict(item) or "不明"
     catalog_entry: dict[str, Any] = deepcopy(DEFAULT_ITEM_CATALOG.get(name, {}))
@@ -2510,13 +2780,15 @@ def _enrich_item(item: dict[str, Any], scenario_pack: Optional[dict[str, Any]] =
             catalog_entry.update(deepcopy(scenario_item))
     merged = deepcopy(catalog_entry)
     merged.update(item)
+    _apply_awakening_origin(merged, scenario_pack)
     enriched: dict[str, Any] = {
         "name": name,
         "description": str(merged.get("description") or ""),
         "effect": structured_item_effect(merged) or str(merged.get("effect") or ""),
         "quantity": _safe_quantity(item.get("quantity"), 1),
     }
-    for key in ("id", "icon", "combat", "traits", "category", "sell_price", "key_item", "non_removable", "slot"):
+    for key in ("id", "icon", "combat", "traits", "category", "sell_price", "key_item", "non_removable", "slot",
+                "learn_skill", "learnable_by", "consumable", "awakening_only"):
         if key in merged:
             enriched[key] = deepcopy(merged[key])
     category = item_category(enriched)
@@ -2927,6 +3199,7 @@ def _merge_inventory_catalog(inventory: list[Any], scenario_pack: Optional[dict[
         if source:
             merged = deepcopy(source)
             merged.update(entry)
+            _apply_awakening_origin(merged, scenario_pack)
             merged["effect"] = structured_item_effect(merged) or str(merged.get("effect") or "")
             inventory[index] = merged
         elif not isinstance(raw, dict):

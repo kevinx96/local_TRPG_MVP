@@ -52,13 +52,15 @@ class BalancePass4Tests(unittest.TestCase):
     def test_cli_passes_resource_check_switch(self):
         with patch.object(sim, "simulate", return_value={}), patch.object(sim, "check_results", return_value=[]) as check, patch("builtins.print"):
             for enabled in (False, True):
-                args = ["--check", "--n", "1", "--encounters", "forest_wolves", "--characters", "hero"]
+                args = ["--check", "--spring", "legacy", "--n", "1", "--encounters", "forest_wolves", "--characters", "hero"]
                 self.assertEqual(sim.main(args + (["--check-resource-metrics"] if enabled else [])), 0)
                 self.assertEqual(check.call_args.kwargs["check_resource_metrics"], enabled)
 
 
     def test_route_cli_reads_custom_targets_and_returns_failure(self):
-        with tempfile.TemporaryDirectory(dir=checkpoints.ROOT / ".tmp-test") as directory:
+        temporary_root = checkpoints.ROOT / ".tmp-test"
+        temporary_root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=temporary_root) as directory:
             target = Path(directory) / "targets.json"
             output = Path(directory) / "out.json"
             self.targets["route_targets"]["routes"] = {

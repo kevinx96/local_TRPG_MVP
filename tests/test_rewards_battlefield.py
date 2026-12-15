@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from scripts.scenario.holy_sword_049 import migrate as holy_sword
+from scripts.scenario.levels_skills_v2 import migrate as levels
+
 import json
 import random
 import unittest
@@ -10,6 +13,8 @@ from host import combat, free_actions, maps, shops, state
 from host.scenario_context import select_hybrid_prepared_turn
 from scripts.balance.checkpoints import DEFAULT_SCENARIO, fresh_session
 from scripts.scenario.rewards_battlefield import BOOSTS, DROPS, ELITE_REGIONS, FRUIT_AMOUNT, STEALS, ZEBOK_TEXTS, upgrade
+
+from scripts.scenario.spring_postgame import apply as apply_spring_postgame
 
 
 class RewardsBattlefieldTests(unittest.TestCase):
@@ -113,7 +118,7 @@ class RewardsBattlefieldTests(unittest.TestCase):
             plan = dict(kind="interact", operation=operation, target_id="forest_wolves",
                         item_id="trail_ration" if operation == "distract" else "", advance=True,
                         action_id="", approach="潜行する", reply="")
-            with patch.object(state, "roll_dice", return_value={"success": True, "critical_failure": False}):
+            with patch.object(state.random, "randint", return_value=20):
                 result = free_actions.adjudicate(session, plan)
             self.assertEqual(result["outcome"], "success")
             self.assertEqual(bool(session["flags"].get("reward_claimed:forest_wolves")), operation == "sneak")
@@ -283,6 +288,20 @@ class RewardsBattlefieldTests(unittest.TestCase):
             pack = state.load_scenario_pack(DEFAULT_SCENARIO.with_name(filename))
             before = deepcopy(pack)
             apply(pack)
+            apply_spring_postgame(pack)
+            pack = holy_sword(levels(pack))
+            from scripts.scenario.mina_reborrow_055 import migrate as mina_reborrow
+            pack = mina_reborrow(pack)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            pack = normal_tuning(pack)
+            from scripts.scenario.status_content_054 import migrate as status_content
+            from scripts.scenario.chain_tail import replay_after_052
+            pack = replay_after_052(normal_tuning(status_content(pack)))
+            # Legacy migrations reappend overrides; compare their full content in the source order.
+            order = {(e["entity"], e["id"], e["path"]): i
+                     for i, e in enumerate(before["difficulty_overlays"]["normal"])}
+            pack["difficulty_overlays"]["normal"].sort(
+                key=lambda e: order.get((e["entity"], e["id"], e["path"]), len(order)))
             self.assertEqual(pack, before)
             for character in ("hero", "cleric", "mage", "thief"):
                 for empty in (False, True):
@@ -317,6 +336,20 @@ class RewardsBattlefieldTests(unittest.TestCase):
             pack = json.loads(DEFAULT_SCENARIO.with_name(filename).read_text(encoding="utf-8"))
             upgraded = deepcopy(pack)
             upgrade(upgraded)
+            apply_spring_postgame(upgraded)
+            upgraded = holy_sword(levels(upgraded))
+            from scripts.scenario.mina_reborrow_055 import migrate as mina_reborrow
+            upgraded = mina_reborrow(upgraded)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            upgraded = normal_tuning(upgraded)
+            from scripts.scenario.status_content_054 import migrate as status_content
+            from scripts.scenario.chain_tail import replay_after_052
+            upgraded = replay_after_052(normal_tuning(status_content(upgraded)))
+            # Legacy migrations reappend overrides; compare their full content in the source order.
+            order = {(e["entity"], e["id"], e["path"]): i
+                     for i, e in enumerate(pack["difficulty_overlays"]["normal"])}
+            upgraded["difficulty_overlays"]["normal"].sort(
+                key=lambda e: order.get((e["entity"], e["id"], e["path"]), len(order)))
             self.assertEqual(upgraded, pack)
             pack = state.load_scenario_pack(DEFAULT_SCENARIO.with_name(filename))
             session = fresh_session(pack, "hero")

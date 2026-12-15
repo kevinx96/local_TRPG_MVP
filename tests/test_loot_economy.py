@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from scripts.scenario.holy_sword_049 import migrate as holy_sword
+
 import json
 import unittest
 from copy import deepcopy
@@ -10,6 +12,8 @@ from host.quests import public_quests
 from scripts.balance import checkpoints
 from scripts.balance import loot_economy as budget
 from scripts.scenario.loot_economy import BOSSES, LOOT, PACKS, REQUESTS, WARNING, apply
+
+from scripts.scenario.spring_postgame import apply as apply_spring_postgame
 
 
 class LootEconomyTests(unittest.TestCase):
@@ -219,6 +223,21 @@ class LootEconomyTests(unittest.TestCase):
         for pack in self.packs:
             updated = deepcopy(pack)
             apply(updated)
+            apply_spring_postgame(updated)
+            from scripts.scenario.levels_skills_v2 import migrate as levels
+            updated = holy_sword(levels(updated))
+            from scripts.scenario.mina_reborrow_055 import migrate as mina_reborrow
+            updated = mina_reborrow(updated)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            updated = normal_tuning(updated)
+            from scripts.scenario.status_content_054 import migrate as status_content
+            from scripts.scenario.chain_tail import replay_after_052
+            updated = replay_after_052(normal_tuning(status_content(updated)))
+            # Legacy migrations reappend overrides; compare their full content in the source order.
+            order = {(e["entity"], e["id"], e["path"]): i
+                     for i, e in enumerate(pack["difficulty_overlays"]["normal"])}
+            updated["difficulty_overlays"]["normal"].sort(
+                key=lambda e: order.get((e["entity"], e["id"], e["path"]), len(order)))
             self.assertEqual(updated, pack)
         for key, identifiers in (("items", set(LOOT)), ("quests", {f"side_{r['id']}" for r in REQUESTS}),
                                  ("shops", {"oaksdawn_workshop_shop"})):

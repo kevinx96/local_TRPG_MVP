@@ -35,9 +35,8 @@ class ForestCaveTests(unittest.TestCase):
         self.assertEqual(public_maps(s)["current_map_id"], "goblin_fort")
         s = self.session("slime_king_battle")
         checkpoints.replay_step(s, "@victory")
-        self.assertEqual(state.current_location_id(s), "elf_spring")
+        self.assertEqual(state.current_location_id(s), "forest_wolves")
         self.assertEqual(s["character"]["level"], 1)
-        self.act(s, "continue_from_elf_spring")
         self.assertFalse(combat.ensure_combat_started(s))
         self.act(s, "distract_forest_wolves")
         self.assertEqual(state.current_location_id(s), "forest_exit")
@@ -57,9 +56,10 @@ class ForestCaveTests(unittest.TestCase):
         for flag in ("seal_pattern_known", "heard_seal_lore"):
             s = self.session("cave_seal")
             a = state.resolve_action(s, action_id="decode_seal")
-            self.assertEqual(state.action_dice_settings(a, session=s)[1], 15)
+            self.assertEqual(state.action_dice_settings(a, session=s)[1], 10)
             s["flags"][flag] = True
-            self.assertEqual(state.action_dice_settings(a, session=s)[1], 8)
+            self.assertEqual(state.action_dice_settings(a, session=s)[1], 10)
+            self.assertEqual(state.dice_check_info(s, *state.action_dice_settings(a), roll=a["roll"])["advantage"], "advantage")
         s = self.session("cave_seal")
         state.apply_state_delta(s, {"inventory_add": [{"name": "聖水", "quantity": 1}]})
         self.act(s, "pour_holy_water_on_seal")

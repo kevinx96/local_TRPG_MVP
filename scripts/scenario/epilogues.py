@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .holy_sword_049 import E1_TEXT, E2_TEXT
+
 ROOT = Path(__file__).resolve().parents[2]
 PACKS = ("dragon_rpg.json", "dragon_rpg_hybrid.json")
 GOOD = ["ignis_defeated", "ignis_purified", "draco_defeated", "draco_defeated_with_ignis"]
@@ -39,11 +41,16 @@ EPILOGUES = [
     {"id": "goblin_betrayed", "endings": GOOD, "requirements": {"flag": "betrayed_lost_goblin"},
      "text": "闇の森では今も、人間を恨むゴブリンたちが旅人を待ち伏せている。"},
     {"id": "fire_seed_removed", "endings": GOOD, "requirements": {"flag": "fire_seed_removed"},
-     "text": "胸の火種は消え去った。骸骨の魔法使いXanxusの行方を知る者はいない。"},
+     "text": "胸の火種は消え去った。骸骨の魔法使いザンザスの行方を知る者はいない。"},
     {"id": "xanxus_core", "endings": GOOD, "requirements": {"flag": "xanxus_took_core"},
-     "text": "紅竜の心臓を手にしたXanxusは、どこかで新たな企みを巡らせているという。"},
+     "text": "紅竜の心臓を手にしたザンザスは、どこかで新たな企みを巡らせているという。"},
     {"id": "king_trust_only", "endings": ["ignis_defeated", "ignis_purified"], "requirements": {"flag": "king_trust"},
      "text": "国王は祝宴の席で、時おり将軍の横顔を静かに見つめていた。"},
+    {"id": "holy_sword_awakened_epilogue", "endings": TRUE_ENDINGS, "difficulty_only": ["normal"],
+     "requirements": {"flag": "holy_sword_awakened"}, "text": E1_TEXT},
+    {"id": "holy_sword_fusion_epilogue", "endings": TRUE_ENDINGS, "difficulty_only": ["normal"],
+     "requirements": {"all": [{"character_id": "hero"}, {"flag": "accepted_sword_fusion"}]},
+     "text": E2_TEXT},
 ]
 
 

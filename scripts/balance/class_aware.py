@@ -24,19 +24,24 @@ EVAL_DEPTH = 2
 MAX_NODE_DECISIONS = 10
 QUEST_LOSS_LIMIT = .02
 
+# Scouting macros (E, 2026-10-19) take a one-shot check first for advantage on the follow-up.
 NODES: dict[str, list[tuple[str, tuple[str, ...]]]] = {
     "lost_goblin_crossroads": [("ignore", ("ignore_lost_goblin", "crossroads_forward")),
                                ("forward", ("crossroads_forward",))],
     "forest_wolves": [("fight", ("fight_forest_wolves",)), ("distract", ("distract_forest_wolves",)),
                       ("sneak", ("sneak_forest_wolves",)), ("abandon", ("abandon_gald",))],
     "village_approach": [("careful", ("approach_burning_village_carefully",)),
+                         ("scout_careful", ("read_fire_spread", "approach_burning_village_carefully")),
                          ("direct", ("enter_burning_village_directly",))],
     "burning_house": [("leave", ("leave_burning_house",)), ("beam", ("break_burning_beam",)),
-                      ("climb", ("climb_to_window",)), ("douse", ("douse_with_ice",))],
+                      ("climb", ("climb_to_window",)), ("douse", ("douse_with_ice",)),
+                      ("call_climb", ("call_to_child", "climb_to_window")), ("call_beam", ("call_to_child", "break_burning_beam"))],
     "ice_elemental_encounter": [("fight", ("fight_ice_elemental",)), ("bypass", ("bypass_ice_elemental",))],
-    "valley_entrance": [("fight", ("fight_ash_wraiths",)), ("sneak", ("sneak_through_ash",))],
+    "valley_entrance": [("fight", ("fight_ash_wraiths",)), ("sneak", ("sneak_through_ash",)),
+                        ("scout_sneak", ("read_ash_wind", "sneak_through_ash")), ("turn", ("turn_ash_wraiths",))],
     "valley_lava_bridge": [("bridge", ("cross_lava_bridge",)), ("ledge", ("take_ledge_path",))],
-    "goblin_fort": [("fight", ("fight_fort_first_guard",)), ("bypass", ("fort_first_bypass",))],
+    "goblin_fort": [("fight", ("fight_fort_first_guard",)), ("bypass", ("fort_first_bypass",)),
+                    ("scout_bypass", ("scout_fort_walls", "fort_first_bypass"))],
     "goblin_fort_first_second": [("fight", ("fight_fort_second_guards",)), ("bypass", ("fort_second_bypass",))],
     "goblin_fort_second_choice": [("right", ("explore_fort_right",)),
                                   ("left", ("explore_fort_left", "use_fort_healing_circle"))],
@@ -44,8 +49,10 @@ NODES: dict[str, list[tuple[str, tuple[str, ...]]]] = {
     "goblin_fort_chest_choice": [("return", ("return_lost_goblin_box",)), ("steal", ("steal_lost_goblin_box",))],
     "cave_seal": [("decode", ("decode_seal",)), ("pray", ("pray_at_seal",)), ("force", ("force_seal",)),
                   ("holy_water", ("pour_holy_water_on_seal",))],
-    "cave_heat_corridor": [("fight", ("fight_heat",)), ("sneak", ("sneak_heat",))],
-    "cave_crystal_corridor": [("fight", ("fight_crystal",)), ("sneak", ("sneak_crystal",))],
+    "cave_heat_corridor": [("fight", ("fight_heat",)), ("sneak", ("sneak_heat",)),
+                           ("scout_sneak", ("read_heat_flow", "sneak_heat"))],
+    "cave_crystal_corridor": [("fight", ("fight_crystal",)), ("sneak", ("sneak_crystal",)),
+                              ("scout_sneak", ("tune_crystals", "sneak_crystal"))],
 }
 # Fixed 021/022 route choice at each mainline node (hp70 reference).
 BACKBONE = {"lost_goblin_crossroads": "ignore", "forest_wolves": "fight", "village_approach": "careful",
@@ -130,19 +137,12 @@ def _dice(expression: str) -> tuple[int, str]:
 
 
 def check_distribution(session: dict[str, Any], expression: str, dc: int, *,
-                       critical: bool = True, natural_one_fails: bool = False) -> dict[str, tuple[float, int]]:
-    """P(outcome) for one die + full attribute value against dc, with a representative face per outcome."""
+                       critical: bool = True, natural_one_fails: bool = False,
+                       roll: Optional[dict[str, Any]] = None) -> dict[str, tuple[float, int]]:
+    """Exact v2 outcome weights, with one representative selected face per outcome."""
     sides, _ = _dice(expression)
-    match = state._DICE_ATTR_RE.match(expression)
-    modifier = match.group(3) or ""
-    sign = -1 if match.group(2) == "-" else 1
-    if modifier.isdigit():
-        bonus = sign * int(modifier)
-    elif modifier:
-        attrs = state._normalize_attribute_map(session["character"].get("attributes", {}))
-        bonus = sign * state._attr_value(attrs, state._canonical_attr_key(modifier))
-    else:
-        bonus = 0
+    check = state.dice_check_info(session, expression, dc, roll=roll)
+    bonus = check["modifier"]
     outcomes: dict[str, list[int]] = {}
     for face in range(1, sides + 1):
         if critical and face == sides:
@@ -154,20 +154,26 @@ def check_distribution(session: dict[str, Any], expression: str, dc: int, *,
         else:
             label = "success" if face + bonus >= dc else "failure"
         outcomes.setdefault(label, []).append(face)
-    return {label: (len(faces) / sides, faces[0]) for label, faces in outcomes.items()}
+    def weight(face: int) -> int:
+        if check["advantage"] == "advantage":
+            return 2 * face - 1
+        if check["advantage"] == "disadvantage":
+            return 2 * (sides - face) + 1
+        return 1
+    denominator = sides ** (2 if check["advantage"] else 1)
+    return {label: (sum(weight(face) for face in faces) / denominator, faces[0]) for label, faces in outcomes.items()}
 
 
-def sneak_check(session: dict[str, Any], action: dict[str, Any]) -> Optional[tuple[str, int]]:
+def sneak_check(session: dict[str, Any], action: dict[str, Any]) -> Optional[dict[str, Any]]:
     """Displayed obstacle sneak: same dc rule as free_actions._adjudicate."""
-    from host.free_actions import _obstacles, location_changes
+    from host.free_actions import _obstacles, location_changes, sneak_roll_spec
 
     plan = action["free_action"]
     target = next((o for o in _obstacles(session) if o["id"] == plan["target_id"]), {})
     target_state = location_changes(session).get(target.get("id"), {})
     if not target or target_state.get("distracted"):
         return None
-    dc = int(target.get("sneak_dc", 14)) + min(3, int(target_state.get("alertness", 0))) * 2
-    return "1d20+dex", dc - int(target_state.get("prepared", {}).get("bonus", 0))
+    return sneak_roll_spec(target, target_state)
 
 
 def outcome_faces(session: dict[str, Any], action: dict[str, Any]) -> list[tuple[float, Optional[int]]]:
@@ -175,13 +181,14 @@ def outcome_faces(session: dict[str, Any], action: dict[str, Any]) -> list[tuple
         if action["free_action"].get("operation") == "sneak":
             check = sneak_check(session, action)
             if check:
-                distribution = check_distribution(session, *check, critical=False, natural_one_fails=True)
+                distribution = check_distribution(session, check["dice_type"], check["dc"], roll=check)
                 return list(distribution.values())
         return [(1.0, None)]
     dice, dc = state.action_dice_settings(action, session=session)
     if dc <= 0:
         return [(1.0, None)]
-    return list(check_distribution(session, dice, dc, critical=action.get("critical_enabled") is not False).values())
+    return list(check_distribution(session, dice, dc, critical=action.get("critical_enabled") is not False,
+                                   roll=action.get("roll")).values())
 
 
 def apply_action(session: dict[str, Any], action: dict[str, Any], face: Optional[int]) -> None:
@@ -190,7 +197,9 @@ def apply_action(session: dict[str, Any], action: dict[str, Any], face: Optional
         state.apply_action_result(session, action, {})
         return
     dice, dc = state.action_dice_settings(action, session=session)
-    roll = state.roll_dice(session, dice, dc, client_rolls=[face]) if dc > 0 else {}
+    count = 2 if dc > 0 and state.dice_check_info(session, dice, dc, roll=action.get("roll"))["advantage"] else 1
+    roll = state.roll_dice(session, dice, dc, client_rolls=[face] * count, roll=action.get("roll"),
+                           critical_enabled=action.get("critical_enabled") is not False) if dc > 0 else {}
     state.apply_action_result(session, action, roll)
 
 
@@ -391,7 +400,8 @@ def act(session: dict[str, Any], action_id: str, rng: random.Random, *, forced: 
     elif forced:
         roll = {"dc": dc, "success": True}
     else:
-        roll = state.roll_dice(session, dice, dc, client_rolls=[rng.randint(1, _dice(dice)[0])])
+        roll = state.roll_dice(session, dice, dc, roll=action.get("roll"), rng=rng,
+                               critical_enabled=action.get("critical_enabled") is not False)
     state.apply_action_result(session, action, roll)
     return action
 
@@ -413,10 +423,11 @@ def resources(session: dict[str, Any]) -> dict[str, Any]:
 class Run:
     def __init__(self, pack: dict[str, Any], prelude: list[str], character: str, seed: int, *,
                  quests: Iterable[str] = (), decisions: str = "class_aware", dice: str = "real",
-                 policy: str = "heuristic", rest_policy: str = "hp70", evaluator: Optional[Evaluator] = None):
+                 policy: str = "heuristic", rest_policy: str = "hp70", evaluator: Optional[Evaluator] = None,
+                 difficulty: str = "baby", effective: bool = False):
         if decisions not in {"class_aware", "backbone"} or dice not in {"real", "forced"}:
             raise ValueError("unknown decision or dice mode")
-        self.session = checkpoints.fresh_session(pack, character)
+        self.session = checkpoints.fresh_session(pack, character, difficulty, effective=effective)
         self.rng = random.Random(seed)
         self.prelude, self.policy, self.rest_policy = prelude, policy, rest_policy
         self.quests = frozenset(quests)
@@ -449,7 +460,7 @@ class Run:
         location = self.location
         while rest := route.rest_if_needed(self.session):
             self.rests.append(rest)
-            while self.location != location:
+            while combat_pending(self.session):
                 battle = route.fight(self.session, self.policy, self.rng)
                 self.battles.append(battle)
                 if not battle["continue"]:
@@ -497,7 +508,8 @@ class Run:
         else:
             self.decide("lost_goblin_crossroads")
         self.rest_point()
-        self.act("continue_from_elf_spring")
+        if self.location == "elf_spring":
+            self.act("continue_from_elf_spring")
         self.decide("forest_wolves")
         if self.quests & {"cave_chest", "cave_full"}:
             for step in ("exit_back", "wolves_back"):
@@ -505,7 +517,8 @@ class Run:
             self.rest_point()
             self.cave()
             self.rest_point()
-            self.act("continue_from_elf_spring")
+            if self.location == "elf_spring":
+                self.act("continue_from_elf_spring")
             self.act("pass_cleared_wolves")
         self.town_trip()
         self.act("leave_forest_for_village")
@@ -631,8 +644,10 @@ def choice_stats(results: Iterable[dict[str, Any]]) -> dict[str, Any]:
 def _route_job(args: tuple) -> dict[str, Any]:
     from . import route
 
-    character, n, seed, rest_policy, quests, decisions, dice = args
+    character, n, seed, rest_policy, quests, decisions, dice, *extra = args
     pack = state.load_scenario_pack(checkpoints.DEFAULT_SCENARIO)
+    from .legacy_spring import select_spring
+    pack = select_spring(pack, extra[0] if extra else "current")
     cp = json.loads(checkpoints.DEFAULT_CHECKPOINTS.read_text(encoding="utf-8"))
     row = route.simulate_route(pack, cp, character, n=n, seed=seed, rest_policy=rest_policy,
                                quests=quests, decisions=decisions, dice=dice)
@@ -699,7 +714,7 @@ def select_quests(characters: list[str], n: int, seed: int, workers: int, shards
             "selected": {c: list(q) for c, q in current.items()}, "log": log}
 
 
-def report(characters: list[str], n: int, seed: int, workers: int, quests: dict[str, list[str]]) -> dict[str, Any]:
+def report(characters: list[str], n: int, seed: int, workers: int, quests: dict[str, list[str]], spring: str = "current") -> dict[str, Any]:
     configs = [("none", "none", (), "backbone", "forced"), ("hp70", "hp70", (), "backbone", "forced"),
                ("class_aware", "class_aware", None, "class_aware", "real"),
                ("hp70_real_dice", "class_aware", (), "backbone", "real"),
@@ -708,7 +723,7 @@ def report(characters: list[str], n: int, seed: int, workers: int, quests: dict[
     for label, rest_policy, quest_set, decisions, dice in configs:
         for c in characters:
             selected = tuple(quests.get(c, ())) if quest_set is None else quest_set
-            jobs.append((c, n, seed, rest_policy, selected, decisions, dice))
+            jobs.append((c, n, seed, rest_policy, selected, decisions, dice, spring))
             labels.append(label)
     rows = run_jobs(jobs, workers)
     for label, row in zip(labels, rows):
@@ -719,6 +734,7 @@ def report(characters: list[str], n: int, seed: int, workers: int, quests: dict[
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="027 class-aware continuous route (offline)")
     parser.add_argument("--n", type=int, default=500)
+    parser.add_argument("--spring", choices=("current", "legacy"), default="current")
     parser.add_argument("--seed", type=int, default=20261012)
     parser.add_argument("--characters", nargs="+", default=["hero", "cleric", "mage", "thief"])
     parser.add_argument("--workers", type=int, default=1)
@@ -736,7 +752,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.select_quests:
         result = select_quests(args.characters, args.n, args.seed, args.workers, args.shards)
     else:
-        result = report(args.characters, args.n, args.seed, args.workers, load_quests(args.quests))
+        result = report(args.characters, args.n, args.seed, args.workers, load_quests(args.quests), args.spring)
         paths.append(args.quests)
     result["fingerprints"] = {p.relative_to(checkpoints.ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                               for p in paths if p.exists()}

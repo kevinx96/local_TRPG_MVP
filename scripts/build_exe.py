@@ -54,13 +54,16 @@ def build(onefile: bool) -> Path:
 
 def _secrets() -> list[bytes]:
     values = [os.environ.get("GEMINI_API_KEY", "")]
+    values += [key.strip() for key in os.environ.get("GEMINI_API_KEYS", "").split(",")]
     local = ROOT / "host" / "local_config.json"
     if local.exists():
         config = json.loads(local.read_text(encoding="utf-8-sig"))
         values += [str(backend.get("api_key") or "") for backend in (config.get("backends") or {}).values()]
+        values += [key for backend in (config.get("backends") or {}).values()
+                   for key in backend.get("api_keys", []) if isinstance(key, str)]
         values += [str(value) for backend in (config.get("backends") or {}).values()
-                   for value in (backend.get("headers") or {}).values()]
-    return [value.encode() for value in values if len(value) >= 16 and value not in ("ollama", "koboldcpp")]
+                   for value in (backend.get("headers") or {}).values() if len(str(value)) >= 16]
+    return [value.strip().encode() for value in values if value.strip() and value not in ("ollama", "koboldcpp")]
 
 
 def _archive_payloads(exe: Path):
@@ -109,15 +112,14 @@ def _try_inflate(data: bytes) -> bytes:
 
 
 def write_demo_config(folder: Path, endpoint: str, token: str) -> None:
-    """Point the bundle at the key proxy; the demo token is shareable, the Gemini key never is."""
-    if not token:
-        raise SystemExit("--demo-endpoint needs --demo-token or the DEMO_TOKEN environment variable")
-    if token.encode() in _secrets():
+    """Point the bundle at the key proxy; the optional demo token is shareable, the Gemini keys never are."""
+    if token and token.encode() in _secrets():
         raise SystemExit("the demo token matches a configured API key; use the proxy's own token")
     base_url = endpoint.rstrip("/")
     if not base_url.endswith("/v1beta"):
         base_url += "/v1beta"
-    config = {"active_backend": "gemini", "backends": {"gemini": {"base_url": base_url, "api_key": token}}}
+    gemini = {"base_url": base_url, "api_key": token} if token else {"base_url": base_url}
+    config = {"active_backend": "gemini", "backends": {"gemini": gemini}}
     (folder / "local_config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     shutil.copy2(ROOT / "packaging" / "README_DEMO.txt", folder / "README_RUN.txt")
     print(f"[build] demo config points at {base_url}")

@@ -1,0 +1,689 @@
+{
+  "checks": [
+    "no browser exceptions"
+  ],
+  "measurements": {
+    "baseline-3-1280x800": {
+      "enemies": [
+        {
+          "id": "fire_wisp:1",
+          "box": {
+            "left": 394,
+            "top": 172.0625,
+            "right": 634,
+            "bottom": 395.265625,
+            "width": 240,
+            "height": 223.203125
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 72,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "fire_wisp:2",
+          "box": {
+            "left": 644,
+            "top": 172.0625,
+            "right": 884,
+            "bottom": 395.265625,
+            "width": 240,
+            "height": 223.203125
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 72,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "fire_wisp:3",
+          "box": {
+            "left": 894,
+            "top": 172.0625,
+            "right": 1134,
+            "bottom": 395.265625,
+            "width": 240,
+            "height": 223.203125
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 72,
+          "name": true,
+          "hp": true,
+          "inside": true
+        }
+      ],
+      "player": {
+        "box": {
+          "left": 50,
+          "top": 162.484375,
+          "right": 280,
+          "bottom": 554.859375,
+          "width": 230,
+          "height": 392.375
+        },
+        "inView": true,
+        "clearOfDeck": true,
+        "bars": [
+          true,
+          true,
+          true
+        ]
+      },
+      "log": {
+        "box": {
+          "left": 298,
+          "top": 422.859375,
+          "right": 1230,
+          "bottom": 612.859375,
+          "width": 932,
+          "height": 190
+        },
+        "clearOfDeck": false,
+        "whole": 3,
+        "entries": 25
+      },
+      "deck": {
+        "left": 50,
+        "top": 570.859375,
+        "right": 1230,
+        "bottom": 776,
+        "width": 1180,
+        "height": 205.140625
+      },
+      "actionRows": 1,
+      "actionRowsTotal": 1,
+      "arenaScroll": {
+        "scroll": 450,
+        "client": 392,
+        "overflowY": "visible"
+      },
+      "screenScroll": {
+        "scroll": 800,
+        "client": 800
+      },
+      "noHorizontal": true
+    },
+    "baseline-3-375x812": {
+      "enemies": [
+        {
+          "id": "fire_wisp:1",
+          "box": {
+            "left": 12,
+            "top": 131.375,
+            "right": 182.5,
+            "bottom": 482.3125,
+            "width": 170.5,
+            "height": 350.9375
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 227.359375,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "fire_wisp:2",
+          "box": {
+            "left": 192.5,
+            "top": 131.375,
+            "right": 363,
+            "bottom": 482.3125,
+            "width": 170.5,
+            "height": 350.9375
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 227.359375,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "fire_wisp:3",
+          "box": {
+            "left": 12,
+            "top": 492.3125,
+            "right": 182.5,
+            "bottom": 843.25,
+            "width": 170.5,
+            "height": 350.9375
+          },
+          "inView": false,
+          "clearOfDeck": false,
+          "portrait": 227.359375,
+          "name": false,
+          "hp": false,
+          "inside": true
+        }
+      ],
+      "player": {
+        "box": {
+          "left": 12,
+          "top": 851.25,
+          "right": 363,
+          "bottom": 938.640625,
+          "width": 351,
+          "height": 87.390625
+        },
+        "inView": false,
+        "clearOfDeck": true,
+        "bars": [
+          false,
+          false,
+          false
+        ]
+      },
+      "log": {
+        "box": {
+          "left": 12,
+          "top": 975.328125,
+          "right": 363,
+          "bottom": 1042.640625,
+          "width": 351,
+          "height": 67.3125
+        },
+        "clearOfDeck": true,
+        "whole": 0,
+        "entries": 25
+      },
+      "deck": {
+        "left": 12,
+        "top": 523.921875,
+        "right": 363,
+        "bottom": 800,
+        "width": 351,
+        "height": 276.078125
+      },
+      "actionRows": 1,
+      "actionRowsTotal": 2,
+      "arenaScroll": {
+        "scroll": 911,
+        "client": 385,
+        "overflowY": "auto"
+      },
+      "screenScroll": {
+        "scroll": 812,
+        "client": 812
+      },
+      "noHorizontal": true
+    },
+    "baseline-3-320x640": {
+      "enemies": [
+        {
+          "id": "fire_wisp:1",
+          "box": {
+            "left": 12,
+            "top": 131.375,
+            "right": 155,
+            "bottom": 459.53125,
+            "width": 143,
+            "height": 328.15625
+          },
+          "inView": true,
+          "clearOfDeck": false,
+          "portrait": 179.1875,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "fire_wisp:2",
+          "box": {
+            "left": 165,
+            "top": 131.375,
+            "right": 308,
+            "bottom": 459.53125,
+            "width": 143,
+            "height": 328.15625
+          },
+          "inView": true,
+          "clearOfDeck": false,
+          "portrait": 179.1875,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "fire_wisp:3",
+          "box": {
+            "left": 12,
+            "top": 469.53125,
+            "right": 155,
+            "bottom": 797.6875,
+            "width": 143,
+            "height": 328.15625
+          },
+          "inView": false,
+          "clearOfDeck": false,
+          "portrait": 179.1875,
+          "name": false,
+          "hp": false,
+          "inside": true
+        }
+      ],
+      "player": {
+        "box": {
+          "left": 12,
+          "top": 805.6875,
+          "right": 308,
+          "bottom": 893.078125,
+          "width": 296,
+          "height": 87.390625
+        },
+        "inView": false,
+        "clearOfDeck": true,
+        "bars": [
+          false,
+          false,
+          false
+        ]
+      },
+      "log": {
+        "box": {
+          "left": 12,
+          "top": 929.765625,
+          "right": 308,
+          "bottom": 997.078125,
+          "width": 296,
+          "height": 67.3125
+        },
+        "clearOfDeck": true,
+        "whole": 0,
+        "entries": 25
+      },
+      "deck": {
+        "left": 12,
+        "top": 410.40625,
+        "right": 308,
+        "bottom": 628,
+        "width": 296,
+        "height": 217.59375
+      },
+      "actionRows": 1,
+      "actionRowsTotal": 2,
+      "arenaScroll": {
+        "scroll": 866,
+        "client": 271,
+        "overflowY": "auto"
+      },
+      "screenScroll": {
+        "scroll": 640,
+        "client": 640
+      },
+      "noHorizontal": true
+    },
+    "baseline-4-1280x800": {
+      "enemies": [
+        {
+          "id": "ruby_golem:1",
+          "box": {
+            "left": 394,
+            "top": 162.484375,
+            "right": 634,
+            "bottom": 278.671875,
+            "width": 240,
+            "height": 116.1875
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 0,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "sapphire_moth:2",
+          "box": {
+            "left": 644,
+            "top": 162.484375,
+            "right": 884,
+            "bottom": 278.671875,
+            "width": 240,
+            "height": 116.1875
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 0,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "sapphire_moth:3",
+          "box": {
+            "left": 894,
+            "top": 162.484375,
+            "right": 1134,
+            "bottom": 278.671875,
+            "width": 240,
+            "height": 116.1875
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 0,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "emerald_spider:4",
+          "box": {
+            "left": 394,
+            "top": 288.671875,
+            "right": 634,
+            "bottom": 404.859375,
+            "width": 240,
+            "height": 116.1875
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 0,
+          "name": true,
+          "hp": true,
+          "inside": true
+        }
+      ],
+      "player": {
+        "box": {
+          "left": 50,
+          "top": 162.484375,
+          "right": 280,
+          "bottom": 554.859375,
+          "width": 230,
+          "height": 392.375
+        },
+        "inView": true,
+        "clearOfDeck": true,
+        "bars": [
+          true,
+          true,
+          true
+        ]
+      },
+      "log": {
+        "box": {
+          "left": 298,
+          "top": 422.859375,
+          "right": 1230,
+          "bottom": 612.859375,
+          "width": 932,
+          "height": 190
+        },
+        "clearOfDeck": false,
+        "whole": 3,
+        "entries": 32
+      },
+      "deck": {
+        "left": 50,
+        "top": 570.859375,
+        "right": 1230,
+        "bottom": 776,
+        "width": 1180,
+        "height": 205.140625
+      },
+      "actionRows": 1,
+      "actionRowsTotal": 1,
+      "arenaScroll": {
+        "scroll": 450,
+        "client": 392,
+        "overflowY": "visible"
+      },
+      "screenScroll": {
+        "scroll": 800,
+        "client": 800
+      },
+      "noHorizontal": true
+    },
+    "baseline-4-375x812": {
+      "enemies": [
+        {
+          "id": "ruby_golem:1",
+          "box": {
+            "left": 12,
+            "top": 131.375,
+            "right": 182.5,
+            "bottom": 482.3125,
+            "width": 170.5,
+            "height": 350.9375
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 227.359375,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "sapphire_moth:2",
+          "box": {
+            "left": 192.5,
+            "top": 131.375,
+            "right": 363,
+            "bottom": 482.3125,
+            "width": 170.5,
+            "height": 350.9375
+          },
+          "inView": true,
+          "clearOfDeck": true,
+          "portrait": 227.359375,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "sapphire_moth:3",
+          "box": {
+            "left": 12,
+            "top": 492.3125,
+            "right": 182.5,
+            "bottom": 843.25,
+            "width": 170.5,
+            "height": 350.9375
+          },
+          "inView": false,
+          "clearOfDeck": false,
+          "portrait": 227.359375,
+          "name": false,
+          "hp": false,
+          "inside": true
+        },
+        {
+          "id": "emerald_spider:4",
+          "box": {
+            "left": 192.5,
+            "top": 492.3125,
+            "right": 363,
+            "bottom": 843.25,
+            "width": 170.5,
+            "height": 350.9375
+          },
+          "inView": false,
+          "clearOfDeck": false,
+          "portrait": 227.359375,
+          "name": false,
+          "hp": false,
+          "inside": true
+        }
+      ],
+      "player": {
+        "box": {
+          "left": 12,
+          "top": 851.25,
+          "right": 363,
+          "bottom": 938.640625,
+          "width": 351,
+          "height": 87.390625
+        },
+        "inView": false,
+        "clearOfDeck": true,
+        "bars": [
+          false,
+          false,
+          false
+        ]
+      },
+      "log": {
+        "box": {
+          "left": 12,
+          "top": 975.328125,
+          "right": 363,
+          "bottom": 1042.640625,
+          "width": 351,
+          "height": 67.3125
+        },
+        "clearOfDeck": true,
+        "whole": 0,
+        "entries": 32
+      },
+      "deck": {
+        "left": 12,
+        "top": 523.921875,
+        "right": 363,
+        "bottom": 800,
+        "width": 351,
+        "height": 276.078125
+      },
+      "actionRows": 1,
+      "actionRowsTotal": 2,
+      "arenaScroll": {
+        "scroll": 911,
+        "client": 385,
+        "overflowY": "auto"
+      },
+      "screenScroll": {
+        "scroll": 812,
+        "client": 812
+      },
+      "noHorizontal": true
+    },
+    "baseline-4-320x640": {
+      "enemies": [
+        {
+          "id": "ruby_golem:1",
+          "box": {
+            "left": 12,
+            "top": 131.375,
+            "right": 155,
+            "bottom": 459.53125,
+            "width": 143,
+            "height": 328.15625
+          },
+          "inView": true,
+          "clearOfDeck": false,
+          "portrait": 179.1875,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "sapphire_moth:2",
+          "box": {
+            "left": 165,
+            "top": 131.375,
+            "right": 308,
+            "bottom": 459.53125,
+            "width": 143,
+            "height": 328.15625
+          },
+          "inView": true,
+          "clearOfDeck": false,
+          "portrait": 179.1875,
+          "name": true,
+          "hp": true,
+          "inside": true
+        },
+        {
+          "id": "sapphire_moth:3",
+          "box": {
+            "left": 12,
+            "top": 469.53125,
+            "right": 155,
+            "bottom": 797.6875,
+            "width": 143,
+            "height": 328.15625
+          },
+          "inView": false,
+          "clearOfDeck": false,
+          "portrait": 179.1875,
+          "name": false,
+          "hp": false,
+          "inside": true
+        },
+        {
+          "id": "emerald_spider:4",
+          "box": {
+            "left": 165,
+            "top": 469.53125,
+            "right": 308,
+            "bottom": 797.6875,
+            "width": 143,
+            "height": 328.15625
+          },
+          "inView": false,
+          "clearOfDeck": false,
+          "portrait": 179.1875,
+          "name": false,
+          "hp": false,
+          "inside": true
+        }
+      ],
+      "player": {
+        "box": {
+          "left": 12,
+          "top": 805.6875,
+          "right": 308,
+          "bottom": 893.078125,
+          "width": 296,
+          "height": 87.390625
+        },
+        "inView": false,
+        "clearOfDeck": true,
+        "bars": [
+          false,
+          false,
+          false
+        ]
+      },
+      "log": {
+        "box": {
+          "left": 12,
+          "top": 929.765625,
+          "right": 308,
+          "bottom": 997.078125,
+          "width": 296,
+          "height": 67.3125
+        },
+        "clearOfDeck": true,
+        "whole": 0,
+        "entries": 32
+      },
+      "deck": {
+        "left": 12,
+        "top": 410.40625,
+        "right": 308,
+        "bottom": 628,
+        "width": 296,
+        "height": 217.59375
+      },
+      "actionRows": 1,
+      "actionRowsTotal": 2,
+      "arenaScroll": {
+        "scroll": 866,
+        "client": 271,
+        "overflowY": "auto"
+      },
+      "screenScroll": {
+        "scroll": 640,
+        "client": 640
+      },
+      "noHorizontal": true
+    }
+  },
+  "errors": []
+}

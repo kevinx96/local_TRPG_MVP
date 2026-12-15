@@ -210,7 +210,7 @@ class Chapter34Tests(unittest.TestCase):
                 self.add(s, "聖水")
                 self.gate(s)
                 result = self.act(s, "cleanse_fire_seed")
-                self.assertEqual(result["result_text"], "聖なる光が胸の火種を包み込み、その炎が弱まっていく。Xanxusが怒りに吠える。『小癪な……火種を消される前に、力ずくで奪うまでだ！』")
+                self.assertEqual(result["result_text"], "聖なる光が胸の火種を包み込み、その炎が弱まっていく。ザンザスが怒りに吠える。『小癪な……火種を消される前に、力ずくで奪うまでだ！』")
                 self.assertTrue(self.has(s, "火種"))
                 self.assertFalse(s["flags"].get("fire_seed_removed", False))
                 self.assertFalse(self.has(s, "聖水"))
@@ -277,7 +277,8 @@ class Chapter34Tests(unittest.TestCase):
             self.assertEqual(state.action_dice_settings(a, session=s)[1], 12)
             with patch.object(state.random, "randint", return_value=20):
                 checkpoints.replay_step(s, "observe:bridge_ropes")
-            self.assertEqual(state.action_dice_settings(a, session=s)[1], 6)
+            self.assertEqual(state.action_dice_settings(a, session=s)[1], 12)
+            self.assertEqual(state.dice_check_info(s, *state.action_dice_settings(a), roll=a["roll"])["advantage"], "advantage")
             self.act(s, "cross_lava_bridge", False)
             self.assertEqual(s["character"]["hp"], s["character"]["max_hp"])
             self.assertEqual(s["character"]["level"], 5)
@@ -385,6 +386,8 @@ class Chapter34Tests(unittest.TestCase):
             copy = deepcopy(s["scenario_pack"])
             upgrade_ch34.upgrade(copy)
             tune_ch34.tune(copy)
+            from scripts.scenario.normal_tuning_052 import migrate as tune_052
+            copy = tune_052(copy)
             self.assertEqual(copy, s["scenario_pack"])
             s["flags"]["riku_abandoned"] = True
             elder = next(n for n in select_scenario_context(s)["matched"]["npcs"] if n["id"] == "elder")

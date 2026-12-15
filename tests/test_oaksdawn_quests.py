@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from scripts.scenario.holy_sword_049 import migrate as holy_sword
+
 import json
 import tempfile
 import unittest
@@ -14,6 +16,8 @@ from host.scenario_context import select_scenario_context
 from scripts.balance.checkpoints import DEFAULT_SCENARIO, fresh_session
 from scripts.balance import dawn
 from scripts.scenario.oaksdawn_quests import BELL_REQUEST, BELL_TEXT, FOG_TEXT, LIESE_THANKS, WEAPONS, apply
+
+from scripts.scenario.spring_postgame import apply as apply_spring_postgame
 
 
 class OaksdawnQuestsTests(unittest.TestCase):
@@ -263,11 +267,29 @@ class OaksdawnQuestsTests(unittest.TestCase):
             pack = json.loads(DEFAULT_SCENARIO.with_name(filename).read_text(encoding="utf-8"))
             original = deepcopy(pack)
             apply(pack)
+            apply_spring_postgame(pack)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            pack = normal_tuning(pack)
+            from scripts.scenario.levels_skills_v2 import migrate as levels
+            pack = holy_sword(levels(pack))
+            from scripts.scenario.mina_reborrow_055 import migrate as mina_reborrow
+            pack = mina_reborrow(pack)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            pack = normal_tuning(pack)
+            from scripts.scenario.status_content_054 import migrate as status_content
+            from scripts.scenario.chain_tail import replay_after_052
+            pack = replay_after_052(normal_tuning(status_content(pack)))
+            # Legacy migrations reappend overrides; compare their full content in the source order.
+            order = {(e["entity"], e["id"], e["path"]): i
+                     for i, e in enumerate(original["difficulty_overlays"]["normal"])}
+            pack["difficulty_overlays"]["normal"].sort(
+                key=lambda e: order.get((e["entity"], e["id"], e["path"]), len(order)))
             self.assertEqual(pack, original)
             reference = json.loads(DEFAULT_SCENARIO.read_text(encoding="utf-8"))
-            self.assertEqual({i["id"]: i["icon"] for i in pack["items"]},
-                             {i["id"]: i["icon"] for i in reference["items"]})
-            self.assertTrue(all(i.get("icon") for i in pack["items"]))
+            self.assertEqual({i["id"]: i.get("icon") for i in pack["items"]},
+                             {i["id"]: i.get("icon") for i in reference["items"]})
+            from scripts.scenario.status_content_054 import ITEM_TEXTS
+            self.assertTrue(all(i.get("icon") for i in pack["items"] if i["id"] not in ITEM_TEXTS))
             session = fresh_session(pack, "hero")
             self.give(session, "holy_silver")
             public = state.public_session(session)

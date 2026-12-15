@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from . import progression
+
 import random
 import math
 import re
@@ -8,6 +10,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from . import status_effects
 from .gm_contract import sanitize_visible_text
 from .item_mechanics import (
     equipped_basic_attack_followups,
@@ -43,7 +46,17 @@ DEFAULT_COMBAT_RULES: dict[str, Any] = {
     "flee_dc": 12,
     "sp_regen_per_round": 1,
     "max_rounds": 100,
+    "evade_model": "fixed",
+    "evade_formula": {"base": 4, "per_dex": 1.5, "cap": 20},
+    "total_evade_cap": 40,
+    "temporary_evade_max_rounds": 2,
+    "enemy_accuracy_override": None,
 }
+
+# TODO(design): Finalize the placeholder UI text and the activated_ice_charm restriction.
+COOLDOWN_REASON = "あと{rounds}ラウンド"
+WEAKNESS_REASON = "{element}に弱い相手にしか使えない。"
+STATUS_ACTIVE_REASON = "{name}の効果が持続している。"
 
 
 class CombatError(ValueError):
@@ -119,6 +132,12 @@ def ensure_combat_started(session: dict[str, Any], intro_text: str = "") -> bool
             session["character"] = _runtime_player_character(player_template)
 
     enemies = [_runtime_enemy(enemy, index) for index, enemy in enumerate(enemy_templates)]
+    if _combat_rules(session).get("elite_percentage_round_cap") is not None:
+        if (encounter.get("encounter_class") == "boss" or not encounter.get("encounter_class")
+                and (encounter.get("boss") or any(e.get("boss") for e in enemies))):
+            encounter.update(encounter_class="boss", boss=True)
+        for enemy in enemies:
+            enemy.setdefault("encounter_class", encounter.get("encounter_class", "elite"))
     for change in (session.get("scene_changes") or {}).get(location_id, {}).values():
         if isinstance(change, dict):
             change.pop("distracted", None)
@@ -154,12 +173,24 @@ def ensure_combat_started(session: dict[str, Any], intro_text: str = "") -> bool
     }
     if original_character is not None:
         session["combat"]["original_character"] = original_character
+    if progression.enabled(session):
+        session["combat"]["passive_state"] = {}
+        shield = progression.effects(session).get("battle_shield")
+        if shield:
+            status_effects.apply(session, session["character"], shield, session["character"], random)
     session["choices"] = []
     session.pop("combat_start_requested", None)
     _log(session, "system", "start", f"戦闘開始: {'、'.join(enemy['name'] for enemy in enemies)}")
     _activate_phase_allies(session)
     _activate_encounter_modifiers(session)
     from .state import _session_requirement_passes
+    awakenings = [deepcopy(modifier["lethal_awakening"])
+                  for modifier in encounter.get("encounter_modifiers", [])
+                  if modifier.get("lethal_awakening")
+                  and session.get("difficulty", "baby") in modifier.get("difficulty_only", ["baby", "normal"])
+                  and _session_requirement_passes(modifier.get("requirements"), session)]
+    if awakenings:
+        session["combat"]["lethal_awakenings"] = awakenings
     for event in encounter.get('start_events', []):
         if _session_requirement_passes(event.get('requirements'), session):
             _log(session, 'system', 'warning', event['text'])
@@ -207,10 +238,24 @@ def perform_combat_action(
     if normalized_type not in {"attack", "skill", "item", "defend", "flee", "special"}:
         raise CombatError("不明な戦闘行動です。")
 
+    _validate_player_ability(session, normalized_type, action_id, target_id)
+    free_action = False
+    passive_state = combat.get("passive_state", {})
+    if progression.enabled(session):
+        passive_state["action_followups"] = []
+        if normalized_type == "skill":
+            free_action = bool(_player_ability(session, "skill", action_id).get("free_action"))
+        elif normalized_type == "item":
+            ability = _player_ability(session, "item", action_id)
+            free_action = (ability.get("consumable", True)
+                           and passive_state.get("free_items_used", 0) < progression.effects(session).get("free_item_uses", 0))
+
     previous_events = combat.get("action_events")
     combat["action_events"] = []
     try:
-        if normalized_type == "attack":
+        if status_effects.skip_action(session, session["character"], random_source):
+            free_action = False
+        elif normalized_type == "attack":
             _player_attack(session, target_id, random_source)
         elif normalized_type == "skill":
             _player_skill(session, action_id, target_id, random_source)
@@ -230,16 +275,23 @@ def perform_combat_action(
         raise
 
     combat.setdefault("player_action_types", []).append(normalized_type)
+    if free_action and normalized_type == "item":
+        passive_state["free_items_used"] = passive_state.get("free_items_used", 0) + 1
     if combat.get("status") == "active":
         _check_victory_or_defeat(session)
     if combat.get("status") == "active":
-        combat["actions_remaining"] = max(0, _safe_int(combat.get("actions_remaining"), 1) - 1)
+        combat["actions_remaining"] = max(0, _safe_int(combat.get("actions_remaining"), 1) - int(not free_action))
     player_continues = combat.get("status") == "active" and _safe_int(combat.get("actions_remaining"), 0) > 0
+    if combat.get("status") == "active" and not player_continues:
+        status_effects.tick(session, session["character"], random_source)
+        _check_victory_or_defeat(session)
     if combat.get("status") == "active" and not player_continues:
         _enemy_phase(session, random_source)
     if combat.get("status") == "active" and not player_continues:
         _check_victory_or_defeat(session)
     if combat.get("status") == "active" and not player_continues:
+        _passive_round_end(session)
+        _tick_cooldowns(session)
         combat["round"] = int(combat.get("round", 1)) + 1
         combat["turn"] = "player"
         combat["actions_remaining"] = _player_actions_per_round(session)
@@ -325,6 +377,7 @@ def clear_combat_after_resolution(session: dict[str, Any]) -> dict[str, Any]:
         session["character"] = deepcopy(original_character)
     session["last_combat_result"] = result
     session["combat"] = None
+    progression.initialize(session)
     return result
 
 
@@ -353,6 +406,15 @@ def public_combat(session: dict[str, Any]) -> Optional[dict[str, Any]]:
         }
     if combat.get("status") == "active":
         public["actions"] = combat_actions(session)
+    definitions = session.get("scenario_pack", {}).get("status_defs", [])
+    public["player_statuses"] = [status_effects.public(status, definitions) for status in session.get("character", {}).get("statuses", [])]
+    for enemy in public["enemies"]:
+        enemy["statuses"] = [{**status, **status_effects.public(status, definitions)} for status in enemy.get("statuses", [])]
+    if _combat_rules(session).get("evade_model") == "dex" or _combat_rules(session).get("enemy_accuracy_override") is not None:
+        for enemy, original in zip(public["enemies"], combat["enemies"]):
+            for ability in enemy.get("skills", []):
+                if _ability_kind(ability) == "attack":
+                    ability["accuracy"] = attack_chance(session, original, session["character"], ability, original["id"])
     return public
 
 
@@ -380,11 +442,15 @@ def combat_actions(session: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(skill, dict):
             continue
         skill_id = _entry_id(skill, "skill", index)
+        resolved_skill = _normal_skill(session, effective_ability(character, skill))
         cost = effective_ability_cost(character, skill)
         cost_type = str(skill.get("cost_type") or "").lower()
         available = _safe_int(character.get(cost_type), 0) if cost_type in {"mp", "sp", "hp"} else cost
         enabled = available >= cost
-        resolved_skill = effective_ability(character, skill)
+        if progression.enabled(session):
+            enabled = _can_pay_cost(character, resolved_skill)
+            costs = resolved_skill.get("_resolved_costs", {})
+            cost = costs.get(cost_type, 0)
         actions.append({
             "type": "skill",
             "id": skill_id,
@@ -396,6 +462,8 @@ def combat_actions(session: dict[str, Any]) -> list[dict[str, Any]]:
             "enabled": enabled,
             "disabled_reason": "リソースが不足しています。" if not enabled else "",
             **_combat_action_details(resolved_skill),
+            **({"costs": resolved_skill.get("_resolved_costs", {}),
+                "free_action": bool(resolved_skill.get("free_action"))} if progression.enabled(session) else {}),
         })
     for index, item in enumerate(character.get("inventory") or []):
         normalized = item if isinstance(item, dict) else {"name": str(item), "quantity": 1}
@@ -436,7 +504,282 @@ def combat_actions(session: dict[str, Any]) -> list[dict[str, Any]]:
             "disabled_reason": "この戦闘からは逃走できません。" if not (session.get("combat") or {}).get("encounter", {}).get("flee_allowed", True) else "",
         },
     ])
+    for action in actions:
+        ability = (_player_ability(session, action["type"], action["id"])
+                   if action["type"] in {"skill", "item"} else basic)
+        if rules.get("evade_model") == "dex" and (action["type"] == "attack" or action.get("kind") in {"attack", "damage"}):
+            action["hit_chance_by_target"] = {enemy["id"]: attack_chance(session, character, enemy, ability, "player")
+                                               for enemy in _alive_enemies(session["combat"])}
+        if action["type"] not in {"skill", "item"}:
+            continue
+        reason = _ability_disabled_reason(session, action["type"], action["id"], ability)
+        if reason:
+            action.update(enabled=False, disabled_reason=reason)
+        remaining = _cooldown_remaining(session, action["type"], action["id"])
+        if remaining:
+            action["cooldown_remaining"] = remaining
+        if ability.get("requires_target_weakness"):
+            action["valid_target_ids"] = [enemy["id"] for enemy in _alive_enemies(session["combat"])
+                                          if _target_requirement_passes(ability, enemy)]
+            action["target_disabled_reason"] = _weakness_reason(ability)
     return actions
+
+
+def _player_ability(session: dict[str, Any], action_type: str, action_id: str) -> dict[str, Any]:
+    actor = session["character"]
+    entry = _find_entry(_available_skills(actor) if action_type == "skill" else actor.get("inventory", []),
+                        action_id, action_type)
+    return _normal_skill(session, effective_ability(actor, entry)) if entry and action_type == "skill" else item_combat_spec(entry)
+
+
+def _normal_skill(session: dict[str, Any], ability: dict[str, Any]) -> dict[str, Any]:
+    if not progression.enabled(session):
+        return ability
+    result = deepcopy(ability)
+    actor, passive = session["character"], progression.effects(session)
+    result.update(passive.get("skill_overrides", {}).get(result.get("id"), {}))
+    raw = result.get("costs", {result.get("cost_type", ""): result.get("cost", 0)})
+    costs = {key: effective_ability_cost(actor, {**result, "cost_type": key, "cost": value})
+             for key, value in raw.items() if key in {"hp", "mp", "sp"}}
+    low = passive.get("low_hp", {})
+    if low and _hp_ratio(actor) < low["ratio"]:
+        costs = {key: math.ceil(value * low["cost_multiplier"]) for key, value in costs.items()}
+        result["damage_multiplier"] = result.get("damage_multiplier", 1) * low["damage_multiplier"]
+    if result.get("id") in passive.get("free_skills", []):
+        costs["mp"] = 0
+    exchange = passive.get("sp_for_mp")
+    if exchange and costs.get("mp", 0):
+        count = min(math.floor(costs["mp"] * exchange["max_ratio"]),
+                    max(0, actor.get("sp", 0) - costs.get("sp", 0)) // exchange["rate"])
+        costs["mp"] -= count
+        costs["sp"] = costs.get("sp", 0) + count * exchange["rate"]
+    result["_resolved_costs"] = costs
+    return result
+
+
+def _condition(session: dict[str, Any], condition: dict[str, Any], target: dict[str, Any]) -> bool:
+    kind = condition.get("if")
+    if kind == "any":
+        return any(_condition(session, child, target) for child in condition["conditions"])
+    if kind == "target_hp_full":
+        return target.get("hp", 0) == target.get("max_hp")
+    if kind == "target_hp_ratio_lte":
+        return _hp_ratio(target) <= condition["ratio"]
+    if kind == "single_enemy":
+        return len(_alive_enemies(session["combat"])) == 1
+    if kind == "target_boss":
+        return status_effects.is_boss(session, target)
+    if kind == "target_id_in":
+        return target.get("template_id", target.get("id")) in condition["ids"]
+    if kind == "target_max_hp_gte":
+        return target.get("max_hp", 0) >= condition["value"]
+    return False
+
+
+def _learned_elements(actor: dict[str, Any], target: dict[str, Any], maximum: int) -> list[str]:
+    spells = {s.get("id"): s for s in actor.get("skills", []) if s.get("spell_tier") == "basic"}
+    elements = list(dict.fromkeys(spells[s]["element"] for s in actor.get("learned_spells", []) if s in spells))
+    if len(elements) > maximum:
+        elements.sort(key=lambda element: -_resistance_multiplier(target, element))
+    return elements[:maximum]
+
+
+def _prepare_spell(session: dict[str, Any], ability: dict[str, Any]) -> None:
+    if not ability.get("spell_tier"):
+        return
+    actor = session["character"]
+    for status in list(actor.get("statuses", [])):
+        multiplier = status.get("modifiers", {}).get("next_spell_damage_multiplier")
+        if status_effects.modern(status) and multiplier:
+            ability["damage_multiplier"] = ability.get("damage_multiplier", 1) * multiplier
+            status_effects.remove(actor, status)
+    if ability.get("resonance_exempt"):
+        return
+    memory = session["combat"]["passive_state"]
+    elements = ability.get("multi_elements") or [ability.get("element")]
+    previous = memory.get("spell_elements")
+    resonance = progression.effects(session).get("resonance")
+    if resonance and previous and previous != elements:
+        ability["damage_multiplier"] = ability.get("damage_multiplier", 1) * resonance["multiplier"]
+        _restore_actor_resource(actor, "mp", resonance["refund"])
+    memory["spell_elements"] = deepcopy(elements)
+
+
+def _passive_attack(session: dict[str, Any], target: dict[str, Any], attack: dict[str, Any], rng: Any) -> None:
+    if session["character"].get("hp", 0) > 0 and not _enemy_is_defeated(target):
+        _resolve_attack(session, session["character"], target, {**attack, "status_followup": True}, "player", rng)
+
+
+def _heal_overflow(session: dict[str, Any], overflow: int, ability: dict[str, Any], rng: Any) -> None:
+    if not progression.enabled(session) or overflow <= 0:
+        return
+    actor = session["character"]
+    shield = ability.get("overflow_shield")
+    if shield:
+        status_effects.apply(session, actor, {"id": shield["id"], "modifiers": {
+            "shield": {"amount": overflow, "max_hp_ratio": shield["max_hp_ratio"]}}}, actor, rng)
+    ratio = progression.effects(session).get("overflow_ratio", 0)
+    targets = _alive_enemies(session["combat"])
+    if ratio and targets:
+        _passive_attack(session, rng.choice(targets), {"damage": str(round(overflow * ratio)),
+                        "accuracy": 100, "element": "holy"}, rng)
+
+
+def _passive_hit(session: dict[str, Any], target: dict[str, Any], ability: dict[str, Any], rng: Any) -> None:
+    if not progression.enabled(session) or _enemy_is_defeated(target) or ability.get("status_on_hit"):
+        return
+    actor, passive = session["character"], progression.effects(session)
+    if passive.get("hit_status"):
+        status_effects.apply(session, target, passive["hit_status"], actor, rng)
+    used = session["combat"].setdefault("passive_state", {}).setdefault("action_followups", [])
+    followup = passive.get("hit_followup", {})
+    if followup and "hit" not in used and (ability.get("_basic_action") and followup.get("basic")
+                                         or ability.get("id") in followup.get("skills", [])):
+        used.append("hit")
+        attack = deepcopy(followup)
+        if attack.get("weapon_half_dice"):
+            weapon = _equipped_weapon_attack(actor)
+            dice = re.search(r"(\d+)d(\d+)", weapon.get("damage", ""))
+            attack["damage"] = f"{dice[1]}d{max(1, int(dice[2]) // 2)}" if dice else "0"
+        _passive_attack(session, target, attack, rng)
+    if (passive.get("weakness_followup") and "weakness" not in used
+            and any(_resistance_multiplier(target, element) > 1 for element in target.get("resistances", {}))):
+        used.append("weakness")
+        _passive_attack(session, target, passive["weakness_followup"], rng)
+
+
+def _enemy_reaction(session: dict[str, Any], enemy: dict[str, Any], rng: Any, *, missed: bool) -> None:
+    if not progression.enabled(session):
+        return
+    passive, actor = progression.effects(session), session["character"]
+    memory = session["combat"]["passive_state"]
+    if missed and passive.get("miss_sp"):
+        amount = min(passive["miss_sp"], max(0, passive["miss_sp_cap"] - memory.get("miss_sp", 0)))
+        memory["miss_sp"] = memory.get("miss_sp", 0) + amount
+        _restore_actor_resource(actor, "sp", amount)
+    guarded = bool(session["combat"].get("player_status", {}).get("guard_multiplier"))
+    guard_skill = next((s for s in actor.get("skills", []) if s.get("id") == memory.get("guard_skill")), {})
+    if passive.get("counter_attack") and (missed or guarded and guard_skill.get("name") == "影隠れ"):
+        _passive_attack(session, enemy, passive["counter_attack"], rng)
+
+
+def _passive_round_start(session: dict[str, Any], rng: Any) -> None:
+    if not progression.enabled(session):
+        return
+    battle, actor, passive = session["combat"], session["character"], progression.effects(session)
+    memory = battle.setdefault("passive_state", {})
+    memory["miss_sp"] = 0
+    memory.pop("guard_skill", None)
+    if actor.get("hp", 0) <= 0:
+        return
+    if battle["round"] <= passive.get("opening_rounds", 0):
+        actor["sp"] += passive["opening_sp"]
+    cycle = passive.get("mana_cycle")
+    if cycle:
+        amount = min(cycle["amount"], max(0, math.floor(actor["max_mp"] * cycle["cap_ratio"]) - memory.get("mana_restored", 0)))
+        restored = _restore_actor_resource(actor, "mp", amount)
+        memory["mana_restored"] = memory.get("mana_restored", 0) + restored
+    regain = passive.get("shield_regain")
+    if (regain and "shield_broken_round" in memory
+            and battle["round"] - memory["shield_broken_round"] >= regain["every"]
+            and memory.get("shield_regains", 0) < regain["max"]
+            and not any(s.get("id") == "arcane_shield" for s in actor.get("statuses", []))):
+        status_effects.apply(session, actor, regain["status"], actor, rng)
+        memory["shield_regains"] = memory.get("shield_regains", 0) + 1
+        memory.pop("shield_broken_round", None)
+    attack = passive.get("round_attack")
+    targets = _alive_enemies(battle)
+    if attack and _hp_ratio(actor) > attack["hp_ratio_gt"] and targets:
+        _passive_attack(session, rng.choice(targets), attack, rng)
+
+
+def _passive_round_end(session: dict[str, Any]) -> None:
+    if not progression.enabled(session) or session["character"].get("hp", 0) <= 0:
+        return
+    ratio = progression.effects(session).get("regen_ratio", 0)
+    if ratio:
+        memory, actor = session["combat"]["passive_state"], session["character"]
+        value = memory.get("regen_fraction", 0) + actor["max_hp"] * ratio
+        amount = math.floor(value + 1e-9)
+        memory["regen_fraction"] = value - amount
+        healed = _heal_actor(actor, amount)
+        if healed:
+            _log(session, "player", "heal", f"敬虔なる心の祈りでHPが{healed}回復した。", {"amount": healed})
+
+
+def _weakness_reason(ability: dict[str, Any]) -> str:
+    from .item_mechanics import element_label
+
+    return WEAKNESS_REASON.format(element=element_label(ability["requires_target_weakness"]))
+
+
+def _target_requirement_passes(ability: dict[str, Any], enemy: dict[str, Any]) -> bool:
+    element = ability.get("requires_target_weakness")
+    return not element or _resistance_multiplier(enemy, str(element)) > 1
+
+
+def _cooldown_remaining(session: dict[str, Any], action_type: str, action_id: str) -> int:
+    entry = (session.get("combat") or {}).get("cooldowns", {}).get(f"{action_type}:{action_id}", {})
+    return max(0, int(entry.get("remaining", 0)))
+
+
+def _start_cooldown(session: dict[str, Any], action_type: str, action_id: str, ability: dict[str, Any]) -> None:
+    rounds = max(0, int(ability.get("cooldown", 0)))
+    if rounds:
+        session["combat"].setdefault("cooldowns", {})[f"{action_type}:{action_id}"] = {
+            "remaining": rounds, "used_round": session["combat"]["round"],
+        }
+
+
+def _tick_cooldowns(session: dict[str, Any]) -> None:
+    for entry in session["combat"].get("cooldowns", {}).values():
+        if entry["used_round"] < session["combat"]["round"]:
+            entry["remaining"] = max(0, entry["remaining"] - 1)
+
+
+def _ability_disabled_reason(session: dict[str, Any], action_type: str, action_id: str,
+                             ability: dict[str, Any], target_id: Optional[str] = None) -> str:
+    remaining = _cooldown_remaining(session, action_type, action_id)
+    if remaining:
+        return COOLDOWN_REASON.format(rounds=remaining)
+    if progression.enabled(session):
+        if action_type == "skill" and not _can_pay_cost(session["character"], ability):
+            return "リソースが不足しています。"
+        uses = session["combat"].get("passive_state", {}).get("uses", {}).get(action_id, 0)
+        if ability.get("max_uses_per_battle") is not None and uses >= ability["max_uses_per_battle"]:
+            return "この戦闘ではこれ以上使用できません。"
+    raw = ability.get("self_status")
+    for spec in raw if isinstance(raw, list) else [raw]:
+        identifier = spec if isinstance(spec, str) else (spec or {}).get("id")
+        existing = next((status for status in session["character"].get("statuses", [])
+                         if status.get("id") == identifier and status.get("no_reapply")), None)
+        if existing:
+            return STATUS_ACTIVE_REASON.format(name=existing["name"])
+    if ability.get("requires_target_weakness"):
+        enemies = _alive_enemies(session["combat"])
+        if target_id is not None:
+            enemies = [_target_enemy(session["combat"], target_id)]
+        if not any(_target_requirement_passes(ability, enemy) for enemy in enemies):
+            return _weakness_reason(ability)
+    return ""
+
+
+def _validate_player_ability(session: dict[str, Any], action_type: str, action_id: str, target_id: str) -> None:
+    if action_type not in {"skill", "item"}:
+        return
+    ability = _player_ability(session, action_type, action_id)
+    reason = _ability_disabled_reason(session, action_type, action_id, ability, target_id)
+    if reason:
+        raise CombatError(reason)
+
+
+def _apply_utility_effects(session: dict[str, Any], actor: dict[str, Any], ability: dict[str, Any], rng: Any) -> None:
+    if ability.get("cleanse"):
+        status_effects.cleanse(session, actor, ability["cleanse"])
+    raw = ability.get("self_status")
+    for spec in raw if isinstance(raw, list) else [raw]:
+        if spec:
+            status_effects.apply(session, actor, spec, actor, rng)
 
 
 def _special_action_available(session: dict[str, Any], action: dict[str, Any]) -> bool:
@@ -479,7 +822,7 @@ def _player_special_action(session: dict[str, Any], action_id: str) -> None:
 def _combat_action_details(ability: dict[str, Any]) -> dict[str, Any]:
     fields = (
         "damage", "healing", "max_hp_ratio", "accuracy", "element", "all_targets", "check",
-        "guard_multiplier", "multi_elements", "hits_per_element",
+        "guard_multiplier", "multi_elements", "hits_per_element", "cooldown",
     )
     return {key: deepcopy(ability[key]) for key in fields if ability.get(key) not in (None, "", [], {})}
 
@@ -492,6 +835,11 @@ def _player_attack(session: dict[str, Any], target_id: str, rng: Any) -> None:
     char_combat = character.get("combat") if isinstance(character.get("combat"), dict) else {}
     attack = _merge_dict(rules.get("basic_attack"), char_combat.get("basic_attack"))
     attack = _merge_dict(attack, _equipped_weapon_attack(character))
+    attack["_basic_action"] = True
+    passive = progression.effects(session)
+    if passive.get("basic_element"):
+        attack.update(element=passive["basic_element"], fallback_element=passive.get("fallback_element", "physical"),
+                      weakness_multiplier=passive.get("weak_multiplier", 1))
     _resolve_attack(session, character, target, attack, "player", rng)
     followups = equipped_basic_attack_followups(character) + [m['basic_followup'] for m in _encounter_modifiers(session, target) if m.get('basic_followup')]
     for followup in followups:
@@ -505,8 +853,15 @@ def _player_skill(session: dict[str, Any], skill_id: str, target_id: str, rng: A
     skill = _find_entry(_available_skills(character), skill_id, "skill")
     if not skill:
         raise CombatError("技能が見つかりません。")
-    resolved_skill = effective_ability(character, skill)
+    resolved_skill = _normal_skill(session, effective_ability(character, skill))
+    resolved_skill["_skill_action"] = True
+    _validate_player_ability(session, "skill", skill_id, target_id)
     _pay_cost(character, resolved_skill)
+    _start_cooldown(session, "skill", skill_id, resolved_skill)
+    if progression.enabled(session):
+        uses = session["combat"].setdefault("passive_state", {}).setdefault("uses", {})
+        uses[skill_id] = uses.get(skill_id, 0) + 1
+        _prepare_spell(session, resolved_skill)
     check = resolved_skill.get("check") if isinstance(resolved_skill.get("check"), dict) else {}
     if check:
         total, detail = _roll_formula(str(check.get("formula") or "1d20+int"), character, rng)
@@ -518,20 +873,30 @@ def _player_skill(session: dict[str, Any], skill_id: str, target_id: str, rng: A
             if session.get("game_over"):
                 return
     kind = _ability_kind(resolved_skill)
+    _apply_utility_effects(session, character, resolved_skill, rng)
     if kind == "heal":
         amount, detail = _roll_formula(str(resolved_skill.get("healing") or resolved_skill.get("dice_type") or "1d6+int/4"), character, rng)
         amount = max(0, int(round(amount * float(resolved_skill.get("healing_multiplier", 1) or 1))))
         if _equipped_effect(character, "healing_harms_humans") and not character.get("undead_parts"):
             amount = _round_received_damage(session, amount)
-            character["hp"] = max(0, _safe_int(character.get("hp"), 0) - amount)
+            _damage_player(session, amount)
             _log(session, "player", "self_damage", f"呪われた治癒でHPを{amount}失った。", {"amount": amount, "formula": detail})
         else:
             healed = _heal_actor(character, amount)
+            _heal_overflow(session, max(0, amount - healed), resolved_skill, rng)
             _log(session, "player", "heal", f"{resolved_skill.get('name', '技能')}でHPを{healed}回復した。", {"amount": healed, "formula": detail})
+    elif kind == "restore":
+        amount, detail = _roll_formula(str(resolved_skill.get("amount", "0")), character, rng)
+        restored = _restore_actor_resource(character, resolved_skill.get("resource", "mp"), amount)
+        resource = str(resolved_skill.get("resource") or "mp").upper()
+        _log(session, "player", "restore", f"{resolved_skill['name']}で{resource}を{restored}回復した。",
+             {"amount": restored, "formula": detail})
     elif kind == "defend":
         multiplier = float(resolved_skill.get("guard_multiplier", _combat_rules(session).get("defend_multiplier", 0.5)) or 0.5)
         session["combat"].setdefault("player_status", {})["guard_multiplier"] = max(0.0, min(1.0, multiplier))
         session["combat"]["player_status"]["survive_at_one"] = bool(resolved_skill.get("survive_at_one", True))
+        if progression.enabled(session):
+            session["combat"]["passive_state"]["guard_skill"] = skill_id
         _log(session, "player", "defend", f"{resolved_skill.get('name', '防御技能')}を使用し、守りを固めた。")
     elif kind == "stance":
         target = _target_enemy(session["combat"], target_id)
@@ -539,9 +904,15 @@ def _player_skill(session: dict[str, Any], skill_id: str, target_id: str, rng: A
             element = _primary_element(target)
             character["combat_immunities"] = [element]
             _log(session, "player", "stance", f"{resolved_skill.get('name', '構え')}で{element}属性を無効化した。", {"element": element})
-    else:
+    elif kind not in {"status", "cleanse"}:
+        if resolved_skill.get("learned_elements"):
+            target = _target_enemy(session["combat"], target_id)
+            resolved_skill["multi_elements"] = _learned_elements(character, target, resolved_skill["max_hits"])
+        if resolved_skill.get("multi_elements"):
+            target = _target_enemy(session["combat"], target_id)
+            resolved_skill["_target_snapshot"] = deepcopy(target)
         multi_elements = resolved_skill.get("multi_elements")
-        if isinstance(multi_elements, list) and multi_elements:
+        if isinstance(multi_elements, list) and (multi_elements or resolved_skill.get("learned_elements")):
             target = _target_enemy(session["combat"], target_id)
             hits = max(1, _safe_int(resolved_skill.get("hits_per_element"), 1))
             for element in multi_elements:
@@ -570,6 +941,7 @@ def _player_item(session: dict[str, Any], item_id: str, target_id: str, rng: Any
     spec = item_combat_spec(item)
     if not item_is_combat_usable(item):
         raise CombatError("この道具は戦闘中に使用できません。")
+    _validate_player_ability(session, "item", item_id, target_id)
     kind = str(spec.get("kind") or "heal")
     if kind == "heal":
         if "max_hp_ratio" in spec:
@@ -578,6 +950,7 @@ def _player_item(session: dict[str, Any], item_id: str, target_id: str, rng: Any
         else:
             amount, detail = _roll_formula(str(spec.get("healing") or spec.get("formula") or "10"), character, rng)
         healed = _heal_actor(character, amount)
+        _heal_overflow(session, max(0, amount - healed), spec, rng)
         _log(session, "player", "item", f"{item.get('name', '道具')}を使い、HPを{healed}回復した。", {"amount": healed, "formula": detail})
     elif kind == "restore":
         resource = str(spec.get("resource") or "mp").lower()
@@ -585,6 +958,8 @@ def _player_item(session: dict[str, Any], item_id: str, target_id: str, rng: Any
             raise CombatError("未対応の回復対象です。")
         amount, detail = _roll_formula(str(spec.get("amount") or spec.get("formula") or "10"), character, rng)
         restored = _restore_actor_resource(character, resource, amount)
+        if resource == "hp":
+            _heal_overflow(session, max(0, amount - restored), spec, rng)
         _log(
             session,
             "player",
@@ -593,8 +968,12 @@ def _player_item(session: dict[str, Any], item_id: str, target_id: str, rng: Any
             {"resource": resource, "amount": restored, "formula": detail},
         )
     elif kind == "damage":
-        target = _target_enemy(session["combat"], target_id)
-        _resolve_attack(session, character, target, spec, "player", rng, display_name=str(item.get("name") or "道具"))
+        targets = list(_alive_enemies(session["combat"])) if spec.get("all_targets") else [_target_enemy(session["combat"], target_id)]
+        for target in targets:
+            if _target_requirement_passes(spec, target):
+                _resolve_attack(session, character, target, spec, "player", rng, display_name=str(item.get("name") or "道具"))
+    elif kind in {"status", "cleanse"}:
+        pass
     elif kind == "flee":
         encounter = session["combat"].get("encounter") or {}
         if encounter.get("boss") or not encounter.get("flee_allowed", True):
@@ -616,6 +995,8 @@ def _player_item(session: dict[str, Any], item_id: str, target_id: str, rng: Any
             _log(session, "player", "miss", f"{item.get('name', '道具')}は効かなかった。", {"roll": roll, "chance": chance}, target=target)
     else:
         raise CombatError("未対応の道具効果です。")
+    _apply_utility_effects(session, character, spec, rng)
+    _start_cooldown(session, "item", item_id, spec)
     if spec.get("consumable", True):
         _consume_inventory_item(character, item)
 
@@ -648,21 +1029,50 @@ def _enemy_phase(session: dict[str, Any], rng: Any) -> None:
         if _enemy_is_defeated(enemy) or _safe_int(session["character"].get("hp"), 0) <= 0:
             continue
         if enemy.get("skip_rounds_remaining", 0) > 0:
+            enemy.pop("charging", None)
             enemy["skip_rounds_remaining"] -= 1
             if enemy["skip_rounds_remaining"] == 0 and enemy.get("skip_recovery_text"):
                 _log(session, enemy["id"], "status", enemy["skip_recovery_text"], target=enemy)
+            status_effects.tick(session, enemy, rng)
             continue
-        ability = _choose_enemy_ability(enemy, session, rng)
-        _pay_cost(enemy, ability)
-        _execute_enemy_ability(session, enemy, ability, rng)
+        if not status_effects.skip_action(session, enemy, rng):
+            charging = enemy.get("charging")
+            if charging:
+                if combat["round"] >= charging["release_round"]:
+                    enemy.pop("charging")
+                    _execute_enemy_ability(session, enemy, charging["ability"], rng)
+                status_effects.tick(session, enemy, rng)
+                continue
+            ability = _choose_enemy_ability(enemy, session, rng)
+            _pay_cost(enemy, ability)
+            telegraph = ability.get("telegraph")
+            if telegraph:
+                enemy["charging"] = {"ability": ability, "release_round": combat["round"] + telegraph["charge_rounds"]}
+                _log(session, enemy["id"], "warning", telegraph["warning"].format(enemy=enemy["name"]),
+                     {"skill_id": ability.get("id"), "release_round": enemy["charging"]["release_round"]}, target=enemy)
+            else:
+                _execute_enemy_ability(session, enemy, ability, rng)
+        else:
+            enemy.pop("charging", None)
+        status_effects.tick(session, enemy, rng)
         if session.get("game_over"):
             break
     disabled_round = combat.get("player_status", {}).get("guard_disabled_round", 0)
     combat["player_status"] = {"guard_disabled_round": disabled_round} if disabled_round > combat["round"] else {}
+    for actor in [session["character"], *combat.get("enemies", [])]:
+        for status in list(actor.get("statuses", [])):
+            if status_effects.modern(status) and status.get("expires") == "enemy_phase_end":
+                status_effects.remove(actor, status)
 
 
 def _execute_enemy_ability(session: dict[str, Any], enemy: dict[str, Any], ability: dict[str, Any], rng: Any) -> None:
     actor_id = str(enemy.get("id") or "enemy")
+    if ability.get("log_text"):
+        _log(session, actor_id, "status", ability["log_text"].replace("{enemy}", enemy["name"]),
+             {"skill_id": ability.get("id")}, target=enemy)
+    if ability.get("release_text"):
+        _log(session, actor_id, "status", ability["release_text"].format(enemy=enemy["name"]),
+             {"skill_id": ability.get("id")}, target=enemy)
     if ability.get("element") == "current":
         ability = {**ability, "element": _primary_element(enemy)}
     kind = _ability_kind(ability)
@@ -693,6 +1103,19 @@ def _execute_enemy_ability(session: dict[str, Any], enemy: dict[str, Any], abili
     elif kind == "status" and ability.get("status_effect") == "break_guard":
         session["combat"].setdefault("player_status", {})["guard_disabled_round"] = session["combat"]["round"] + 1
         _log(session, actor_id, "status", f"{enemy.get('name')}は{ability['name']}を使用した。", target=session["character"])
+    elif kind == "stance":
+        if ability.get("immunity_from_target_element"):
+            element = _primary_element(session["character"])
+            enemy["combat_immunities"] = [element]
+            _log(session, actor_id, "stance", f"{ability.get('name', '構え')}で{element}属性を無効化した。", {"element": element})
+    elif isinstance(ability.get("multi_elements"), list) and ability["multi_elements"]:
+        for element in ability["multi_elements"]:
+            for _ in range(max(1, _safe_int(ability.get("hits_per_element"), 1))):
+                if session["character"]["hp"] <= 0:
+                    return
+                strike = {**ability, "element": str(element)}
+                _resolve_attack(session, enemy, session["character"], strike, actor_id, rng,
+                                f"{ability.get('name')}・{element}")
     else:
         for _ in range(max(1, int(ability.get('hits', 1)))):
             if session['character']['hp'] <= 0:
@@ -738,7 +1161,10 @@ def _apply_direct_formula_damage(
     damage = max(0, int(round(max(0, raw_damage) * multiplier)))
     if defender is session.get('character'):
         damage = _modified_received_damage(session, damage, element, attacker, name)
-    defender["hp"] = max(0, _safe_int(defender.get("hp"), 0) - damage)
+    if defender is session.get("character"):
+        _damage_player(session, damage)
+    else:
+        defender["hp"] = max(0, _safe_int(defender.get("hp"), 0) - damage)
     _log(session, str(attacker.get("id") or "enemy"), "field_damage", f"{name}が{damage}ダメージを与えた。", {"damage": damage, "formula": detail, "element": element}, target=defender)
 
 
@@ -770,6 +1196,51 @@ def _hp_ratio(actor: dict[str, Any]) -> float:
     return _safe_int(actor.get("hp"), 0) / maximum
 
 
+def _damage_player(session: dict[str, Any], damage: int, *, survive_at_one: bool = False) -> int:
+    """Commit final HP damage; awakening precedes the legacy attack-only guard."""
+    from .state import record_state_event, replace_equipped_item
+
+    character = session["character"]
+    before = _safe_int(character.get("hp"), 0)
+    battle = session.get("combat") or {}
+    if before > 0 and damage >= before and combat_is_active(session):
+        for awakening in battle.get("lethal_awakenings", []):
+            if awakening.get("used"):
+                continue
+            transform = awakening["transform_item"]
+            # Registration is immutable; an incompatible old/corrupt save cannot mint a sword.
+            if not any(transform["from"] in {item.get("id"), item.get("name")}
+                       for item in equipped_items(character)):
+                continue
+            awakening["used"] = True
+            character["hp"] = 1
+            data = {"awakening_id": awakening["id"], "round": battle["round"],
+                    "enemy_ids": [enemy["template_id"] for enemy in _alive_enemies(battle)]}
+            _log(session, "player", "awakening_lock", awakening["lock_text"], data, target=character)
+            replace_equipped_item(session, transform["from"], transform["to"])
+            character["hp"] = character["max_hp"]
+            session.setdefault("flags", {})[awakening["set_flag"]] = True
+            _log(session, "player", "awakening", awakening["text"],
+                 {**data, "amount": character["max_hp"] - 1}, target=character)
+            record_state_event(session, "awakening", awakening["text"], data)
+            return damage
+    after = max(0, before - damage)
+    if survive_at_one and before > 1 and after <= 0:
+        after, damage = 1, before - 1
+    character["hp"] = after
+    return damage
+
+
+def _mana_armor_diversion(session: dict[str, Any], damage: int, passive: dict[str, Any]) -> int:
+    actor = session["character"]
+    diverted = min(actor.get("mp", 0), math.floor(damage * passive.get("mana_armor", 0) + .5))
+    if "mana_armor_cap_ratio" in passive:
+        used = session["combat"].get("passive_state", {}).get("mana_armor_absorbed", 0)
+        cap = math.floor(actor["max_hp"] * passive["mana_armor_cap_ratio"])
+        diverted = min(diverted, max(0, cap - used))
+    return diverted
+
+
 def _resolve_attack(
     session: dict[str, Any],
     attacker: dict[str, Any],
@@ -778,40 +1249,88 @@ def _resolve_attack(
     actor_id: str,
     rng: Any,
     display_name: str = "",
-) -> None:
+) -> int:
     name = display_name or str(ability.get("name") or "攻撃")
-    accuracy = _safe_int(ability.get("accuracy"), 90 if actor_id == "player" else 85)
-    if defender is session.get('character'):
-        accuracy += sum(int(m.get('accuracy', 0)) for m in _encounter_modifiers(session, attacker)
-                        if m.get('enemy_skill') in (ability.get('id'), ability.get('name')))
-    accuracy -= sum(_safe_int(s.get("accuracy_penalty"), 0) for s in attacker.get("statuses", []))
-    evade = _safe_int((defender.get("combat") or {}).get("evade") if isinstance(defender.get("combat"), dict) else defender.get("evade"), 0)
     true_damage = bool(ability.get("true_damage"))
-    chance = 100 if true_damage else max(5, min(100, accuracy - evade))
+    chance = attack_chance(session, attacker, defender, ability, actor_id)
     hit_roll = rng.randint(1, 100)
     defender_name = str(defender.get("name") or "敵")
     if hit_roll > chance:
         _log(session, actor_id, "miss", f"{name}は{defender_name}に当たらなかった。", {"roll": hit_roll, "chance": chance, "element": ability.get("element", "physical")}, target=defender)
-        return
+        if defender is session.get("character"):
+            _enemy_reaction(session, attacker, rng, missed=True)
+        return 0
 
     formula = str(ability.get("damage") or ability.get("dice_type") or "1d4")
-    raw_damage, detail = _roll_formula(formula, attacker, rng)
+    percentage = ability.get("damage_max_hp_ratio") if defender is session.get("character") else None
+    if percentage is not None:
+        raw_damage = int(defender["max_hp"] * percentage)
+        detail = {"damage_max_hp_ratio": percentage, "max_hp": defender["max_hp"]}
+    else:
+        raw_damage, detail = _roll_formula(formula, attacker, rng)
+    snapshot = ability.get("_target_snapshot", defender)
+    for bonus in ability.get("conditional_bonus", []):
+        if _condition(session, bonus, snapshot):
+            extra, _ = _roll_formula(bonus["damage"], attacker, rng)
+            raw_damage += extra
+    for condition in ability.get("conditional_multipliers", []):
+        if (not condition.get("element") or condition["element"] == ability.get("element")) and _condition(session, condition, snapshot):
+            raw_damage *= condition["x"]
     raw_damage = max(0, int(round(raw_damage * float(ability.get("damage_multiplier", 1) or 1))))
+    if not ability.get("true_damage"):
+        if not progression.enabled(session) and actor_id == "player" and ability.get("_skill_action") and ability.get("element") not in {None, "physical"} and not ability.get("status_followup"):
+            for status in list(attacker.get("statuses", [])):
+                multiplier = status.get("modifiers", {}).get("next_spell_damage_multiplier")
+                if status_effects.modern(status) and multiplier:
+                    raw_damage = max(0, round(raw_damage * float(multiplier)))
+                    status_effects.remove(attacker, status)
     element = str(ability.get("element") or "physical")
     if element == "counter":
         element = counter_attack_element(defender)
     elif element == "weakness":
         element = weakness_attack_element(defender)
+        if _resistance_multiplier(defender, element) <= 1:
+            element = ability.get("fallback_element", element)
     multiplier = _resistance_multiplier(defender, element)
+    if ability.get("ignores_resistance"):
+        multiplier = max(1.0, multiplier)
+    if multiplier > 1:
+        raw_damage *= ability.get("weakness_multiplier", 1)
     defense = _actor_defense(defender)
+    passive = progression.effects(session)
+    if actor_id == "player":
+        penetration = passive.get("physical_penetration", 0) if element == "physical" or ability.get("_basic_action") else 0
+        if penetration:
+            defense *= 1 - penetration
+        if element == "physical" and multiplier < 1:
+            multiplier += (1 - multiplier) * penetration
+    elif defender is session.get("character") and passive.get("armor_bonus"):
+        armor = [item_combat_spec(item) for item in equipped_items(defender) if item.get("slot") == "armor"]
+        if any(spec.get("defense", 0) >= passive.get("armor_min", 1) for spec in armor):
+            defense += passive["armor_bonus"]
     if defender is not session.get('character'):
         defense = max(0, defense + sum(int(m.get('enemy_defense', 0)) for m in _encounter_modifiers(session, defender)))
+    if ability.get("ignores_defense") or percentage is not None:
+        defense = 0
     damage = damage_after_defense(raw_damage, multiplier, defense, _combat_rules(session))
+    if not isinstance(damage, int):
+        damage = round(damage)
+    if ability.get("status_on_hit"):
+        damage = 0
+    if actor_id == "player" and not true_damage:
+        encounter_class = defender.get("encounter_class", session["combat"].get("encounter", {}).get("encounter_class"))
+        damage = round(damage * passive.get("encounter_damage", {}).get(encounter_class, 1))
+    if attacker is not session.get("character") and not true_damage:
+        for modifier in _encounter_modifiers(session, attacker):
+            damage = round(damage * float(modifier.get("enemy_damage_multiplier", 1)))
+    if not true_damage:
+        damage = max(0, round(damage * status_effects.product(attacker, "damage_dealt_multiplier")))
     if true_damage:
         # True damage always hits and ignores defense, resistances, guarding and damage modifiers.
         damage = raw_damage
     elif defender is session.get("character"):
-        damage = _modified_received_damage(session, damage, element, attacker, ability.get('name', ''), ability.get('id', ''))
+        damage = _modified_received_damage(session, damage, element, attacker, ability.get('name', ''), ability.get('id', ''), ignore_flat=percentage is not None)
+        unguarded_damage = damage
         status = session["combat"].get("player_status") or {}
         guard = float(status.get("guard_multiplier", 1.0) or 1.0)
         if status.get("guard_disabled_round", 0) >= session["combat"]["round"]:
@@ -820,6 +1339,34 @@ def _resolve_attack(
     else:
         for status in defender.get("statuses", []):
             damage = max(0, int(round(damage * float(status.get("guard_multiplier", 1.0)))))
+    if not true_damage:
+        received = max(.25, status_effects.product(defender, "received_damage_multiplier"))
+        if defender is session.get("character") and status_effects.modifiers(defender, "received_damage_multiplier"):
+            damage = max(0, round(unguarded_damage * max(.25, guard * received)))
+        else:
+            damage = max(0, round(damage * received))
+        percentage_before_shield = damage
+        had_shield = any(s.get("id") == "arcane_shield" for s in defender.get("statuses", []))
+        damage = status_effects.absorb(defender, damage)
+        percentage_absorbed = percentage_before_shield - damage if had_shield else 0
+        if defender is session.get("character"):
+            if had_shield and not any(s.get("id") == "arcane_shield" for s in defender.get("statuses", [])) and progression.enabled(session):
+                session["combat"]["passive_state"]["shield_broken_round"] = session["combat"]["round"]
+            diverted = _mana_armor_diversion(session, damage, passive)
+            if diverted:
+                defender["mp"] -= diverted
+                if "mana_armor_cap_ratio" in passive:
+                    memory = session["combat"].setdefault("passive_state", {})
+                    memory["mana_armor_absorbed"] = memory.get("mana_armor_absorbed", 0) + diverted
+            damage -= diverted
+    if percentage is not None and attacker.get("encounter_class", session["combat"]["encounter"].get("encounter_class")) == "elite":
+        cap = _combat_rules(session).get("elite_percentage_round_cap")
+        if cap is not None:
+            ledger = session["combat"].setdefault("percentage_damage", {"round": session["combat"]["round"], "damage": 0})
+            if ledger["round"] != session["combat"]["round"]:
+                ledger.update(round=session["combat"]["round"], damage=0)
+            damage = min(damage, max(0, int(defender["max_hp"] * cap) - ledger["damage"]))
+            ledger["damage"] += damage
     before_hp = _safe_int(defender.get("hp"), 0)
     if _negative_undead(defender):
         if element.lower() in {"holy", "light"} or ability.get("heals_negative_undead"):
@@ -830,37 +1377,87 @@ def _resolve_attack(
         after_hp = max(0, before_hp - damage)
     if defender is session.get("character"):
         status = session["combat"].get("player_status") or {}
-        if status.get("survive_at_one") and before_hp > 1 and after_hp <= 0:
-            after_hp = 1
-            damage = before_hp - 1
-    defender["hp"] = after_hp
+        damage = _damage_player(session, damage, survive_at_one=bool(status.get("survive_at_one")))
+    else:
+        defender["hp"] = after_hp
     _log(
         session,
         actor_id,
         "damage",
         f"{name}が{defender_name}に{damage}{'光属性' if element == 'holy' else ''}ダメージ{'（防御無視）' if true_damage else ''}。",
         {"damage": damage, "raw_damage": raw_damage, "formula": detail, "element": element, "hit_roll": hit_roll, "hit_chance": chance,
-         "weakness": multiplier > 1 or ability.get("element") == "weakness" or bool(ability.get("multi_elements"))},
+         "weakness": multiplier > 1 or ability.get("element") == "weakness" or bool(ability.get("multi_elements")),
+         **({"damage_max_hp_ratio": percentage, "before_shield": percentage_before_shield,
+             "arcane_shield_absorbed": percentage_absorbed} if percentage is not None and not true_damage else {})},
         target=defender,
     )
     status_spec = ability.get("on_hit_status")
-    if isinstance(status_spec, dict) and damage > 0:
-        _apply_status(defender, status_spec)
-        _log(
-            session,
-            actor_id,
-            "status",
-            f"{defender_name}は{status_spec.get('name') or status_spec.get('id') or '状態異常'}を受けた。",
-            {"status": deepcopy(status_spec)},
-            target=defender,
-        )
+    if isinstance(status_spec, dict) and (damage > 0 or ability.get("status_on_hit")):
+        if passive.get("hit_status") and status_spec.get("id") == passive["hit_status"]["id"]:
+            status_spec = {**status_spec, "max_stacks": passive["hit_status"].get("max_stacks", 3)}
+        recipient = attacker if status_spec.get("target") == "self" else defender
+        if ("damage" in status_spec or "remaining_rounds" in status_spec or "accuracy_penalty" in status_spec) and "kind" not in status_spec:
+            chance = max(0, min(100, int(status_spec.get("chance", 100))))
+            if chance == 100 or (chance > 0 and rng.randint(1, 100) <= chance):
+                _apply_status(recipient, status_spec)
+                _log(session, actor_id, "status", f"{recipient.get('name', defender_name)}は{status_spec.get('name') or status_spec.get('id') or '状態異常'}を受けた。",
+                     {"status": deepcopy(status_spec)}, target=recipient)
+        else:
+            status_effects.apply(session, recipient, status_spec, attacker, rng)
     self_damage = max(0, _safe_int(ability.get("self_damage"), 0))
     if self_damage and attacker is session.get("character"):
         self_damage = _round_received_damage(session, self_damage)
-        attacker["hp"] = max(0, _safe_int(attacker.get("hp"), 0) - self_damage)
+        _damage_player(session, self_damage)
         _log(session, actor_id, "self_damage", f"反動でHPを{self_damage}失った。", {"damage": self_damage})
     if defender is not session.get("character") and damage > 0:
         _trigger_enemy_auto_abilities(session, defender, rng)
+    actual_damage = max(0, min(damage, before_hp)) if not _negative_undead(defender) else 0
+    status_effects.after_damage(session, defender, actual_damage)
+    if actor_id == "player" and (ability.get("_basic_action") or ability.get("_skill_action")) and not ability.get("status_followup"):
+        _passive_hit(session, defender, ability, rng)
+    elif defender is session.get("character") and not ability.get("status_followup"):
+        _enemy_reaction(session, attacker, rng, missed=False)
+    if actor_id == "player" and (ability.get("_basic_action") or ability.get("_skill_action")) and actual_damage > 0 and not ability.get("status_followup") and not _enemy_is_defeated(defender):
+        for status in list(defender.get("statuses", [])):
+            followup = status.get("modifiers", {}).get("on_damage_followup")
+            if status_effects.modern(status) and followup:
+                _resolve_attack(session, attacker, defender, {**followup, "status_followup": True}, actor_id, rng, status["name"])
+    return actual_damage
+
+
+def attack_chance(session: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any],
+                  ability: dict[str, Any], actor_id: str) -> int:
+    if ability.get("true_damage"):
+        return 100
+    if actor_id == "player" and progression.enabled(session):
+        if ability.get("status_followup") or session["combat"]["round"] <= progression.effects(session).get("opening_rounds", 0):
+            return 100
+    accuracy = _safe_int(ability.get("accuracy"), 90 if actor_id == "player" else 85)
+    override = _combat_rules(session).get("enemy_accuracy_override")
+    if override is not None and any(attacker is enemy for enemy in session["combat"].get("enemies", [])):
+        accuracy = int(override)
+    if defender is session.get("character"):
+        accuracy += sum(int(modifier.get("accuracy", 0)) for modifier in _encounter_modifiers(session, attacker)
+                        if modifier.get("enemy_skill") in (ability.get("id"), ability.get("name")))
+    accuracy -= sum(_safe_int(status.get("accuracy_penalty"), 0) for status in attacker.get("statuses", []))
+    accuracy -= sum(int(value) for value in status_effects.modifiers(attacker, "accuracy_penalty"))
+    return max(5, min(100, accuracy - actor_evade(session, defender)))
+
+
+def actor_evade(session: dict[str, Any], actor: dict[str, Any]) -> int:
+    rules = _combat_rules(session)
+    if rules.get("evade_model") == "dex":
+        formula = rules["evade_formula"]
+        cap = float(actor.get("combat", {}).get("evade_cap", formula["cap"]))
+        base = max(0, min(cap, round((float(actor.get("attributes", {}).get("dex", 0)) - float(formula["base"])) * float(formula["per_dex"]))))
+    else:
+        base = _safe_int((actor.get("combat") or {}).get("evade", actor.get("evade", 0)), 0)
+    bonus = sum(float(value) for value in status_effects.modifiers(actor, "evade_bonus"))
+    if actor is session.get("character"):
+        bonus += progression.effects(session).get("evade_bonus", 0)
+    if rules.get("evade_model") == "fixed" and not bonus:
+        return base
+    return max(0, min(int(rules["total_evade_cap"]), round(base + bonus)))
 
 
 def damage_after_defense(raw: float, multiplier: float, defense: int, rules: dict[str, Any]) -> int:
@@ -892,12 +1489,22 @@ def _check_victory_or_defeat(session: dict[str, Any]) -> None:
         if template is None:
             raise CombatError(f"Unknown next_phase: {enemy['next_phase']}")
         replacement = _runtime_enemy(template, index)
+        if _combat_rules(session).get("elite_percentage_round_cap") is not None:
+            replacement["encounter_class"] = enemy.get("encounter_class", combat["encounter"].get("encounter_class", "boss"))
         replacement["hp"] = replacement["max_hp"]
         combat.setdefault("completed_phases", []).append(deepcopy(enemy))
         enemies[index] = replacement
         combat.setdefault("phase_transitions", []).append(
             {"round": combat["round"], "from": enemy["template_id"], "to": replacement["template_id"]})
-        _log(session, "system", "phase_transition", str(enemy.get("phase_transition_text") or ""),
+        transition_texts = [str(enemy.get("phase_transition_text") or "")]
+        from .state import _session_requirement_passes
+
+        for event in enemy.get("phase_transition_events", []):
+            allowed = event.get("difficulty_only", ["baby", "normal"])
+            if (session.get("difficulty", "baby") in allowed
+                    and _session_requirement_passes(event.get("requirements"), session)):
+                transition_texts.append(str(event.get("text") or ""))
+        _log(session, "system", "phase_transition", "\n".join(text for text in transition_texts if text),
              {"from": enemy["template_id"], "to": replacement["template_id"],
               "from_id": enemy["id"], "replacement": deepcopy(replacement)}, target=replacement)
         _activate_phase_allies(session)
@@ -940,15 +1547,27 @@ def _finish_combat(session: dict[str, Any], status: str, summary: str) -> None:
     if status == "victory":
         from .state import _session_requirement_passes
 
+        victory_events = []
         for event in (combat.get("encounter") or {}).get("victory_events", []):
-            if _session_requirement_passes(event.get("requirements"), session):
+            allowed = event.get("difficulty_only", ["baby", "normal"])
+            if (session.get("difficulty", "baby") in allowed
+                    and _session_requirement_passes(event.get("requirements"), session)):
+                victory_events.append(event)
                 result["prepared_text"] = "\n".join(filter(None, [result.get("prepared_text"), event["text"]]))
         defeated_phases = [*combat.get("completed_phases", []), *enemies]
         delta = _victory_delta(session, defeated_phases, combat.get("encounter") or {})
+        if isinstance(delta.get("game_over"), dict):
+            game_over = delta["game_over"]
+            ending = str(game_over.get("ending") or "")
+            for event in victory_events:
+                if ending in event.get("game_over_endings", []):
+                    game_over["reason"] = "\n".join(filter(None, [game_over.get("reason"), event["text"]]))
+            result["prepared_text"] = str(game_over.get("reason") or "")
+            for event in victory_events:
+                if event["text"] not in result["prepared_text"]:
+                    result["prepared_text"] = "\n".join(filter(None, [result["prepared_text"], event["text"]]))
         combat["pending_state_delta"] = delta
         result["rewards"] = deepcopy(delta)
-        if isinstance(delta.get("game_over"), dict):
-            result["prepared_text"] = delta["game_over"]["reason"]
         flags = session.setdefault("flags", {})
         for enemy in defeated_phases:
             template_id = str(enemy.get("template_id") or enemy.get("id") or "")
@@ -968,8 +1587,19 @@ def _finish_combat(session: dict[str, Any], status: str, summary: str) -> None:
         combat["pending_state_delta"] = defeat_delta
         if isinstance(defeat_delta.get("game_over"), dict) and (combat.get("encounter") or {}).get("encounter_class") != "scripted_loss":
             defeat_delta["game_over"]["combat_defeat"] = True
+    from .npc_combat import aftermath
+
+    npc_delta, npc_texts = aftermath(session, combat)
+    if npc_delta:
+        combat["pending_state_delta"] = _merge_combat_deltas(combat.get("pending_state_delta", {}), npc_delta)
+        result["npc_aftermath"] = npc_texts
     combat["result"] = result
     _log(session, "system", status, summary)
+    for actor in [session["character"], *enemies]:
+        status_effects.clear(actor)
+    if progression.enabled(session):
+        session["character"]["sp"] = min(session["character"]["sp"], session["character"]["max_sp"])
+        combat.pop("passive_state", None)
 
 
 def _victory_delta(session: dict[str, Any], enemies: list[dict[str, Any]], encounter: dict[str, Any]) -> dict[str, Any]:
@@ -1016,6 +1646,12 @@ def _victory_delta(session: dict[str, Any], enemies: list[dict[str, Any]], encou
         delta.pop("inventory_add")
     if not delta["flags_set"]:
         delta.pop("flags_set")
+    if progression.enabled(session):
+        category = encounter.get("encounter_class", "unclassified")
+        rewards = session["scenario_pack"]["progression"]["exp_rewards"]
+        amount = rewards.get(category, rewards["unclassified"])
+        if amount:
+            delta["_exp_reward"] = {"amount": amount, "source": "combat:" + str(session["combat"].get("id", ""))}
     return delta
 
 
@@ -1038,7 +1674,10 @@ def _regenerate_round_resources(session: dict[str, Any]) -> None:
     character = session["character"]
     amount = max(0, _safe_int(_combat_rules(session).get("sp_regen_per_round"), 1))
     if amount:
-        character["sp"] = min(_safe_int(character.get("max_sp"), 0), _safe_int(character.get("sp"), 0) + amount)
+        maximum = _safe_int(character.get("max_sp"), 0)
+        if progression.enabled(session):
+            maximum = max(maximum, character.get("sp", 0))
+        character["sp"] = min(maximum, _safe_int(character.get("sp"), 0) + amount)
 
 
 def _apply_round_start_effects(session: dict[str, Any], rng: Any) -> None:
@@ -1046,6 +1685,7 @@ def _apply_round_start_effects(session: dict[str, Any], rng: Any) -> None:
     if not isinstance(combat, dict) or combat.get("status") != "active":
         return
     combat["round_received_multiplier"] = 1.0
+    _passive_round_start(session, rng)
     companion = session.get("companion") if isinstance(session.get("companion"), dict) else {}
     if (combat.get("encounter") or {}).get("disable_companion"):
         companion = {}
@@ -1113,6 +1753,10 @@ def _activate_encounter_modifiers(session: dict[str, Any]) -> None:
     battle = session['combat']
     active = []
     for modifier in battle['encounter'].get('encounter_modifiers', []):
+        if session.get("difficulty", "baby") not in modifier.get("difficulty_only", ["baby", "normal"]):
+            continue
+        if modifier.get("lethal_awakening"):
+            continue
         if modifier.get('enemy_ids') and not any(e['template_id'] in modifier['enemy_ids'] for e in _alive_enemies(battle)):
             continue
         if not _session_requirement_passes(modifier.get('requirements'), session):
@@ -1141,14 +1785,15 @@ def _activate_encounter_modifiers(session: dict[str, Any]) -> None:
                 applied.append(modifier['id'])
         seen = battle.setdefault('announced_modifiers', [])
         if modifier['id'] not in seen:
-            _log(session, modifier['id'], 'support', modifier['text'])
+            if modifier.get('text'):
+                _log(session, modifier['id'], modifier.get('log_kind', 'support'), modifier['text'])
             seen.append(modifier['id'])
     battle['active_modifiers'] = active
 
 
 def _modified_received_damage(session: dict[str, Any], damage: int, element: str,
-                              enemy: dict[str, Any], name: str, skill_id: str = '') -> int:
-    multiplier = 1.0
+                              enemy: dict[str, Any], name: str, skill_id: str = '', *, ignore_flat: bool = False) -> int:
+    multiplier = progression.effects(session).get("taken_elements", {}).get(element, 1.0)
     for modifier in _encounter_modifiers(session, enemy):
         if modifier.get('received_element') == element:
             multiplier *= float(modifier.get('received_multiplier', 1))
@@ -1163,12 +1808,14 @@ def _modified_received_damage(session: dict[str, Any], damage: int, element: str
                 and (not conditional.get('location_ids') or current_location_id(session) in conditional['location_ids'])
                 and (not conditional.get('enemy_ids') or enemy.get('template_id') in conditional['enemy_ids'])):
             reduction += int(conditional.get('amount', 0))
-    damage = max(0, int(round(damage * multiplier)) - reduction)
+    damage = max(0, int(round(damage * multiplier)) - (0 if ignore_flat else reduction))
     return _round_received_damage(session, damage)
 
 
-def _round_received_damage(session: dict[str, Any], damage: int) -> int:
+def _round_received_damage(session: dict[str, Any], damage: int, element: str | None = None) -> int:
     multiplier = float((session.get("combat") or {}).get("round_received_multiplier", 1.0))
+    if element:
+        multiplier *= progression.effects(session).get("taken_elements", {}).get(element, 1.0)
     return max(0, int(round(damage * multiplier)))
 
 
@@ -1180,6 +1827,7 @@ def _apply_ally_round_start_effects(session: dict[str, Any], companion: dict[str
     # Freeze eligibility before healing can cross a conditional HP threshold.
     effects = [effect for effect in companion.get("round_start_effects") or []
                if isinstance(effect, dict) and _session_requirement_passes(effect.get("requirements"), session)]
+    previous_damage = 0
     for effect in effects:
         every = max(1, _safe_int(effect.get("every_n_rounds"), 1))
         if int(combat.get("round", 1)) % every:
@@ -1195,7 +1843,11 @@ def _apply_ally_round_start_effects(session: dict[str, Any], companion: dict[str
         if kind == "heal_player":
             if companion.get("id") in combat["encounter"].get("disable_companion_healing", []):
                 continue
-            if "max_hp_ratio" in effect:
+            if effect.get("scale_from_damage"):
+                scale = effect["scale_from_damage"]
+                amount = max(0, int(math.floor(previous_damage * float(scale["ratio"]) + .5)))
+                detail = {"scale_from_damage": deepcopy(scale), "damage": previous_damage}
+            elif "max_hp_ratio" in effect:
                 ratio = max(0.0, float(effect["max_hp_ratio"]))
                 amount = int(math.floor(session["character"]["max_hp"] * ratio + 0.5))
                 detail = {"max_hp_ratio": ratio}
@@ -1206,6 +1858,7 @@ def _apply_ally_round_start_effects(session: dict[str, Any], companion: dict[str
                 name = effect.get("name") or companion.get("name", "同行者")
                 _log(session, actor_id, "heal", f"{name}がHPを{healed}回復した。", {"amount": healed, "formula": detail})
         elif kind == "damage_enemy":
+            previous_damage = 0
             targets = list(_alive_enemies(combat))
             if not effect.get("all_targets") and targets:
                 if effect.get("random_target"):
@@ -1227,7 +1880,9 @@ def _apply_ally_round_start_effects(session: dict[str, Any], companion: dict[str
                     "accuracy": 100,
                     "element": str(effect.get("element") or "physical"),
                 }
-                _resolve_attack(session, companion, target, ability, actor_id, rng)
+                actual = _resolve_attack(session, companion, target, ability, actor_id, rng)
+                if _resistance_multiplier(target, ability["element"]) >= 1:
+                    previous_damage += actual
 
 
 def _tick_enemy_statuses(session: dict[str, Any], rng: Any) -> None:
@@ -1236,11 +1891,14 @@ def _tick_enemy_statuses(session: dict[str, Any], rng: Any) -> None:
         for status in enemy.get("statuses") or []:
             if not isinstance(status, dict):
                 continue
+            if status_effects.modern(status):
+                active_statuses.append(status)
+                continue
             stacks = max(1, _safe_int(status.get("stacks"), 1))
             damage, detail = _roll_formula(str(status.get("damage") or "0"), session["character"], rng)
             damage = max(0, damage * stacks)
             if enemy is session.get("character"):
-                damage = _round_received_damage(session, damage)
+                damage = _round_received_damage(session, damage, status.get("element"))
             if damage:
                 next_hp = _safe_int(enemy.get("hp"), 0) - damage
                 enemy["hp"] = next_hp if _negative_undead(enemy) else max(0, next_hp)
@@ -1295,6 +1953,8 @@ def _apply_undead_conversion(session: dict[str, Any], actor_id: str) -> None:
 
 
 def _encounter_for_session(session: dict[str, Any], pack: dict[str, Any]) -> dict[str, Any]:
+    if session.get("npc_encounter_override"):
+        return deepcopy(session["npc_encounter_override"])
     location_id = current_location_id(session)
     location = next((item for item in pack.get("locations", []) if isinstance(item, dict) and str(item.get("id") or "") == location_id), None)
     scene = find_scene(pack, current_scene_id(session))
@@ -1350,8 +2010,12 @@ def _choose_enemy_ability(enemy: dict[str, Any], session: dict[str, Any], rng: A
     weights: list[int] = []
     disabled = {skill for modifier in _encounter_modifiers(session, enemy)
                 for skill in modifier.get('disabled_enemy_skills', [])}
-    for skill in enemy.get("skills") or []:
+    extra = [skill for modifier in _encounter_modifiers(session, enemy)
+             for skill in modifier.get("extra_enemy_skills", [])]
+    for skill in [*(enemy.get("skills") or []), *extra]:
         if not isinstance(skill, dict) or not _can_pay_cost(enemy, skill):
+            continue
+        if skill.get("requires_combat_rule") and not _combat_rules(session).get(skill["requires_combat_rule"]):
             continue
         if skill.get('id') in disabled or skill.get('name') in disabled:
             continue
@@ -1381,6 +2045,10 @@ def _choose_enemy_ability(enemy: dict[str, Any], session: dict[str, Any], rng: A
         affordable.append(skill)
         weights.append(max(1, _safe_int(skill.get("ai_weight"), 1)))
     if affordable:
+        basic_weight = enemy.get("combat", {}).get("basic_attack_weight", 0)
+        if basic_weight:
+            affordable.append(_merge_dict(_combat_rules(session).get("enemy_basic_attack"), enemy.get("combat", {}).get("basic_attack")))
+            weights.append(basic_weight)
         if hasattr(rng, "choices"):
             chosen = rng.choices(affordable, weights=weights, k=1)[0]
         else:
@@ -1396,6 +2064,10 @@ def _choose_enemy_ability(enemy: dict[str, Any], session: dict[str, Any], rng: A
 def _pay_cost(actor: dict[str, Any], ability: dict[str, Any]) -> None:
     if not _can_pay_cost(actor, ability):
         raise CombatError("リソースが不足しています。")
+    if "_resolved_costs" in ability or "costs" in ability:
+        for resource, cost in ability.get("_resolved_costs", ability.get("costs", {})).items():
+            actor[resource] -= cost
+        return
     cost = effective_ability_cost(actor, ability)
     cost_type = str(ability.get("cost_type") or "").lower()
     if cost and cost_type in {"hp", "mp", "sp"}:
@@ -1403,6 +2075,8 @@ def _pay_cost(actor: dict[str, Any], ability: dict[str, Any]) -> None:
 
 
 def _can_pay_cost(actor: dict[str, Any], ability: dict[str, Any]) -> bool:
+    if "_resolved_costs" in ability or "costs" in ability:
+        return all(actor.get(key, 0) >= amount for key, amount in ability.get("_resolved_costs", ability.get("costs", {})).items())
     cost = effective_ability_cost(actor, ability)
     cost_type = str(ability.get("cost_type") or "").lower()
     return not cost_type or cost_type not in {"hp", "mp", "sp"} or _safe_int(actor.get(cost_type), 0) >= cost
@@ -1438,6 +2112,7 @@ def _player_actions_per_round(session: dict[str, Any]) -> int:
     character = session.get("character") if isinstance(session.get("character"), dict) else {}
     extra = sum(max(0, _safe_int(spec.get("extra_actions_per_round"), 0))
                 for spec in equipped_item_specs(character))
+    extra += sum(int(value) for value in status_effects.modifiers(character, "extra_actions_per_round"))
     return max(1, 1 + extra)
 
 
@@ -1495,7 +2170,7 @@ def _consume_inventory_item(character: dict[str, Any], item: dict[str, Any]) -> 
 
 def _ability_kind(ability: dict[str, Any]) -> str:
     explicit = str(ability.get("kind") or ability.get("type") or "").lower()
-    if explicit in {"attack", "damage", "heal", "defend", "status", "field", "stance"}:
+    if explicit in {"attack", "damage", "heal", "restore", "cleanse", "defend", "status", "field", "stance"}:
         return "attack" if explicit == "damage" else explicit
     text = f"{ability.get('name', '')} {ability.get('effect', '')} {ability.get('description', '')}".lower()
     if "回復" in text or "heal" in text:
@@ -1593,6 +2268,8 @@ def _resistance_multiplier(actor: dict[str, Any], element: str) -> float:
             multiplier *= max(0.0, float(passive.get(element, 1.0)))
         except (TypeError, ValueError):
             continue
+    for values in status_effects.modifiers(actor, "damage_taken_multipliers"):
+        multiplier *= max(0.0, float(values.get(element, 1.0)))
     return multiplier
 
 
@@ -1709,7 +2386,8 @@ def _log(session: dict[str, Any], actor: str, kind: str, text: str, data: Option
     actor_side = "enemy" if any(enemy["id"] == actor for enemy in enemies) else "party"
     visual_kind = {"damage": "damage", "field_damage": "damage", "status_damage": "damage",
                    "self_damage": "damage", "heal": "heal", "miss": "miss", "defend": "buff",
-                   "stance": "buff", "status": "buff", "phase_transition": "phase"}.get(kind)
+                   "stance": "buff", "status": "buff", "phase_transition": "phase",
+                   "awakening_lock": "buff", "awakening": "heal"}.get(kind)
     if kind == "item" and "amount" in details:
         visual_kind = "heal"
     if target is None and visual_kind:

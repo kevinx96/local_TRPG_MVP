@@ -96,6 +96,38 @@ button, select, textarea, input { font: inherit; }
 
 .start-eyebrow { letter-spacing: .3em; }
 
+.difficulty-select {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+.difficulty-select legend { margin-bottom: 8px; }
+.difficulty-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+}
+.difficulty-option:has(input:checked) {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+}
+.difficulty-option:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.difficulty-option input { accent-color: var(--gold); }
+.difficulty-option strong, .difficulty-option small { display: block; }
+.difficulty-option small, .session-difficulty { color: var(--text-dim); font-size: 12px; }
+@media (max-width: 520px) {
+  .difficulty-select { grid-template-columns: 1fr; }
+}
+
 .start-title {
   font-size: 48px;
   line-height: 1.2;
@@ -697,6 +729,166 @@ button, select, textarea, input { font: inherit; }
   background: rgba(248, 113, 113, 0.14);
 }
 
+.dice-check-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(12, 13, 15, .45); }
+.dice-active .gal-bottom-area { z-index: 110; }
+.dice-active .gal-bottom-area > :not(.dice-check-card) { pointer-events: none; }
+.dice-active .gal-dice-banner { display: none; }
+.dice-check-card {
+  --dice-number-two-digit-scale: .85;
+  --dice-number-spacing: -.06em;
+  --dice-size: 112px;
+  --dice-drop-height: -64px;
+  --dice-bounce-height: -23px;
+  --dice-second-bounce-height: -9px;
+  --dice-roll-height: -8px;
+  --dice-drop-turn: -540deg;
+  --dice-roll-turn: 360deg;
+  --dice-roll-period: 720ms;
+  --dice-entry-duration: 600ms;
+  --dice-tray-duration: 100ms;
+  --dice-settle-duration: 120ms;
+  --dice-number-duration: 80ms;
+  --dice-fast-blur: 1.1px;
+  --dice-shadow-scale-air: 1.35;
+  --dice-shadow-scale-ground: 1;
+  --dice-shadow-opacity-air: .12;
+  --dice-shadow-opacity-ground: .55;
+  --dice-shadow-blur: 4px;
+  width: min(100%, 560px);
+  max-height: calc(100dvh - 260px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 8px 32px var(--bg), 0 0 20px var(--gold-glow);
+  text-align: center;
+}
+.dice-check-card, .dice-check-card[data-dice-material="ruby"] {
+  --dice-image: url('/static/images/dice_ruby.webp');
+  --dice-cracked-image: url('/static/images/dice_ruby_cracked.webp');
+  --dice-ink: var(--gold);
+  --dice-number-x: 49.4%;
+  --dice-number-y: 47.6%;
+  --dice-number-size: .1908;
+  --dice-number-opacity: .9;
+  --dice-number-inset: color-mix(in srgb, var(--bg) 75%, transparent);
+  --dice-number-highlight: color-mix(in srgb, var(--gold) 22%, transparent);
+  --dice-number-shadow-depth: .65px;
+  --dice-number-highlight-depth: .4px;
+}
+.dice-check-card[data-dice-material="bone"] {
+  --dice-image: url('/static/images/dice_bone.webp');
+  --dice-cracked-image: url('/static/images/dice_bone_cracked.webp');
+  --dice-ink: color-mix(in srgb, var(--red) 45%, var(--bg));
+  --dice-number-x: 50.1%;
+  --dice-number-y: 50.7%;
+  --dice-number-size: .20925;
+  --dice-number-opacity: .9;
+  --dice-number-inset: color-mix(in srgb, var(--bg) 65%, transparent);
+  --dice-number-highlight: color-mix(in srgb, var(--text) 18%, transparent);
+  --dice-number-shadow-depth: .55px;
+  --dice-number-highlight-depth: .35px;
+}
+.dice-check-card[data-dice-material="iron"] {
+  --dice-image: url('/static/images/dice_iron.webp');
+  --dice-cracked-image: url('/static/images/dice_iron_cracked.webp');
+  --dice-ink: var(--text);
+  --dice-number-x: 49.7%;
+  --dice-number-y: 50.2%;
+  --dice-number-size: .1971;
+  --dice-number-opacity: .9;
+  --dice-number-inset: color-mix(in srgb, var(--bg) 85%, transparent);
+  --dice-number-highlight: color-mix(in srgb, var(--text) 20%, transparent);
+  --dice-number-shadow-depth: .65px;
+  --dice-number-highlight-depth: .4px;
+}
+.dice-check-card [hidden] { display: none !important; }
+.dice-check-card h3 { font-size: 16px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.dice-check-formula { color: var(--gold); font-variant-numeric: tabular-nums; }
+.dice-check-crucial { margin-top: 4px; font-size: 12px; color: var(--text-dim); }
+.dice-check-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.dice-check-actions button { padding: 10px 18px; border: 1px solid var(--gold); border-radius: var(--radius-sm); background: var(--panel-2); color: var(--text); cursor: pointer; }
+.dice-check-actions .dice-check-primary { background: var(--gold); color: var(--bg); font-weight: 900; }
+.dice-check-actions button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.dice-check-animation { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.dice-check-dice { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 16px; width: min(100%, 340px); aspect-ratio: 2; }
+.dice-check-dice::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url('/static/images/dice_tray.webp') center / contain no-repeat; animation: diceTrayIn var(--dice-tray-duration) ease-out both; }
+.dice-d20 { position: relative; flex: 0 0 var(--dice-size); width: var(--dice-size); height: var(--dice-size); transition: opacity .2s, transform .2s; }
+.dice-d20.discarded { opacity: .3; transform: scale(.86); }
+.dice-shadow { position: absolute; left: 15%; bottom: 1%; width: 70%; height: 14%; border-radius: 50%; background: var(--bg); filter: blur(var(--dice-shadow-blur)); opacity: var(--dice-shadow-opacity-ground); transform: scale(var(--dice-shadow-scale-ground)); }
+.dice-flight, .dice-body { position: relative; width: 100%; height: 100%; }
+.dice-body::before, .dice-body::after { content: ""; position: absolute; inset: 0; background: center / contain no-repeat; }
+.dice-body::before { background-image: var(--dice-image); }
+.dice-body::after { background-image: var(--dice-cracked-image); opacity: 0; }
+.dice-number { position: absolute; z-index: 1; top: var(--dice-number-y); left: var(--dice-number-x); transform: translate(-50%, -50%); color: var(--dice-ink); opacity: var(--dice-number-opacity); font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--dice-size) * var(--dice-number-size)); line-height: 1; font-weight: 900; font-variant-numeric: lining-nums tabular-nums; letter-spacing: var(--dice-number-spacing); text-shadow: 0 calc(-1 * var(--dice-number-shadow-depth)) 0 var(--dice-number-inset), 0 var(--dice-number-highlight-depth) 0 var(--dice-number-highlight); }
+.dice-number.two-digits { font-size: calc(var(--dice-size) * var(--dice-number-size) * var(--dice-number-two-digit-scale)); }
+.faces-visible .dice-number { animation: diceNumberIn var(--dice-number-duration) ease-out both; }
+#diceOutcome.success { color: #78e08f; }
+#diceOutcome.failure { color: #ff8b8b; }
+.dice-check-result { min-width: 118px; font-variant-numeric: tabular-nums; }
+#diceCalculation { font-size: 21px; font-weight: 700; }
+#diceCritical { display: block; color: var(--gold); font-size: 23px; }
+.rolling .dice-flight { animation: d20Drop var(--dice-entry-duration) linear both, d20Hover var(--dice-roll-period) ease-in-out var(--dice-entry-duration) infinite; }
+.rolling .dice-body { animation: d20SpinDown var(--dice-entry-duration) ease-out both, d20Tumble var(--dice-roll-period) linear var(--dice-entry-duration) infinite; }
+.rolling .dice-shadow { animation: d20DropShadow var(--dice-entry-duration) linear both, d20RollShadow var(--dice-roll-period) ease-in-out var(--dice-entry-duration) infinite; }
+.settling .dice-flight { animation: d20Land var(--dice-settle-duration) ease-out both; }
+.settling .dice-body { animation: d20Settle var(--dice-settle-duration) ease-out both; }
+.settling .dice-shadow { animation: d20LandShadow var(--dice-settle-duration) ease-out both; }
+.critical-success .dice-d20:not(.discarded)::after { content: ""; position: absolute; inset: -18%; pointer-events: none; background: radial-gradient(circle, transparent 22%, var(--gold-glow) 40%, transparent 67%); animation: d20Halo .65s ease-out both; }
+.critical-success .dice-d20:not(.discarded) .dice-number { color: var(--gold); text-shadow: 0 0 4px var(--gold), 0 0 12px var(--gold), 0 1px 0 var(--dice-number-inset); }
+.critical-failure #diceCritical { color: var(--red); }
+.critical-failure .dice-d20:not(.discarded) .dice-body::before, .crucial-failure .dice-d20:not(.discarded) .dice-body::before { opacity: 0; }
+.critical-failure .dice-d20:not(.discarded) .dice-body::after, .crucial-failure .dice-d20:not(.discarded) .dice-body::after { opacity: 1; }
+.critical-failure .dice-d20:not(.discarded) .dice-body, .crucial-failure .dice-d20:not(.discarded) .dice-body { animation: d20Crack .3s ease-out; }
+@keyframes diceTrayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes diceNumberIn { from { opacity: 0; } to { opacity: var(--dice-number-opacity); } }
+@keyframes d20Drop {
+  0%, 17% { opacity: 0; transform: translateY(var(--dice-drop-height)); }
+  18% { opacity: 1; }
+  40% { transform: translateY(0); animation-timing-function: ease-out; }
+  58% { transform: translateY(var(--dice-bounce-height)); animation-timing-function: ease-in; }
+  73% { transform: translateY(0); animation-timing-function: ease-out; }
+  85% { transform: translateY(var(--dice-second-bounce-height)); animation-timing-function: ease-in; }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes d20SpinDown {
+  0%, 17% { transform: rotate(var(--dice-drop-turn)) scaleX(.8) scaleY(1.08); filter: blur(var(--dice-fast-blur)); }
+  40% { transform: rotate(-160deg) scaleX(1.08) scaleY(.9); filter: blur(var(--dice-fast-blur)); }
+  58% { transform: rotate(-70deg) scaleX(.87) scaleY(1.04); filter: blur(.3px); }
+  73% { transform: rotate(-25deg) scaleX(1.04) scaleY(.96); }
+  85% { transform: rotate(-9deg) scaleX(.98) scaleY(1.02); filter: blur(0); }
+  100% { transform: rotate(0) scale(1); filter: blur(0); }
+}
+@keyframes d20Hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--dice-roll-height)); } }
+@keyframes d20Tumble {
+  0% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(calc(var(--dice-roll-turn) * .25)) scaleX(.82) scaleY(1.04); }
+  50% { transform: rotate(calc(var(--dice-roll-turn) * .5)) scaleX(1.04) scaleY(.86); }
+  75% { transform: rotate(calc(var(--dice-roll-turn) * .75)) scaleX(.92) scaleY(1.02); }
+  100% { transform: rotate(var(--dice-roll-turn)) scale(1); }
+}
+@keyframes d20DropShadow {
+  0%, 17% { opacity: 0; transform: scale(var(--dice-shadow-scale-air)); }
+  18%, 58% { opacity: var(--dice-shadow-opacity-air); transform: scale(var(--dice-shadow-scale-air)); }
+  40%, 73%, 100% { opacity: var(--dice-shadow-opacity-ground); transform: scale(var(--dice-shadow-scale-ground)); }
+  85% { opacity: calc(var(--dice-shadow-opacity-ground) * .65); transform: scale(1.12); }
+}
+@keyframes d20RollShadow {
+  0%, 100% { opacity: var(--dice-shadow-opacity-ground); transform: scale(var(--dice-shadow-scale-ground)); }
+  50% { opacity: calc(var(--dice-shadow-opacity-ground) * .65); transform: scale(1.12); }
+}
+@keyframes d20Land { from { transform: var(--dice-settle-flight); } to { transform: translateY(0); } }
+@keyframes d20Settle { 0% { transform: var(--dice-settle-transform); } 60% { transform: rotate(3deg) scaleX(1.02) scaleY(.98); } 100% { transform: rotate(0); } }
+@keyframes d20LandShadow { from { transform: var(--dice-settle-shadow-transform); opacity: var(--dice-settle-shadow-opacity); } to { transform: scale(var(--dice-shadow-scale-ground)); opacity: var(--dice-shadow-opacity-ground); } }
+@keyframes d20Halo { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; } 100% { opacity: .65; transform: scale(1.3); } }
+@keyframes d20Crack { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-2deg); } 50% { transform: translateX(2px) rotate(2deg); } 75% { transform: translateX(-1px); } }
+.dice-check-card.instant-result *, .dice-check-card.instant-result *::before,
+.dice-check-card.instant-result *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .dice-check-card *, .dice-check-card *::before, .dice-check-card *::after { animation: none !important; transition: none !important; }
+}
+
 .gal-speaker {
   position: absolute;
   top: -15px;
@@ -904,6 +1096,25 @@ button, select, textarea, input { font: inherit; }
 .choice-card.unknown-choice { border-style: dashed; }
 .choice-card.unknown-choice:focus-visible { outline-style: dashed; }
 .choice-card.unknown-choice .choice-text { color: var(--muted); }
+.choice-card.guidance-choice {
+  --guidance-color: var(--gold);
+  --guidance-bg: var(--gold-dim);
+  --guidance-hover: var(--gold-dim);
+  grid-template-columns: 38px minmax(0, 1fr);
+  border-color: var(--guidance-color);
+  background: var(--guidance-bg);
+  box-shadow: inset 4px 0 0 var(--guidance-color);
+}
+.choice-card.guidance-choice .choice-text { color: var(--guidance-color); white-space: normal; overflow-wrap: anywhere; }
+.choice-card.guidance-choice .choice-number { width: auto; min-width: 28px; display: flex; justify-content: center; gap: 3px; background: var(--gold-dim); color: var(--guidance-color); }
+.guidance-marker { font-size: 13px; color: var(--gold); }
+.choice-card.guidance-choice:hover { background: var(--guidance-hover); box-shadow: inset 4px 0 0 var(--guidance-color), 0 0 0 1px var(--guidance-color); }
+.choice-card.guidance-choice:focus-visible { outline: 3px solid var(--guidance-color); outline-offset: -3px; }
+.choice-card.guidance-choice.disabled-choice,
+.choice-card.guidance-choice.disabled-choice:hover { background: var(--panel-2); border-color: var(--line); box-shadow: none; }
+.choice-card.guidance-choice.disabled-choice .choice-text,
+.choice-card.guidance-choice.disabled-choice .choice-number { color: var(--muted); }
+.choice-card.guidance-choice.disabled-choice:focus-visible { outline-color: var(--gold); }
 @media (hover: none) {
   .choice-card { padding: 14px 16px; }
   .choice-body { display: block; }
@@ -1808,3 +2019,191 @@ button, select, textarea, input { font: inherit; }
 @keyframes mapPulse { 50% { box-shadow: 0 0 0 12px var(--gold-glow); } }
 @media (prefers-reduced-motion: reduce) { .map-node.current { animation: none; } }
 @media (max-width: 600px) { .map-label { width: 85px; font-size: 10px; } .full-map { margin: 20px 8%; } }
+
+ruby rt { font-size: .55em; font-weight: 500; color: var(--text-dim); letter-spacing: 0; }
+.combat-statuses { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.combat-statuses:empty { display: none; }
+.combat-status { position: relative; border: 1px solid #a99b82; border-radius: 4px; padding: 2px 5px; background: #242832; color: #f4e5bf; font-size: 11px; line-height: 1.4; }
+@media (max-width: 700px) { .player-combatant .combat-statuses { grid-column: 1 / -1; margin-top: 2px; } }
+/* 050 progression choices */
+#progressionStatus { display: grid; gap: .45rem; margin: .75rem 0; }
+#progressionStatus[hidden] { display: none; }
+#progressionStatus progress { width: 100%; accent-color: #d5b866; }
+#progressionStatus p { margin: 0; }
+#progressionHud { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; max-width: min(420px, 62vw); margin-top: .4rem; font-size: 12px; }
+#progressionHud[hidden] { display: none; }
+#progressionHud progress { width: 70px; accent-color: #d5b866; }
+#progressionHud button { color: var(--text); background: var(--panel); border: 1px solid var(--gold); border-radius: 4px; font: inherit; padding: .25rem .5rem; cursor: pointer; }
+#progressionHud button:disabled { opacity: .6; cursor: default; }
+#passiveDialog { color: #eee; background: #20212b; border: 1px solid #d5b866; border-radius: 12px; width: min(650px, calc(100vw - 32px)); max-height: 85dvh; overflow: auto; margin: auto; padding: 24px; box-sizing: border-box; }
+#passiveDialog::backdrop { background: #000a; }
+#passiveClose { float: right; }
+#passiveOptions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#passiveOptions[hidden] { display: none; }
+.passive-card { color: inherit; background: #30313e; border: 1px solid #777; border-radius: 8px; padding: 20px; text-align: left; cursor: pointer; }
+.passive-badge { float: right; border: 1px solid #d5b866; border-radius: 10px; color: #f2d684; padding: 0 8px; font-size: 12px; }
+.passive-card:hover, .passive-card:focus-visible { border-color: #d5b866; }
+#passiveConfirmation button { margin-right: 12px; padding: 10px 20px; }
+@media (max-width: 520px) { #passiveOptions { grid-template-columns: 1fr; } #passiveDialog { padding: 16px; } }
+/* 057: charge warnings, cooldowns, status categories and hazard lines. */
+:root { --amber: #f0a050; --amber-text: #ffd9a8; }
+.combat-charge { display: block; margin-top: 6px; padding: 4px 6px; border: 1px solid var(--amber); border-left-width: 4px; border-radius: 4px; background: #2a1f12; color: var(--amber-text); font-size: 11px; line-height: 1.4; animation: combat-charge-pulse 1.4s ease-in-out infinite; }
+.combat-charge strong { display: block; color: var(--amber); font-size: 12px; overflow-wrap: anywhere; }
+.combat-charge-line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin-top: 2px; }
+.combat-charge-timing { font-weight: 800; white-space: nowrap; }
+.combat-charge-tags { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.combat-charge-tags i { padding: 1px 4px; border: 1px solid rgba(240, 160, 80, .45); border-radius: 3px; color: var(--amber-text); font-size: 9px; font-style: normal; font-weight: 800; line-height: 1.25; }
+@keyframes combat-charge-pulse { 50% { box-shadow: 0 0 0 2px rgba(240, 160, 80, .35); } }
+.combat-log-entry.warning { margin-left: -6px; padding-left: 6px; border-left: 3px solid var(--amber); background: rgba(240, 160, 80, .08); }
+.combat-log-entry.warning span { color: var(--amber-text); }
+.combat-log-entry.warning span::before { content: "⚠ "; color: var(--amber); }
+.combat-effect-tags i, .combat-charge-tags i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-action.on-cooldown { border-style: dashed; }
+.combat-statuses { gap: 6px; }
+.combat-status.status-buff { border: 1px solid #6fbf73; background: #1b2a1d; color: #d3efd5; }
+.combat-status.status-debuff { border: 1px dashed #e07070; background: #2e1c1e; color: #ffd6d6; }
+.combat-status.status-dot { border: 3px double var(--amber); background: #2e2214; color: #ffe2bd; }
+.status-mark { margin-right: 3px; font-size: 9px; }
+.combat-statuses { flex-wrap: wrap; }
+.combat-status { display: inline-flex; align-items: center; white-space: nowrap; }
+.combat-status[hidden] { display: none; }
+.status-icon { display: inline-grid; place-items: center; min-width: 16px; height: 16px; margin-right: 4px; padding: 0 2px; border-radius: 3px; background: #a99b82; color: #141618; font-size: 10px; font-weight: 900; line-height: 1; }
+.status-buff .status-icon { background: #6fbf73; color: #0f1a10; }
+.status-debuff .status-icon { background: #e07070; color: #1e0c0c; }
+.status-dot .status-icon { background: var(--amber); color: #241405; }
+/* Enemy skill tags: same look as effect tags, but they wrap rather than truncate and open the skill detail. */
+.enemy-skill-tags .skill-tag { max-width: 100%; padding: 2px 5px; border: 1px solid rgba(76, 138, 201, .32); border-radius: 3px; background: rgba(76, 138, 201, .12); color: #8ec8ff; font-size: 9px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.enemy-skill-tags .skill-name { border-color: rgba(237, 233, 224, .35); background: rgba(237, 233, 224, .08); color: var(--text); cursor: pointer; }
+.enemy-skill-tags .skill-more { border-color: #a99b82; background: #242832; color: #f4e5bf; cursor: pointer; }
+.enemy-skill-tags [role="button"]:hover, .enemy-skill-tags [aria-expanded="true"] { border-color: var(--gold); color: var(--gold); }
+.enemy-skill-tags [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.combat-skill-detail { position: absolute; z-index: 45; width: min(280px, calc(100vw - 16px)); overflow-y: auto; padding: 10px 12px; border: 1px solid rgba(212, 169, 75, .42); border-radius: 6px; background: rgba(20, 22, 24, .97); box-shadow: 0 12px 30px rgba(0, 0, 0, .55); color: var(--text); font-size: 12px; line-height: 1.5; text-align: left; animation: fadeIn .12s ease-out; }
+.combat-skill-detail[hidden] { display: none; }
+.skill-detail-item + .skill-detail-item { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.skill-detail-item h4 { margin: 0 0 4px; color: var(--gold); font-size: 13px; }
+.skill-detail-item p { margin: 0 0 6px; color: var(--text-dim); font-size: 11px; }
+.skill-detail-item p.skill-detail-alert { margin: 6px 0 0; color: var(--amber-text); font-weight: 800; }
+.skill-detail-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.skill-detail-tags i { padding: 2px 5px; border: 1px solid rgba(76, 138, 201, .32); border-radius: 3px; background: rgba(76, 138, 201, .12); color: #8ec8ff; font-size: 10px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.combat-skill-detail.compact .skill-detail-item h4 { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .combat-skill-detail { animation: none; } }
+.status-more { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid #a99b82; border-radius: 4px; background: #242832; color: #f4e5bf; font-size: 11px; font-weight: 800; line-height: 1.4; cursor: help; }
+.status-rounds { margin-left: 4px; font-size: 10px; font-weight: 800; }
+.status-stacks { position: absolute; top: -7px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: #f4e5bf; color: #141618; font-size: 9px; font-weight: 900; line-height: 15px; text-align: center; }
+.combat-status:has(.status-stacks) { margin-right: 4px; }
+.choice-hazard { grid-column: 1 / -1; margin-top: 4px; color: var(--amber); font-size: 12px; font-weight: 700; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .combat-charge { animation: none; } }
+/* Desktop: fixed portrait heights; cards grow to fit their content and the log row gives way. */
+@media (width >= 768px) {
+  /* 057b: the log keeps two whole entries beside two enemies, one beside three or four; on short screens
+     the arena scrolls rather than running under the command deck. */
+  .combat-arena { grid-template-rows: max-content minmax(100px, 1fr); row-gap: 12px; overflow-y: auto; }
+  .combat-arena:has(.many-enemies) { grid-template-rows: max-content minmax(72px, 1fr); }
+  /* Every enemy shares one row; with four the cards narrow instead of wrapping. */
+  .combat-enemies, .combat-enemies.many-enemies { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 264px); align-content: start; overflow: visible; }
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { overflow: visible; padding: 12px 14px; }
+  .combat-enemies.many-enemies .combat-enemy { padding: 10px 12px; }
+  .combat-enemies.many-enemies .combat-resource { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 6px; }
+  .combat-enemy .combat-enemy-image, .combat-enemies.many-enemies .combat-enemy-image { flex: none; height: clamp(96px, 12vh, 140px); }
+  .combat-enemy .combatant-side { display: none; }
+  .combat-enemy h3, .combat-enemies.many-enemies .combat-enemy h3 { margin: 2px 0 6px; }
+  .combat-enemy p { margin-top: 6px; }
+  /* The log yields to its grid row instead of overflowing under the command deck. */
+  .combat-center { min-height: 0; }
+  .combat-log { min-height: 0; height: 100%; }
+  /* Room for up to three status lines under the player's bars. */
+  .player-combatant { padding: 16px 18px; }
+  .player-combatant h3 { margin: 2px 0 8px; }
+  .player-combatant .combat-player-image { margin-bottom: 6px; }
+}
+/* Below 900px of height the player portrait is shorter so three status lines fit; it depends on the viewport only.
+   057c: enemy cards tighten too, so a charging enemy with statuses still fits beside the log. */
+@media (width >= 768px) and (height < 900px) {
+  .player-combatant .combat-player-image { height: min(15vh, 130px); }
+  .combat-arena { grid-template-rows: max-content minmax(72px, 1fr); row-gap: 10px; }
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding: 10px 12px; }
+  .combat-enemy h3, .combat-enemies.many-enemies .combat-enemy h3 { margin: 2px 0 4px; font-size: 16px; }
+  .combat-enemy p { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combat-enemy .combat-statuses { margin-top: 4px; }
+  .combat-enemy .combat-charge { margin-top: 4px; }
+  /* 057d: charge warnings now carry a power tag (one more line); the card gives back the room. */
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding-top: 8px; padding-bottom: 8px; }
+  .combat-enemy .combat-resource, .combat-enemies.many-enemies .combat-resource { margin-top: 6px; }
+  .combat-enemy .enemy-skill-tags { margin-top: 4px; }
+  /* 057d rework: while an enemy charges, its flavour line yields, and a lone skill already shown in the
+     charge warning is not repeated below it. */
+  .combat-enemy:has(.combat-charge) > p { display: none; }
+  .combat-enemy .enemy-skill-tags.repeats-charge { display: none; }
+}
+/* 057d: charge tags flow tag by tag after the timing, so the first ones stay on its line when the set wraps. */
+.combat-charge-tags { display: contents; }
+@media (width < 768px) and (height >= 700px) {
+  .combat-command-deck { max-height: max(34vh, 300px); }
+}
+/* Short phones: shorter portraits so bars, charge warnings and one action row fit without scrolling. */
+@media (width < 768px) and (height < 700px) {
+  .combat-enemy-image,
+  .combat-enemies.many-enemies .combat-enemy-image,
+  .combat-phase-ghost img { height: 12vh; min-height: 12vh; }
+}
+@media (width < 768px) {
+  .combat-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; column-gap: 4px; min-height: 0; padding: 6px 7px; }
+  .combat-action > strong { grid-column: 1; overflow-wrap: anywhere; }
+  .combat-action > em { grid-column: 2; grid-row: 1; align-self: center; white-space: nowrap; }
+  .combat-action > .combat-effect-tags, .combat-action > span { grid-column: 1 / -1; }
+  .combat-action > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combat-action .combat-effect-tags { margin-top: 4px; gap: 3px; }
+  /* Compact status rows keep the player bar clear of the command deck. */
+  .combat-statuses { margin-top: 4px; }
+  .combat-status, .status-more { padding: 1px 4px; font-size: 10px; }
+  .status-icon { min-width: 14px; height: 14px; font-size: 9px; }
+  .player-combatant { padding: 6px 8px; }
+}
+/* 057b narrow screens: the player bar never scrolls away. Enemies take what is left above it and scroll
+   inside their own area only when they cannot all fit; the log row shrinks to its toggle first. */
+@media (width < 768px) {
+  .combat-arena { grid-template-rows: minmax(0, max-content) max-content minmax(26px, 1fr); row-gap: 6px; }
+  .combat-screen { gap: 6px; }
+  .combat-tab { padding-top: 5px; padding-bottom: 5px; }
+  .combat-enemy, .combat-enemies.many-enemies .combat-enemy { padding-bottom: 6px; }
+  .combat-center { min-height: 0; overflow: hidden; }
+  .combat-enemies, .combat-enemies.many-enemies { min-height: 0; grid-auto-rows: max-content; overflow-x: hidden; overflow-y: auto; }
+  .log-expanded .combat-arena { grid-template-rows: minmax(0, 1fr) max-content minmax(0, 2fr); }
+  .log-expanded .combat-log { flex: 1 1 auto; min-height: 0; max-height: none; }
+  /* Three or four enemies: compact two-column cards with the portrait beside the name and HP. */
+  .combat-enemies.many-enemies { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .combat-enemies.many-enemies .combat-enemy { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 6px; align-content: start; align-items: center; }
+  .combat-enemies.many-enemies .combat-enemy > * { grid-column: 1 / -1; min-width: 0; }
+  .combat-enemies.many-enemies .combat-enemy .combat-enemy-image { grid-column: 1; grid-row: 1 / span 2; width: 48px; height: 48px; min-height: 0; }
+  .combat-enemies.many-enemies .combat-enemy h3 { grid-column: 2; grid-row: 1; margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .combat-enemies.many-enemies .combat-enemy .combat-resource.hp { grid-column: 2; grid-row: 2; margin: 0; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px; }
+  .combat-enemies.many-enemies .combat-charge { margin-top: 4px; padding: 3px 5px; }
+  .combat-screen:has(.many-enemies) .combat-command-deck { max-height: 170px; }
+  /* Player statuses sit beside the avatar instead of under it, keeping the bar short. */
+  .player-combatant:has(.combat-status) .combat-player-image { grid-row: 1 / span 2; }
+  .player-combatant .combat-statuses { grid-column: 2 / -1; grid-row: 2; margin-top: 0; }
+}
+/* 057c narrow screens: enemy skill tags are shown (they open the detail). Beside two enemies they sit over
+   the lower edge of the portrait so the card keeps its height; compact cards give them their own row. */
+@media (width < 768px) {
+  .combat-enemies { --enemy-portrait: 28vh; }
+  .combat-enemy .combat-effect-tags.enemy-skill-tags { display: flex; gap: 3px; margin-top: 4px; }
+  .combat-enemies:not(.many-enemies) .combat-enemy { position: relative; }
+  .combat-enemies:not(.many-enemies) .enemy-skill-tags { position: absolute; left: 8px; right: 8px; top: calc(8px + var(--enemy-portrait)); margin: 0; transform: translateY(-100%); justify-content: center; }
+  .combat-enemies:not(.many-enemies) .enemy-skill-tags .skill-tag { background: rgba(20, 22, 24, .88); }
+  .log-squeezed { display: none; }
+}
+@media (width < 768px) and (height < 700px) {
+  .combat-enemies { --enemy-portrait: 12vh; }
+}
+/* 057e narrow screens: room for charge warnings (fitChargeRoom sets these only while an enemy charges). */
+@media (width < 768px) {
+  .combat-enemies.portrait-fit .combat-enemy-image { height: var(--enemy-portrait); min-height: var(--enemy-portrait); }
+  .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .combat-statuses { order: 1; }
+  .combat-enemies.charge-first .combat-enemy:has(.combat-charge) .enemy-skill-tags { order: 2; }
+  /* The charging move is the enemy's only move: its tag row repeats the charge box (as on compact desktop, 057d). */
+  .combat-enemy .enemy-skill-tags.repeats-charge { display: none; }
+}
+/* 057e status detail: badges and "+N" open the shared detail panel. */
+.combat-status[data-status-detail], .status-more[data-status-detail] { cursor: pointer; }
+.combat-status[aria-expanded="true"], .status-more[aria-expanded="true"] { border-color: var(--gold); }

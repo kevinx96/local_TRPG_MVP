@@ -1,12 +1,20 @@
 import json
 import random
 import unittest
+from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
 from host import app as app_module
 from host import combat, state
+from host.difficulty import apply_difficulty
 from host.scenario_context import select_hybrid_prepared_turn
+from scripts.scenario.mina_reborrow_055 import (
+    ESCORT_NOTICE,
+    REBORROW_ACTION_ID,
+    REBORROW_SUCCESS_TEXT,
+    migrate as migrate_mina_reborrow,
+)
 
 
 SCENARIO_ROOT = Path("host/prompt/processed")
@@ -87,7 +95,7 @@ class DragonStoryTests(unittest.TestCase):
     def test_town_catalog_and_companions_are_complete(self):
         for filename in SCENARIO_FILES:
             with self.subTest(filename=filename):
-                pack = self.load_raw(filename)
+                pack = apply_difficulty(self.load_raw(filename), "baby")
                 locations = records(pack, "locations")
                 items = records(pack, "items")
                 companions = records(pack, "companions")
@@ -98,7 +106,7 @@ class DragonStoryTests(unittest.TestCase):
                     ["earth_staff", "healing_scroll", "fireball_scroll"],
                 )
                 self.assertEqual(records(pack, "shops")["magic_shop"]["items"][0]["price"], 40)
-                self.assertEqual(magic_actions["ask_blue_mage_rumor"]["roll"]["dc"], 14)
+                self.assertEqual(magic_actions["ask_blue_mage_rumor"]["roll"]["dc"], 10)
                 self.assertIn("critical_failure", magic_actions["ask_blue_mage_rumor"]["silent_outcomes"])
 
                 item_actions = {action["id"]: action for action in iter_actions(locations["item_shop"]["actions"])}
@@ -122,6 +130,61 @@ class DragonStoryTests(unittest.TestCase):
                 self.assertEqual(locations["item_shop"]["npc_ids"], ["sarah", "fire_bat_dragon"])
                 forge_actions = {entry["id"]: entry for entry in locations["forge"]["actions"]}
                 self.assertEqual(forge_actions["activate_ice_charm"]["hidden_for_character"], "hero")
+
+    def test_mina_reborrow_migration_is_idempotent_and_gated_in_both_difficulties(self):
+        for filename in SCENARIO_FILES:
+            with self.subTest(filename=filename):
+                current = self.load_raw(filename)
+                legacy = deepcopy(current)
+                locations = records(legacy, "locations")
+                escort = next(action for action in locations["cave_hot_spring"]["actions"]
+                              if action["id"] == "escort_mina")
+                escort["preview"] = escort["preview"].replace(ESCORT_NOTICE, "").rstrip(chr(0x3002))
+                shop = locations["item_shop"]
+                shop["actions"] = [action for action in shop["actions"] if action["id"] != REBORROW_ACTION_ID]
+                shop["hybrid"]["prepared_turns"] = [
+                    turn for turn in shop["hybrid"]["prepared_turns"]
+                    if turn.get("action_id") != REBORROW_ACTION_ID
+                ]
+                migrated = migrate_mina_reborrow(legacy)
+                self.assertEqual(migrated, current)
+                self.assertEqual(migrate_mina_reborrow(migrated), migrated)
+                for difficulty in ("baby", "normal"):
+                    with self.subTest(difficulty=difficulty):
+                        pack = apply_difficulty(deepcopy(migrated), difficulty)
+                        locations = records(pack, "locations")
+                        actions = {action["id"]: action for action in iter_actions(
+                            locations["item_shop"]["actions"])}
+                        original = actions["borrow_fire_bat_dragon"]
+                        reborrow = actions[REBORROW_ACTION_ID]
+                        self.assertEqual(reborrow["roll"], original["roll"])
+                        self.assertEqual(reborrow["success_effects"], original["success_effects"])
+                        self.assertEqual(reborrow["failure_effects"], original["failure_effects"])
+                        self.assertEqual(reborrow["once"], "asked_to_borrow_fire_bat_dragon_again")
+                        ready = {"flags": {"borrowed_fire_bat_dragon": True, "mina_quest_done": True},
+                                 "companion": None}
+                        self.assertTrue(state._session_requirement_passes(reborrow["requirements"], ready))
+                        for companion in pack["companions"]:
+                            ready["companion"] = {"id": companion["id"]}
+                            self.assertFalse(state._session_requirement_passes(reborrow["requirements"], ready))
+                        ready["companion"] = None
+                        ready["flags"] = {"mina_quest_done": True}
+                        self.assertFalse(state._session_requirement_passes(reborrow["requirements"], ready))
+                        ready["flags"] = {"borrowed_fire_bat_dragon": True}
+                        self.assertFalse(state._session_requirement_passes(reborrow["requirements"], ready))
+                locations = records(current, "locations")
+                escort = next(action for action in locations["cave_hot_spring"]["actions"]
+                              if action["id"] == "escort_mina")
+                self.assertIn(ESCORT_NOTICE, escort["preview"])
+                self.assertNotIn("【仮】", escort["preview"])
+                turns = records(locations["item_shop"].get("hybrid", {}), "prepared_turns")
+                self.assertEqual(
+                    {turns[f"fire_bat_borrow_again_{outcome}"]["outcome"] for outcome in ("success", "failure")},
+                    {"success", "failure"},
+                )
+                self.assertEqual(turns["fire_bat_borrow_again_success"]["draft"]["gm_text"],
+                                 REBORROW_SUCCESS_TEXT)
+                self.assertNotIn("【仮】", REBORROW_SUCCESS_TEXT)
 
     def test_visual_assets_are_wired_and_present(self):
         client_root = Path("client")
@@ -223,7 +286,7 @@ class DragonStoryTests(unittest.TestCase):
 
                 self.assertEqual(
                     [action["id"] for action in locations["alley"]["actions"]],
-                    ["wait_for_night_in_alley", "return_castle_from_alley"],
+                    ["wait_for_night_in_alley", "return_castle_from_alley", "search_alley_day"],
                 )
                 self.assertEqual(enemies["zebok"]["hp"], -96)
                 self.assertEqual(enemies["zebok"]["combat"]["life_rule"], "negative_undead")
@@ -288,7 +351,7 @@ class DragonStoryTests(unittest.TestCase):
     def test_lost_goblin_and_xanxus_show_intro_before_combat_without_llm(self):
         cases = (
             ("dark_forest", "lost_goblin_crossroads", "ignore_lost_goblin", [10], "財布"),
-            ("village", "xanxus_confrontation", "bluff_xanxus", [10], "Xanxus"),
+            ("village", "xanxus_confrontation", "bluff_xanxus", [10], "ザンザス"),
         )
         for scene_id, location_id, action_id, rolls, expected_text in cases:
             with self.subTest(action_id=action_id):
@@ -526,7 +589,7 @@ class DragonStoryTests(unittest.TestCase):
         enemy["auto_triggered"] = ["rebirth_in_fire"]
         before_logs = len(warlock["combat"]["log"])
         combat._player_skill(warlock, "element_prayer", enemy["id"], random.Random(5))
-        attack_logs = [entry for entry in warlock["combat"]["log"][before_logs:] if entry.get("kind") == "damage"]
+        attack_logs = [entry for entry in warlock["combat"]["log"][before_logs:] if entry.get("kind") in {"damage", "miss"}]
         self.assertGreaterEqual(len(attack_logs), 20)
         self.assertLess(enemy["hp"], enemy["max_hp"])
 

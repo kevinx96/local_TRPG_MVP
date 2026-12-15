@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from scripts.scenario.holy_sword_049 import migrate as holy_sword
+
 import json
 import random
 import unittest
@@ -11,6 +13,8 @@ from scripts.balance import liese
 from scripts.balance.checkpoints import DEFAULT_SCENARIO, fresh_session
 from scripts.scenario.oaksdawn import CLUES, DESCRIPTIONS, UNDEAD, apply
 from tests.test_map_layout import edge_node_collisions
+
+from scripts.scenario.spring_postgame import apply as apply_spring_postgame
 
 
 class OaksdawnTests(unittest.TestCase):
@@ -88,7 +92,9 @@ class OaksdawnTests(unittest.TestCase):
                 self.assertEqual(shops._owned(session, "holy_water")["quantity"], before - (route == "water"))
                 self.assertEqual(shops._owned(session, "guardian_letter")["quantity"], 1)
                 self.assertFalse(any(c.get("action_id", "").startswith("recruit_liese") for c in self.choices(session)))
-                self.assertEqual(state.public_session(session)["location_npc_portraits"], [])
+                # 060: Liese's portrait leaves; the chapel priest (now with a portrait) stays.
+                self.assertEqual([p["id"] for p in state.public_session(session)["location_npc_portraits"]],
+                                 ["oaksdawn_priest"])
                 for entry in next(l for l in self.pack["locations"] if l["id"] == "oaksdawn_chapel")["actions"]:
                     if entry["id"].startswith("recruit_liese"):
                         self.assertFalse(state.action_requirement_status(entry, session)[0])
@@ -97,7 +103,7 @@ class OaksdawnTests(unittest.TestCase):
         session = self.session("oaksdawn_chapel")
         self.resolve(session, "talk_liese")
         check = state.resolve_action(session, action_id="recruit_liese_persuade")
-        self.assertEqual(state.action_dice_settings(check, session=session), ("1d20+wis", 13))
+        self.assertEqual(state.action_dice_settings(check, session=session), ("1d20+wis", 10))
         self.resolve(session, "recruit_liese_persuade", {"success": False, "dc": 13})
         self.assertIsNone(session["companion"])
         self.assertFalse(state.action_requirement_status(check, session)[0])
@@ -200,6 +206,23 @@ class OaksdawnTests(unittest.TestCase):
             pack = json.loads(DEFAULT_SCENARIO.with_name(filename).read_text(encoding="utf-8"))
             upgraded = deepcopy(pack)
             apply(upgraded)
+            apply_spring_postgame(upgraded)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            upgraded = normal_tuning(upgraded)
+            from scripts.scenario.levels_skills_v2 import migrate as levels
+            upgraded = holy_sword(levels(upgraded))
+            from scripts.scenario.mina_reborrow_055 import migrate as mina_reborrow
+            upgraded = mina_reborrow(upgraded)
+            from scripts.scenario.normal_tuning_052 import migrate as normal_tuning
+            upgraded = normal_tuning(upgraded)
+            from scripts.scenario.status_content_054 import migrate as status_content
+            from scripts.scenario.chain_tail import replay_after_052
+            upgraded = replay_after_052(normal_tuning(status_content(upgraded)))
+            # Legacy migrations reappend overrides; compare their full content in the source order.
+            order = {(e["entity"], e["id"], e["path"]): i
+                     for i, e in enumerate(pack["difficulty_overlays"]["normal"])}
+            upgraded["difficulty_overlays"]["normal"].sort(
+                key=lambda e: order.get((e["entity"], e["id"], e["path"]), len(order)))
             self.assertEqual(upgraded, pack)
             for enemy in pack["enemies"]:
                 if enemy["id"] in UNDEAD:
